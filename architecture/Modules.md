@@ -12,7 +12,7 @@ last_decision: D-010
 
 | Component | Current implementation | Owns / proposed changes |
 |---|---|---|
-| Root domain | registry/*.json, scripts/domain.py | vocabulary, taxonomy, identifiers, comparison, submission parsing, record reading, coverage counts |
+| Root domain | registry/*.json, scripts/domain.py | vocabulary, taxonomy, identifiers, comparison, submission parsing, record reading, text writing, coverage counts |
 | Transport | scripts/transport.py | the only module that opens connections; pacing, retries, redirects, budgets |
 | Source adapters | scripts/sources.py | one parser per provider, producing one record shape; no admission decisions |
 | Drift diagnostics | scripts/drift.py, diagnostics/ | required fields, field-rate baseline, alerts |

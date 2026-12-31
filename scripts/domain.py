@@ -202,10 +202,17 @@ def load_json(raw):
         raise ValueError("JSON is nested too deeply") from exc
     return data
 
+def text_write(path, text):
+    """The only way text becomes a file: UTF-8 with LF, the same bytes on every operating system."""
+    path.write_bytes(text.encode("utf-8"))
+
 def json_write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                    encoding="utf-8")
+    text_write(path, json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
+
+def in_order(paths):
+    """Paths sorted by exact name. Plain sorting ignores case on Windows, which would change the order there."""
+    return sorted(paths, key=lambda p: p.parts)
 
 # --- submissions -----------------------------------------------------------------------------
 
@@ -301,7 +308,7 @@ def scan(root=ROOT):
     """Read every canonical and exception record, refusing one filed in the wrong drawer."""
     records = []
     for drawer in dict.fromkeys(v["drawer"] for v in VOCAB["provenance_states"].values()):
-        for path in sorted((root / drawer).rglob("*.md")):
+        for path in in_order((root / drawer).rglob("*.md")):
             item = record_read(path)
             if item["state"] not in STATES or VOCAB["provenance_states"][item["state"]]["drawer"] != drawer:
                 raise ValueError("Wrong provenance drawer: " + str(path))
@@ -312,7 +319,7 @@ def scan(root=ROOT):
 def read_history(root=ROOT):
     """Paper ID -> its superseded versions, oldest first, and the revisions that were refused."""
     out = {}
-    for folder in sorted(p for p in (root / "history").glob("*") if p.is_dir()):
+    for folder in in_order(p for p in (root / "history").glob("*") if p.is_dir()):
         versions = [{**record_read(p), "path": p.relative_to(root).as_posix()} for p in folder.glob("*.md")]
         refused = [{**json.loads(p.read_text(encoding="utf-8")), "path": p.relative_to(root).as_posix()}
                    for p in folder.glob("refused-*.json")]
@@ -324,7 +331,7 @@ def version_number(record):
     return record.get("revision", {}).get("number", 1)
 
 def read_pending(root=ROOT):
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted((root / "pending").glob("*.json"))]
+    return [json.loads(p.read_text(encoding="utf-8")) for p in in_order((root / "pending").glob("*.json"))]
 
 def cited_identities(references):
     """Works this bibliography demonstrably cites, including one cited under a misprinted identifier."""

@@ -5,12 +5,12 @@ edits that version. Refusing one leaves the library as it was and keeps the refu
 """
 import json
 
-from domain import (ADMITTED, HISTORY_FIELDS, Rejected, VOCAB, cited_identities, digest, identity_key, norm)
+from domain import (ADMITTED, HISTORY_FIELDS, Rejected, VOCAB, cited_identities, digest, identity_key, in_order, norm)
 
 def queue(paths):
     """Submissions in name order, except that a revision waits for the version it revises."""
     items = {}
-    for path in sorted(paths):
+    for path in in_order(paths):
         raw = path.read_bytes()
         items.setdefault(digest(raw), (path, raw))
     def parent(raw):

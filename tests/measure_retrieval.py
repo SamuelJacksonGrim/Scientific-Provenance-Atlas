@@ -38,7 +38,7 @@ def ranked(queries, script=None, papers=None):
     names = {d["id"]: name for name, d in papers.items()}
     order = sorted(papers.values(), key=lambda d: (d["title"].casefold(), d["id"]))
     out = subprocess.run(["node", "-e", RUN, str(Path(script or ROOT / "site/assets/search.js").resolve())], check=True,
-                         input=json.dumps({"papers": order, "concepts": concepts(), "queries": queries}), capture_output=True, text=True, timeout=60)
+                         input=json.dumps({"papers": order, "concepts": concepts(), "queries": queries}), capture_output=True, encoding="utf-8", timeout=60)
     return [[names[i] for i in ids] for ids in json.loads(out.stdout)]
 
 def score(relevant, found):

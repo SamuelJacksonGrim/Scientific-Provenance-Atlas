@@ -5,7 +5,7 @@ order: 99
 fills: "consequential architectural decisions"
 depends_on: []
 filled_by: both
-last_decision: D-010
+last_decision: D-012
 ---
 
 # DecisionLog
@@ -102,3 +102,22 @@ Append-only reasons, not a task journal. Supersede rather than rewrite. Dates be
 - **Reason:** Provenance must not change silently in either direction, and an earlier finding is evidence too.
 - **Affects:** C-03 to C-03c, submission schema 3, history/, receipts, validation, paper pages.
 - **Not decided:** withdrawing a paper from the library, for example after a retraction. Until then a retraction notice is shown and the paper stays (SPA-060).
+
+### D-011 — How do submissions and versions keep one identity on every computer?
+- **Date:** 2026-12-31
+- **Decided by:** owner and auditor (priority, and that committed bytes are authoritative); implementation details by the implementer
+- **Status:** active
+- **Decision:** `.gitattributes` turns conversion off for submitted, filed and generated files and gives code LF everywhere. One function writes all text, as UTF-8 with LF. Paths are ordered by exact name. The branch check runs on Linux and Windows with `core.autocrlf=true` and requires both to generate the same files.
+- **Alternatives:** Ask contributors to change their Git settings (a guarantee cannot rest on that). Hash text after normalizing line endings (every existing ID would have to be recomputed). Convert existing records (rewrites history to suit a platform).
+- **Reason:** With Git for Windows' usual setting, 0 of 65 submissions matched their receipts. The validator refused that copy, so nothing was filed wrongly, but nobody could build the Atlas from it.
+- **Affects:** C-03d, .gitattributes, domain, all writers, check.yml, tests/test_bytes.py.
+
+### D-012 — What happens to a paper that is retracted?
+- **Date:** 2026-12-31
+- **Decided by:** owner and auditor
+- **Status:** accepted, not yet implemented (SPA-060)
+- **Decision:** A retracted paper stays in the library and in search, with a prominent warning wherever it appears. Retraction status is its own dimension of the vocabulary, independent of the provenance tier: a retracted paper can still have a verified bibliography. The record gives the date, reason, issuing authority and original notice. Readers can include or exclude retracted papers. Citation links are kept, and suggestions identify retracted papers. Only an official notice establishes the status; a contributor may submit evidence but cannot declare it.
+- **Alternatives:** Remove retracted papers (breaks links and hides part of the record). Treat retraction as a provenance state (confuses "can be traced" with "still stands").
+- **Reason:** The Atlas documents the history of scientific knowledge, including where science got things wrong.
+- **Affects:** vocabulary, verification, records, search, discovery, paper pages. Settles the point D-010 left open.
+- **Not decided:** removal for legal, privacy or security reasons, which is a separate governance question (SPA-064).

@@ -10,7 +10,7 @@ from validate import validate
 
 class Filing(CabinetCase):
     def receipts(self):
-        return [json.loads(p.read_text()) for p in (self.root / "receipts").glob("*.json")]
+        return [json.loads(p.read_text(encoding="utf-8")) for p in (self.root / "receipts").glob("*.json")]
     def test_admitted_duplicate_and_site(self):
         self.submit(sample())
         self.process()
@@ -20,7 +20,7 @@ class Filing(CabinetCase):
         self.assertEqual(len(list((self.root / "papers").rglob("*.md"))), 1)
         self.assertTrue((self.root / "_site/papers" / (paper_id(MAIN) + ".html")).is_file())
         self.assertEqual(sorted(r["state"] for r in self.receipts()), ["duplicate", "source-verified"])
-        self.assertEqual((self.root / "cabinet.tsv").read_text().splitlines()[0], "id\tpath\tstate")
+        self.assertEqual((self.root / "cabinet.tsv").read_text(encoding="utf-8").splitlines()[0], "id\tpath\tstate")
     def test_poison_submissions_do_not_stop_the_queue(self):
         poison = {"nest.json": b"[" * 200000, "surrogate.json": json.dumps(sample(title="bad \ud800")).encode(),
                   "nan.json": b'{"year": NaN}', "kind.json": json.dumps(sample(related=[{"kind": {}}])).encode(),
@@ -44,7 +44,7 @@ class Filing(CabinetCase):
         note = read_pending(self.root)[0]
         self.assertEqual((note["attempt_count"], note["attempts"][0]["reason_code"]), (2, "rate-limited"))
         run(self.root, audit=False)
-        self.assertIn("asked us to slow down", (self.root / "_site/exceptions.html").read_text())
+        self.assertIn("asked us to slow down", (self.root / "_site/exceptions.html").read_text(encoding="utf-8"))
         self.web.override = None
         self.process()
         self.assertEqual(read_pending(self.root), [])
@@ -111,11 +111,11 @@ class Filing(CabinetCase):
         self.submit(sample(contribution="line\n\n# Heading <script>x</script> [a](javascript:1)"))
         self.process()
         run(self.root, audit=False)
-        body = (self.root / self.only()["path"]).read_text().split("\n---\n", 1)[1]
+        body = (self.root / self.only()["path"]).read_text(encoding="utf-8").split("\n---\n", 1)[1]
         self.assertNotIn("\n# Heading", body)
         self.assertNotIn("<script>", body)
         for p in (self.root / "_site").rglob("*.html"):
-            self.assertNotIn("<script>x", p.read_text())
+            self.assertNotIn("<script>x", p.read_text(encoding="utf-8"))
 
 class Integrity(CabinetCase):
     """The validator must notice a record that claims more than its evidence supports."""
@@ -123,13 +123,13 @@ class Integrity(CabinetCase):
         self.submit(data or sample())
         self.process()
         path = self.root / self.only()["path"]
-        front, body = path.read_text().split("\n---\n", 1)
+        front, body = path.read_text(encoding="utf-8").split("\n---\n", 1)
         record = json.loads(front[4:])
         change(record)
-        path.write_text("---\n" + json.dumps(record) + "\n---\n" + body)
+        path.write_text("---\n" + json.dumps(record) + "\n---\n" + body, encoding="utf-8")
         token = record["submission_sha256"]
         receipt = self.root / "receipts" / (token + ".json")
-        receipt.write_text(json.dumps({**json.loads(receipt.read_text()), "state": record["state"]}))
+        receipt.write_text(json.dumps({**json.loads(receipt.read_text(encoding="utf-8")), "state": record["state"]}))
         validate(self.root, generated=False)
     def test_untampered_record_passes(self):
         self.tampered(lambda r: None)

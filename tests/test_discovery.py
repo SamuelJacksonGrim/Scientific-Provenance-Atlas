@@ -53,7 +53,7 @@ class OnTheSite(CabinetCase):
         self.assertIn("Connected papers", page)
         self.assertIn("Reports the opposite &lt;b&gt;result", page)
         self.assertNotIn("You might also explore", page)
-        graph = json.loads((self.root / "_site/connections.json").read_text())
+        graph = json.loads((self.root / "_site/connections.json").read_text(encoding="utf-8"))
         self.assertEqual(len(graph["papers"]), 2)
         self.assertEqual(graph["labels"]["contradiction"], "Contradiction")
 

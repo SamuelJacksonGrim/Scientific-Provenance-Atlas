@@ -9,8 +9,8 @@ import os
 import re
 import traceback
 
-from domain import (RECORD_SCHEMA, ROOT, VOCAB, Pending, Rejected, digest, json_write, load_json,
-                    paper_id, plain, parse_submission, record_read, scan, source_url, version_number)
+from domain import (RECORD_SCHEMA, ROOT, VOCAB, Pending, Rejected, digest, in_order, json_write, load_json,
+                    paper_id, plain, parse_submission, record_read, scan, source_url, text_write, version_number)
 from revise import queue, revise
 from verify import Verifier
 
@@ -91,7 +91,7 @@ def record_write(path, data):
         lines += ["- %s: <%s> — %s" % (VOCAB["relation_kinds"][r["kind"]], source_url(r["identifier"]), md(r["reason"]))
                   for r in data["related"]]
     temporary = path.with_suffix(".tmp")
-    temporary.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    text_write(temporary, "\n".join(lines) + "\n")
     os.replace(temporary, path)  # a reader or a crash sees the old version or the new one, never neither
 
 def readable_fields(raw):
@@ -139,7 +139,7 @@ def refuse_revision(root, pid, token, name, change, exc):
 def process(root=ROOT, verifier=None):
     verifier = verifier or Verifier()
     existing, not_admitted = {}, set()
-    for p in sorted((root / "papers").rglob("*.md")):
+    for p in in_order((root / "papers").rglob("*.md")):
         data = record_read(p)
         if data["id"] in existing:
             raise ValueError("Duplicate canonical paper ID: " + data["id"])

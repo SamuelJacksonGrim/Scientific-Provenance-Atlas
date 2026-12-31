@@ -24,18 +24,18 @@ class Pages(CabinetCase):
         self.submit(arxiv_sample(mechanisms=["mixture-of-experts"]), "b.json")
         self.process()
         out = self.build()
-        catalog = json.loads((out / "catalog.json").read_text())
+        catalog = json.loads((out / "catalog.json").read_text(encoding="utf-8"))
         self.assertEqual([len(catalog[k]) for k in ("verified", "source_verified", "exceptions")], [1, 1, 0])
-        parent = (out / "subjects/machine-learning.html").read_text()
+        parent = (out / "subjects/machine-learning.html").read_text(encoding="utf-8")
         self.assertIn("2 papers", parent)  # counted through the child subject, once each
         self.assertIn('badge verified">Verified', parent)
         self.assertIn('badge source-verified">Source verified', parent)
         self.assertTrue((out / "mechanisms/sparse-computation.html").is_file())
-        paper = (out / "papers" / (paper_id("arXiv:2001.00001") + ".html")).read_text()
+        paper = (out / "papers" / (paper_id("arXiv:2001.00001") + ".html")).read_text(encoding="utf-8")
         self.assertIn('aria-label="Breadcrumb"', paper)
         self.assertIn('href="../subjects/biology.html"', paper)
         self.assertIn("Yes, read from the full text", paper)
-        self.assertIn("Not established", (out / "papers" / (paper_id("10.1234/example") + ".html")).read_text())
+        self.assertIn("Not established", (out / "papers" / (paper_id("10.1234/example") + ".html")).read_text(encoding="utf-8"))
     def test_source_error_is_shown_as_printed_beside_the_cited_work(self):
         from support import arxiv_paper, bib_html, work
         self.web.arxiv["2001.00003"] = arxiv_paper("2001.00003", "Something else entirely", "Z Stranger", 2019)
@@ -48,7 +48,7 @@ class Pages(CabinetCase):
         for text in ("Errors in the original publication", "arXiv:2001.00003, 2019.", "Something else entirely",
                      'href="https://doi.org/10.1234/cited"', "has not corrected the source"):
             self.assertIn(text, page)
-        found = json.loads((out / "search-index.json").read_text())["papers"]
+        found = json.loads((out / "search-index.json").read_text(encoding="utf-8"))["papers"]
         self.assertEqual([p["id"] for p in found], [pid])
         self.assertIn("1 error in the original", found[0]["coverage"])
         record = (self.root / self.only()["path"]).read_text(encoding="utf-8")
@@ -57,8 +57,8 @@ class Pages(CabinetCase):
         self.submit(sample(title="Invented title"))
         self.process()
         out = self.build()
-        self.assertEqual(json.loads((out / "search-index.json").read_text())["papers"], [])
-        self.assertIn("Invented title", (out / "exceptions.html").read_text())
+        self.assertEqual(json.loads((out / "search-index.json").read_text(encoding="utf-8"))["papers"], [])
+        self.assertIn("Invented title", (out / "exceptions.html").read_text(encoding="utf-8"))
     def test_every_page_searches_and_forbids_inline_code(self):
         out = self.build()
         for p in out.rglob("*.html"):
@@ -76,7 +76,7 @@ class Search(unittest.TestCase):
     def js(self, body):
         code = "const s=require(%s);console.log(JSON.stringify((()=>{%s})()))" % (
             json.dumps(str(SOURCE / "site/assets/search.js")), body)
-        return json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True, timeout=30).stdout)
+        return json.loads(subprocess.run(["node", "-e", code], capture_output=True, encoding="utf-8", check=True, timeout=30).stdout)
     def test_normalization_and_identifiers_match_python(self):
         words = ["Schölkopf's Łukasz", "O’Horo GPT-3", "Straße"[:4], "naïve Æther", "1.58-bit"]
         self.assertEqual(self.js("return %s.map(x=>s.terms(x).join(' '))" % json.dumps(words)), [norm(w) for w in words])

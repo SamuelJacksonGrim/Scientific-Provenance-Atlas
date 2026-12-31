@@ -4,7 +4,7 @@ import json
 import shutil
 
 from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, Rejected, SUBJECTS, VOCAB, concept_names,
-                    paper_id, plain, read_history, read_pending, source_url)
+                    paper_id, plain, read_history, read_pending, source_url, text_write)
 from discovery import connections, reason_label
 from index import changes, concepts, groups, search_text, slug
 
@@ -310,7 +310,7 @@ def build(root, records, out):
             records[i] = {**r, "retraction_notice_found": found}
     papers, links = connections(records)
     def write(name, title, body, **kw):
-        (out / name).write_text(page(title, body, "../" if "/" in name else "", **kw), encoding="utf-8")
+        text_write(out / name, page(title, body, "../" if "/" in name else "", **kw))
 
     for r in records:
         crumbs = subject_crumbs(r["subjects"][0]) if r["state"] in ADMITTED else [("exceptions.html", "Exceptions")]
@@ -378,7 +378,7 @@ def build(root, records, out):
     home += "<p>" + href("catalog.json", "Machine-readable catalog (JSON)") + "</p>"
     write("index.html", "Explore the Atlas", home)
 
-    dump = lambda name, data, **kw: (out / name).write_text(json.dumps(data, ensure_ascii=False, **kw) + "\n", encoding="utf-8")
+    dump = lambda name, data, **kw: text_write(out / name, json.dumps(data, ensure_ascii=False, **kw) + "\n")
     by_state = lambda s: [r for r in records if r["state"] == s]
     dump("catalog.json", {"schema_version": 2, "verified": by_state("verified"),
                           "source_verified": by_state("source-verified"),

@@ -1,0 +1,20 @@
+# The Atlas identifies submissions and versions by the hash of their exact bytes (Contracts C-03d).
+# These rules override each person's own Git line-ending settings.
+
+# Code and documents: LF in every working copy.
+* text=auto eol=lf
+
+# Submitted, filed and generated files: never converted, in either direction.
+submissions/** -text
+papers/** -text
+history/** -text
+receipts/** -text
+pending/** -text
+diagnostics/** -text
+unverified/** -text
+broken-links/** -text
+contaminated-references/** -text
+_indexes/** -text
+ATLAS.md -text
+cabinet.tsv -text
+tests/fixtures/** -text

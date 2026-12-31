@@ -18,7 +18,7 @@ class Revisions(CabinetCase):
         revises = {"submission_sha256": sha, "kind": kind, "reason": reason, **({"lowers_tier": True} if lowers else {})}
         return base(schema_version=3, revises=revises, **fields)
     def receipt(self, sha):
-        return json.loads((self.root / "receipts" / (sha + ".json")).read_text())
+        return json.loads((self.root / "receipts" / (sha + ".json")).read_text(encoding="utf-8"))
     def history(self, identifier=MAIN):
         return read_history(self.root).get(paper_id(identifier), {"versions": [], "refused": []})
     def live(self):
@@ -36,7 +36,7 @@ class Correction(Revisions):
         self.assertEqual(now["audit"], json.loads(before.decode().split("\n---\n", 1)[0][4:])["audit"])
         self.assertEqual(len(self.web.calls), calls)  # no source was contacted, so no evidence could change
         self.assertEqual(self.receipt(first)["state"], self.receipt(second)["state"])
-        self.assertIn("Adds a missing concept.", path.read_text())
+        self.assertIn("Adds a missing concept.", path.read_text(encoding="utf-8"))
     def test_the_id_and_receipts_survive_a_move_to_another_drawer(self):
         first = self.file(sample(), "a.json")
         self.file(self.change(first, subjects=["biology"]), "b.json")
@@ -116,7 +116,7 @@ class Reverification(Revisions):
         run(self.root, audit=False)
         page = (self.root / "_site/papers" / (paper_id(MAIN) + ".html")).read_text(encoding="utf-8")
         self.assertIn("Retraction notice found", page)
-        found = json.loads((self.root / "_site/search-index.json").read_text())["papers"]
+        found = json.loads((self.root / "_site/search-index.json").read_text(encoding="utf-8"))["papers"]
         self.assertIn("Retraction notice found", found[0]["coverage"])  # not only on the page a reader may never open
         self.assertNotIn("retraction_notice_found", self.only())
         self.assertLess(page.index("Retraction notice found"), page.index("<h2>Contribution"))
@@ -159,15 +159,15 @@ class Tampering(Revisions):
         self.path = self.root / self.only()["path"]
         self.old = self.root / "history" / paper_id(MAIN) / (self.first + ".md")
     def edit(self, path, change):
-        front, body = path.read_text().split("\n---\n", 1)
+        front, body = path.read_text(encoding="utf-8").split("\n---\n", 1)
         record = json.loads(front[4:])
         change(record)
-        path.write_text("---\n" + json.dumps(record) + "\n---\n" + body)
+        path.write_text("---\n" + json.dumps(record) + "\n---\n" + body, encoding="utf-8")
     def refused(self, message):
         with self.assertRaisesRegex(ValueError, message):
             validate(self.root, generated=False)
     def test_edited_old_version(self):
-        self.old.write_text(self.old.read_text() + " ")
+        self.old.write_text(self.old.read_text(encoding="utf-8") + " ", encoding="utf-8")
         self.refused("superseded version was changed")
     def test_removed_old_version(self):
         self.old.unlink()
@@ -204,7 +204,7 @@ class OnTheSite(Revisions):
                      "Proposed changes that were not accepted", "based on an earlier version"):
             self.assertIn(text, page)
         self.assertNotIn("<b>text", page)
-        index = (self.root / "_site/search-index.json").read_text()
+        index = (self.root / "_site/search-index.json").read_text(encoding="utf-8")
         self.assertNotIn(sample()["contribution"], index)
         self.assertEqual(len(json.loads(index)["papers"]), 1)
 

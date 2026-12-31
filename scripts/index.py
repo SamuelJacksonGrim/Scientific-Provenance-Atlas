@@ -2,7 +2,7 @@
 from collections import defaultdict
 
 from domain import (ADMITTED, BROADER, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, ROOT, SUBJECTS, VOCAB,
-                    concept_names, read_pending, scan)
+                    concept_names, read_pending, scan, text_write)
 
 CABINET_HEADER = "id\tpath\tstate\n"
 
@@ -66,7 +66,7 @@ def md_title(value):
 
 def generate(root=ROOT, records=None):
     records = scan(root) if records is None else records
-    (root / "cabinet.tsv").write_text(cabinet(records), encoding="utf-8")
+    text_write(root / "cabinet.tsv", cabinet(records))
     papers = admitted(records)
     atlas = ["# Atlas", "", "Generated from canonical records; not manually maintained.", ""]
     for state in ADMITTED:
@@ -95,11 +95,11 @@ def generate(root=ROOT, records=None):
                 lines.append("- [%s](../../%s) (%s, %s) — %s" % (
                     md_title(r["title"]), r["path"], r["year"],
                     VOCAB["provenance_states"][r["state"]]["label"].lower(), summary))
-            (folder / (slug(tag) + ".md")).write_text("\n".join(lines) + "\n", encoding="utf-8")
+            text_write(folder / (slug(tag) + ".md"), "\n".join(lines) + "\n")
     atlas += ["", "## Provenance exceptions", ""]
     for state in EXCEPTIONS:
         info = VOCAB["provenance_states"][state]
         atlas.append("- [%s](%s/) — %d" % (info["label"], info["drawer"], sum(r["state"] == state for r in records)))
     atlas.append("- [Awaiting retry](pending/) — %d" % len(read_pending(root)))
-    (root / "ATLAS.md").write_text("\n".join(atlas) + "\n", encoding="utf-8")
+    text_write(root / "ATLAS.md", "\n".join(atlas) + "\n")
     return records

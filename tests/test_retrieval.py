@@ -36,7 +36,7 @@ class Ranking(unittest.TestCase):
     def run_js(self, body, **data):
         code = "const s=require(%s),d=%s;console.log(JSON.stringify((()=>{%s})()))" % (
             json.dumps(str(SOURCE / "site/assets/search.js")), json.dumps({"concepts": CONCEPTS, **data}), body)
-        return json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True, timeout=30).stdout)
+        return json.loads(subprocess.run(["node", "-e", code], capture_output=True, encoding="utf-8", check=True, timeout=30).stdout)
     def find(self, papers, q, **filters):
         return self.run_js("const r=s.search(d.papers,d.q,d.concepts);return {ids:r.papers.map(p=>p.id),corrections:r.corrections,"
                            "unknown:r.unknown,via:r.via?[...r.via].map(([p,c])=>[p.id,c]):[]}", papers=papers, q={"q": q, **filters})

@@ -15,9 +15,16 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
+      # The setting most likely to alter bytes. The repository has to be safe without help from it (C-03d).
+      - name: Use Git's Windows line-ending conversion
+        run: git config --global core.autocrlf true
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -28,3 +35,21 @@ jobs:
         run: python -m unittest discover -b -s tests  # -b: simulated failures must not raise real annotations
       - name: Offline build
         run: python scripts/pipeline.py --build-only
+      - name: List generated files
+        run: python tests/generated_manifest.py generated-files.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-${{ matrix.os }}
+          path: generated-files.txt
+          retention-days: 7
+
+  same-bytes:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+      - name: Linux and Windows generated the same files
+        run: |
+          wc -l generated-*/generated-files.txt
+          diff generated-ubuntu-latest/generated-files.txt generated-windows-latest/generated-files.txt

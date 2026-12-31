@@ -103,7 +103,7 @@ class Drift(CabinetCase):
             m.require("crossref", {"DOI": "x", "title": "t", "author": i < authors, "year": 1, "type": "a"})
         return m.finish(self.root)
     def health(self):
-        return json.loads((self.root / "diagnostics/source-health.json").read_text())
+        return json.loads((self.root / "diagnostics/source-health.json").read_text(encoding="utf-8"))
     def test_vanished_field_alerts_and_does_not_become_the_baseline(self):
         self.assertEqual(self.run_with(30, 30), [])
         before = self.health()["providers"]
