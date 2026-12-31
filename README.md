@@ -52,7 +52,7 @@ Scientific-Provenance-Atlas/
 ├── scripts/                  # Verification, filing, indexing, validation, site build
 ├── tests/                    # Offline deterministic tests
 ├── .github/workflows/        # Submission and Pages workflow
-├── assets/                   # README diagrams
+├── assets/                   # Subject and associative discovery SVG diagrams
 └── site/                     # Static website assets and template placeholders
 ```
 
@@ -76,21 +76,9 @@ Machine learning is an initial research focus, not the center of all science. Th
 
 Rather than asking only which subject a paper belongs to, ask what mechanisms it studies and which other papers are relevant to those mechanisms.
 
-```mermaid
-flowchart TD
-    T((Distributed intelligence))
-    T --- B[Biology: collective behavior]
-    T --- N[Neuroscience: distributed processing]
-    T --- C[Computer science: decentralized coordination]
-    T --- M[Machine learning: distributed learning]
-    T --- A[Mathematics: networks and dynamics]
-    B --- S[Self-organization]
-    N --- I[Information processing]
-    C --- I
-    M --- I
-    A --- S
-    S --- P[Physics: dynamics and energy]
-```
+![Information processing linked to neural plasticity, distributed intelligence, entropy and energy, and collective behavior](assets/associative-discovery.svg)
+
+*Illustrative associative discovery: solid lines connect concepts to the central common thread; dashed lines represent possible cross-concept associations.*
 
 This is an illustrative thread, not an assertion that these mechanisms are equivalent. Each real paper-to-paper connection must explain its relevance in a sentence. For example, a biological model and a machine-learning method may share an abstract mathematical structure without sharing a physical implementation.
 

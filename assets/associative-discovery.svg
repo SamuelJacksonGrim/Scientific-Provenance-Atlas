@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 924 652" role="img" aria-labelledby="title desc">
+  <title id="title">Information processing across scientific disciplines</title>
+  <desc id="desc">Information processing at the center, connected to neural plasticity at upper left, distributed intelligence at upper right, entropy and energy at lower left, and collective behavior at lower right. Dashed horizontal links show possible cross-concept associations. Illustrative, not measured research relationships.</desc>
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#648eaa" stroke-width="5">
+      <path d="M177 130 L462 326 L747 130 M177 521 L462 326 L747 521"/>
+    </g>
+    <g stroke="#8795a5" stroke-width="3" stroke-dasharray="13 12">
+      <path d="M177 130 H747 M177 521 H747"/>
+    </g>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#fff" font-size="30">
+    <rect x="15" y="69" width="324" height="122" rx="24" fill="#638cad"/>
+    <text x="177" y="123"><tspan x="177">Neural</tspan><tspan x="177" dy="40">plasticity</tspan></text>
+    <rect x="585" y="69" width="324" height="122" rx="24" fill="#638cad"/>
+    <text x="747" y="123"><tspan x="747">Distributed</tspan><tspan x="747" dy="40">intelligence</tspan></text>
+    <rect x="15" y="460" width="324" height="122" rx="24" fill="#638cad"/>
+    <text x="177" y="514"><tspan x="177">Entropy</tspan><tspan x="177" dy="40">and energy</tspan></text>
+    <rect x="585" y="460" width="324" height="122" rx="24" fill="#638cad"/>
+    <text x="747" y="514"><tspan x="747">Collective</tspan><tspan x="747" dy="40">behavior</tspan></text>
+    <rect x="285" y="260" width="354" height="132" rx="32" fill="#345c78"/>
+    <text x="462" y="315" font-size="32" font-weight="700"><tspan x="462">Information</tspan><tspan x="462" dy="42">processing</tspan></text>
+  </g>
+</svg>

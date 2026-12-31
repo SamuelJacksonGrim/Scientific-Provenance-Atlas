@@ -36,6 +36,7 @@ def build(root, records, out):
     shutil.copyfile(root / "site/assets/style.css", out / "style.css")
     shutil.copyfile(root / "site/assets/search.js", out / "search.js")
     shutil.copyfile(root / "assets/interdisciplinary-map.svg", out / "interdisciplinary-map.svg")
+    shutil.copyfile(root / "assets/associative-discovery.svg", out / "associative-discovery.svg")
     verified = {r["id"]: r for r in records if r["state"] == "verified"}
     backlinks = {key: [] for key in verified}
     for r in verified.values():
@@ -81,7 +82,13 @@ def build(root, records, out):
         body = ""
         for tag, members in groups(records, field).items():
             body += "<section><h2>" + esc(tag) + "</h2>" + "".join(card(r) for r in members) + "</section>"
-        write(field + ".html", field.title(), body or "<p>No verified papers filed yet.</p>")
+        body = body or "<p>No verified papers filed yet.</p>"
+        if field == "mechanisms":
+            body = ('<figure><img class="map" src="associative-discovery.svg" '
+                    'alt="Information processing connected to neural plasticity, distributed intelligence, entropy and energy, and collective behavior">'
+                    '<figcaption>Illustrative concept network. Solid lines show a shared topic; dashed lines show possible associations. '
+                    'These are not verified paper relationships.</figcaption></figure>') + body
+        write(field + ".html", field.title(), body)
     body = "<p>Not admitted to the verified collection. Ideas and submission history are preserved.</p>"
     for state in STATES[1:]:
         body += "<h2>" + esc(state) + "</h2>"

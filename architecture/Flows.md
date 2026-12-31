@@ -28,3 +28,22 @@ last_decision: D-001
 
 ## Triggers
 Research/build-input paths and manual dispatch only. TODO/AGENTS/root README/architecture documents do not trigger publication unless changed alongside actual build inputs. No recurring audit.
+
+## Discovery flow
+
+```mermaid
+flowchart LR
+    P[Canonical verified records] --> L[Lexical index]
+    P --> R[Typed references and relationships]
+    P -.-> S[Statistical association index — planned]
+    Q[Reader query] --> L
+    L --> D[Direct search results]
+    D --> R
+    D -.-> S
+    R --> A[Explained related results]
+    S -.-> A
+    D --> V[Read-only discovery view]
+    A --> V
+```
+
+Direct matches and graph-expanded candidates are presented distinctly. Statistical associations remain proposed until benchmarked; they do not establish citations, identity, or scientific mechanisms. The [information-processing example](../assets/associative-discovery.svg) illustrates the desired concept navigation, not populated research data.

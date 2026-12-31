@@ -37,7 +37,7 @@ class AtlasTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         for d in ("papers", "submissions", "receipts", "unverified", "broken-links", "contaminated-references", "site/assets", "assets"):
             (self.root / d).mkdir(parents=True)
-        for p in ("site/assets/style.css", "site/assets/search.js", "assets/interdisciplinary-map.svg"):
+        for p in ("site/assets/style.css", "site/assets/search.js", "assets/interdisciplinary-map.svg", "assets/associative-discovery.svg"):
             shutil.copyfile(SOURCE / p, self.root / p)
     def tearDown(self):
         self.tmp.cleanup()
@@ -54,6 +54,18 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(len(list((self.root / "papers").rglob("*.md"))), 1)
         self.assertTrue((self.root / "_site/papers" / (paper_id(MAIN) + ".html")).is_file())
         self.assertEqual(len(validate(self.root)), 1)
+    def test_discovery_diagram_is_published_separately_from_research(self):
+        from xml.etree import ElementTree
+        run(self.root, audit=False)
+        out = self.root / "_site"
+        diagram = out / "associative-discovery.svg"
+        self.assertEqual(diagram.read_bytes(), (SOURCE / "assets/associative-discovery.svg").read_bytes())
+        self.assertEqual(ElementTree.parse(diagram).getroot().tag, "{http://www.w3.org/2000/svg}svg")
+        self.assertIn('src="associative-discovery.svg"', (out / "mechanisms.html").read_text(encoding="utf-8"))
+        self.assertIn("No verified papers filed yet.", (out / "mechanisms.html").read_text(encoding="utf-8"))
+        self.assertIn('src="interdisciplinary-map.svg"', (out / "index.html").read_text(encoding="utf-8"))
+        self.assertEqual(json.loads((out / "catalog.json").read_text(encoding="utf-8"))["verified"], [])
+
     def test_wrong_title_and_incomplete_bibliography(self):
         s = sample()
         s["title"] = "Invented title"
