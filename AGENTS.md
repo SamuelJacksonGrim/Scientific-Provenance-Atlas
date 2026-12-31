@@ -9,7 +9,7 @@ python scripts/pipeline.py                    # verifies pending submissions ove
 python -m http.server -d _site                # view the built site
 ```
 
-Python standard library only; Node is needed only for the browser-search tests, which skip without it. The full pipeline contacts public registries at a limited pace and normally runs in the main-branch workflow. Do not commit records or receipts from a local run. Write files only through `domain.text_write` or `json_write`: identity is the hash of exact bytes (C-03d).
+Python standard library only; Node is needed only for the browser-search tests, which skip without it. The full pipeline contacts public registries at a limited pace and normally runs in the main-branch workflow. Do not commit records or receipts from a local run. Write files only through `domain.text_write` or `json_write`: identity is the hash of exact bytes (C-03d). A Windows checkout made before `.gitattributes` existed can still hold converted files, which the validator refuses: make a fresh clone.
 
 | To change | Edit |
 |---|---|

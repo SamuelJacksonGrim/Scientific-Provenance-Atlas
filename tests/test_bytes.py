@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from support import SOURCE, CabinetCase, arxiv_sample, sample
-from domain import digest, in_order
+from domain import digest, in_order, text_write
 from index import generate
 from revise import queue
 from validate import validate
@@ -62,6 +62,9 @@ class Written(CabinetCase):
         for p in files:
             self.assertNotIn(b"\r", p.read_bytes(), p.name)
             p.read_bytes().decode("utf-8")
+    def test_generated_text_never_carries_a_foreign_line_ending(self):
+        text_write(self.root / "x.md", "a\r\nb\rc\n")
+        self.assertEqual((self.root / "x.md").read_bytes(), b"a\nb\nc\n")
     def test_line_endings_a_contributor_submitted_are_kept(self):
         raw = json.dumps(sample(), indent=1).replace("\n", "\r\n").encode()
         self.submit(raw, "a.json")

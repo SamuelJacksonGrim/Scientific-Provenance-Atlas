@@ -203,8 +203,11 @@ def load_json(raw):
     return data
 
 def text_write(path, text):
-    """The only way text becomes a file: UTF-8 with LF, the same bytes on every operating system."""
-    path.write_bytes(text.encode("utf-8"))
+    """The only way generated text becomes a file: UTF-8 with LF, the same bytes on every operating system.
+
+    Never use it to copy a submission or a filed version; those are copied as bytes.
+    """
+    path.write_bytes(text.replace("\r\n", "\n").replace("\r", "\n").encode("utf-8"))
 
 def json_write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -23,6 +23,7 @@ on:
       - 'site/templates/**'
       - 'assets/**'
       - '.github/workflows/atlas.yml'
+      - '.gitattributes'
   workflow_dispatch:
 
 permissions:

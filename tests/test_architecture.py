@@ -53,7 +53,7 @@ class Direction(unittest.TestCase):
 class Workflows(unittest.TestCase):
     def test_every_build_input_triggers_a_build(self):
         text = (SOURCE / ".github/workflows/atlas.yml").read_text(encoding="utf-8")
-        for path in ("submissions/*.json", "registry/**", "scripts/**", "tests/**", "site/assets/**", "assets/**"):
+        for path in ("submissions/*.json", "registry/**", "scripts/**", "tests/**", "site/assets/**", "assets/**", ".gitattributes"):
             self.assertIn("'" + path + "'", text)
         for doc in ("TODO.md", "AGENTS.md", "architecture/**"):
             self.assertNotIn("- '" + doc + "'", text)
