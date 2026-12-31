@@ -13,13 +13,13 @@ Updated: 2026-12-31. Shared GitHub work ledger; exclude from the public Pages bu
 
 ## 1. Next — website navigation and discovery
 
-- [ ] SPA-001 — Generate subject tree from actual cabinet directories, including empty categories and nested subcategories; verify empty and populated cabinets.
+- [ ] SPA-001 — Generate subject tree from actual cabinet directories, including empty categories and nested subcategories; verify empty and populated cabinets. Use a deterministic taxonomy/alias registry with stable slugs (TorqueLedger service catalog pattern).
 - [ ] SPA-002 — Expand/collapse each subject and display direct and descendant paper counts; verify mobile and desktop navigation.
 - [ ] SPA-003 — Add breadcrumbs and direct subject/mechanism links on paper pages; verify all generated links and cross-disciplinary membership.
-- [ ] SPA-004 — Make keyword search accessible site-wide; verify title, author, year, subject, mechanism and contribution matches.
-- [ ] SPA-005 — Implement deterministic ranked search (BM25) with typo tolerance and partial matching; test exact-match priority, misspellings, empty queries and no-result behavior.
-- [ ] SPA-006 — Add deterministic concept matching via curated synonyms and mechanism tags; test known related concepts and false-positive controls.
-- [ ] SPA-007 — Add associative discovery through typed references, backlinks and related-paper edges; distinguish direct results from graph-expanded matches and proposed analogies.
+- [ ] SPA-004 — Make keyword search accessible site-wide; verify title, author, year, subject, mechanism and contribution matches. Route DOI/arXiv identifiers to exact lookup before general text search; share normalization across indexes and query paths (TorqueLedger Find/NameWords).
+- [ ] SPA-005 — Implement deterministic ranked search (BM25) with typo tolerance and partial matching; test exact-match priority, misspellings, empty queries and no-result behavior. Use one document per canonical paper, weighted title/metadata, deduplicated terms and corpus statistics; do not transplant Resonance Memory's recall-specific thresholds without Atlas measurements.
+- [ ] SPA-006 — Add deterministic concept matching via curated synonyms and mechanism tags; test known related concepts and false-positive controls. Distinguish exact aliases from narrower/broader/related concepts, retain original spelling and reject alias collisions; never make a synonym match establish bibliographic identity.
+- [ ] SPA-007 — Add associative discovery through typed references, backlinks and related-paper edges; distinguish direct results from graph-expanded matches and proposed analogies. Start with bounded one-hop expansion, show the path/reason, avoid hub pollution and keep graph candidates separate from primary ranking until a measured improvement (RM activation/H4 findings).
 - [ ] SPA-008 — Add subject/mechanism/author/year filters; verify intersection behavior and mobile usability.
 - [ ] SPA-009 — Improve responsive visual styling, counts, theme and empty states while preserving a simple accessible layout; verify contrast, keyboard navigation and touch targets.
 
@@ -31,16 +31,28 @@ Updated: 2026-12-31. Shared GitHub work ledger; exclude from the public Pages bu
 - [x] SPA-013 — Bounded clean rebuild retry, visible failure and prior local build preservation; offline injected-failure tests passed in run 53008959487 (2026-12-31). Live deployment failure behavior remains SPA-018.
 - [x] SPA-014 — Initial Pages site accessible — user confirmed and supplied screenshot of live Subjects page, 2026-12-31. This does not establish subsequent automatic deployment success.
 - [?] SPA-015 — Confirm post-enablement Actions deployment end to end — earlier observed run 53008959487 built successfully but Configure Pages failed; user subsequently enabled Pages. Need inspect a later successful deployment run.
-- [ ] SPA-016 — Verify concurrent submissions, reruns, duplicate receipts and Git push contention; demonstrate no lost records, no force push and no stale deployment.
+- [ ] SPA-016 — Verify concurrent submissions, reruns, duplicate receipts and Git push contention; demonstrate no lost records, no force push and no stale deployment. Bind validation and deploy artifact to the exact committed source revision; test stale-revision refusal (TorqueLedger version-aware writes).
 - [ ] SPA-017 — Exercise actual Crossref DOI and arXiv HTML submissions against live sources, including a confirmed mismatch and inaccessible reference; verify registry and bibliography evidence, canonical filing, exception routing and provenance labels without publishing fake test fixtures.
 - [ ] SPA-018 — Verify live deployment recovery with a controlled failing build in an isolated test context; ensure no invalid artifact replaces the working site and workflow failure is visible.
 - [ ] SPA-019 — Harden malformed metadata, timeouts, redirect safety, retry bounds and submission size limits; add focused offline regression tests.
 - [ ] SPA-020 — Review bibliography coverage and evidence limitations; require fail-closed handling and accurate labels, never imply deposited metadata certifies complete full text.
-- [ ] SPA-021 — Define and test explicit correction/supersession of accepted records and resubmission of rejected entries; preserve original evidence and history without silently changing provenance.
-- [ ] SPA-022 — Review generated GitHub Markdown cross-links and stable IDs across drawer moves; ensure indexes, catalog and site remain consistent.
-- [ ] SPA-023 — Establish practical submission throughput and large-library build/search benchmarks; optimize only where measured bottlenecks appear.
+- [ ] SPA-021 — Define and test explicit correction/supersession of accepted records and resubmission of rejected entries; preserve original evidence and history without silently changing provenance. Use immutable evidence and explicit revision/supersession links; reject stale updates and preserve unresolved disagreements (TorqueLedger append-only and RM temporal rules).
+- [ ] SPA-022 — Review generated GitHub Markdown cross-links and stable IDs across drawer moves; ensure indexes, catalog and site remain consistent. Plan/dry-run moves, refuse overwrites, verify unchanged record content, regenerate links from IDs and verify all destinations (RM cabinet).
+- [ ] SPA-023 — Establish practical submission throughput and large-library build/search benchmarks; optimize only where measured bottlenecks appear. Use reproducible synthetic data and measure first/search/deep/next/previous/return navigation and build size/time (TorqueLedger FindSpeedTests).
 
-## 3. Parked and dropped decisions
+## 3. Cross-repository hardening (review 2026-12-31)
+
+- [ ] SPA-030 — Build a golden retrieval regression corpus with known relevant/irrelevant results, exact IDs, homonyms, numerical distinctions, synonyms, typos, competing findings and hub-heavy graphs. Report precision/recall at k and no-result behavior; compare changes with the baseline before promotion (Resonance Memory golden/eval discipline).
+- [ ] SPA-031 — Resolve DOI/arXiv and publication-version aliases conservatively using explicit registry evidence; flag collisions, never merge on title similarity alone, retain distinct preprint/published versions and source IDs (TorqueLedger IdentifierReindex and RM entity identity).
+- [ ] SPA-032 — Add schema-versioned, content-hashed derived indexes and build manifests; verify artifact checksums, safe rebuild on corruption, and no generated/private/exception records in verified search. Reuse unchanged derived data only if profiling warrants it (RM recall cache; TorqueLedger verified backup).
+- [ ] SPA-033 — Add bounded paged results and stable search/sort/filter navigation state; verify return-to-record, stale cursors or equivalent static-page behavior, and counts before pagination (TorqueLedger FindRecords).
+- [ ] SPA-034 — Make source-record and receipt creation crash-consistent for local reruns as well as CI; stage and validate the pair, safely recover interrupted derived writes, refuse ambiguous source changes (TorqueLedger transaction and upgrade-marker patterns).
+- [ ] SPA-035 — Restrict automatic rebuild triggers to research/build inputs; checklist-only or documentation-only commits should not cause a full site build unless they are explicitly site inputs. Retain workflow_dispatch and recover all outstanding submissions on a qualifying event.
+- [~] SPA-036 — Deterministic classification suggestions from catalog aliases and TF-IDF/BM25 similarity to accepted records; revisit after there is a representative corpus and labeled acceptance fixtures. Suggestions only: no automatic provenance promotion or inferred scientific claims.
+
+Review sources: [TorqueLedger search](https://github.com/SamuelJacksonGrim/TorqueLedger/blob/main/src/TorqueLedger.Application/ShopService.Find.cs), [catalog generator](https://github.com/SamuelJacksonGrim/TorqueLedger/blob/main/scripts/generate_service_catalog.py), [identifier reindex](https://github.com/SamuelJacksonGrim/TorqueLedger/blob/main/src/TorqueLedger.Data/Migrations/IdentifierReindex.cs), [upgrade marker](https://github.com/SamuelJacksonGrim/TorqueLedger/blob/main/src/TorqueLedger.Data/Upgrade/UpgradeMarker.cs), [search benchmark](https://github.com/SamuelJacksonGrim/TorqueLedger/blob/main/tests/TorqueLedger.Tests/Application/FindSpeedTests.cs), [RM lexical ranking](https://github.com/SamuelJacksonGrim/resonance-memory/blob/main/hooks/memory-system/lexical.js), [RM cabinet](https://github.com/SamuelJacksonGrim/resonance-memory/blob/main/docs/guides/CABINET.md), [RM activation verdict](https://github.com/SamuelJacksonGrim/resonance-memory/blob/main/docs/research/lanes/activation-in-rank-verdict.md), [RM H4](https://github.com/SamuelJacksonGrim/resonance-memory/blob/main/docs/research/lanes/h4-related-discovery.md). Adapt concepts independently; check licenses before copying code. No runtime AI or scheduled audits.
+
+## 4. Parked and dropped decisions
 
 - [~] SPA-024 — Add DataCite/OpenAlex or other registry support; revisit when verified source coverage is demonstrably limited by unsupported registries. Preserve fail-closed behavior.
 - [~] SPA-025 — Interactive relationship graph; revisit after ordinary navigation and related-paper links work with a populated collection.
