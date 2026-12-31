@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 924 740" role="img" aria-labelledby="title desc">
+<title id="title">Interconnected scientific disciplines</title>
+<desc id="desc">Machine learning surrounded by mathematics, neuroscience, thermodynamics, biology, computer science and information theory. Radial and surrounding connections illustrate interdisciplinary relevance.</desc>
+<line x1="460" y1="96" x2="460" y2="378" stroke="#8795a5" stroke-width="4" opacity=".85"/>
+<line x1="149" y1="220" x2="460" y2="378" stroke="#8795a5" stroke-width="4" opacity=".85"/>
+<line x1="774" y1="220" x2="460" y2="378" stroke="#8795a5" stroke-width="4" opacity=".85"/>
+<line x1="149" y1="547" x2="460" y2="378" stroke="#8795a5" stroke-width="4" opacity=".85"/>
+<line x1="774" y1="547" x2="460" y2="378" stroke="#8795a5" stroke-width="4" opacity=".85"/>
+<line x1="460" y1="677" x2="460" y2="378" stroke="#8795a5" stroke-width="4" opacity=".85"/>
+<line x1="460" y1="96" x2="149" y2="220" stroke="#8795a5" stroke-width="3" opacity=".85"/>
+<line x1="460" y1="96" x2="774" y2="220" stroke="#8795a5" stroke-width="3" opacity=".85"/>
+<line x1="149" y1="220" x2="149" y2="547" stroke="#8795a5" stroke-width="3" opacity=".85"/>
+<line x1="774" y1="220" x2="774" y2="547" stroke="#8795a5" stroke-width="3" opacity=".85"/>
+<line x1="149" y1="547" x2="460" y2="677" stroke="#8795a5" stroke-width="3" opacity=".85"/>
+<line x1="774" y1="547" x2="460" y2="677" stroke="#8795a5" stroke-width="3" opacity=".85"/>
+<g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+<rect x="314" y="51" width="292" height="90" rx="24" fill="#527988"/><text x="460" y="105" font-size="27" fill="#fff">Mathematics</text>
+<rect x="4" y="175" width="290" height="90" rx="24" fill="#527988"/><text x="149" y="229" font-size="27" fill="#fff">Neuroscience</text>
+<rect x="629" y="175" width="290" height="90" rx="24" fill="#527988"/><text x="774" y="229" font-size="27" fill="#fff">Thermodynamics</text>
+<rect x="4" y="502" width="290" height="90" rx="24" fill="#527988"/><text x="149" y="556" font-size="27" fill="#fff">Biology</text>
+<rect x="629" y="502" width="290" height="90" rx="24" fill="#527988"/><text x="774" y="556" font-size="27" fill="#fff">Computer science</text>
+<rect x="314" y="632" width="292" height="90" rx="24" fill="#527988"/><text x="460" y="686" font-size="27" fill="#fff">Information theory</text>
+<rect x="300" y="312" width="320" height="132" rx="24" fill="#345c78"/>
+<text x="460" y="369" font-size="32" font-weight="600" fill="#fff"><tspan x="460">Machine</tspan><tspan x="460" dy="40">learning</tspan></text>
+</g></svg>
