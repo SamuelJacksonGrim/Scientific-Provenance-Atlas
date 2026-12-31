@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1038/nature14539",
+  "title": "Deep learning",
+  "authors": [
+    "Yann LeCun",
+    "Yoshua Bengio",
+    "Geoffrey Hinton"
+  ],
+  "year": 2015,
+  "subjects": [
+    "machine-learning/architectures",
+    "machine-learning/representations-and-tokenization",
+    "computer-science"
+  ],
+  "mechanisms": [
+    "representation-learning",
+    "gradient-based-learning"
+  ],
+  "contribution": "Reviews computational models built from multiple processing layers that learn representations of data at several levels of abstraction. Describes how backpropagation adjusts each layer, and surveys convolutional networks for images, video and audio and recurrent networks for sequences such as text and speech.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1162/neco.1997.9.8.1735",
+      "kind": "citation",
+      "reason": "The review cites long short-term memory in its discussion of recurrent networks."
+    }
+  ]
+}

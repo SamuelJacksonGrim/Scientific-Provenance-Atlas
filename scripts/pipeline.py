@@ -1,11 +1,12 @@
-"""Submission audit, bounded clean rebuild, validation and last-good preservation."""
+"""System coordinator: submission audit, bounded clean rebuild, validation and last-good preservation."""
 import argparse
 import os
 from pathlib import Path
 import shutil
 import tempfile
 import traceback
-from file_paper import ROOT, process
+from domain import ROOT
+from file_paper import process
 from index import generate
 from validate import validate
 from build_site import build, check_site

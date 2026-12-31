@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "limits": {
+    "requests_per_run": 4000,
+    "seconds_per_run": 2700,
+    "requests_per_submission": 700,
+    "attempts_per_hop": 3,
+    "redirects": 6,
+    "timeout_seconds": 12,
+    "max_retry_after_seconds": 45,
+    "max_body_bytes": 12000000
+  },
+  "drift": {
+    "min_baseline_samples": 20,
+    "min_run_samples": 5,
+    "expected_rate": 0.9,
+    "alert_rate": 0.5,
+    "max_alerts": 50
+  },
+  "default_interval_seconds": 0.5,
+  "providers": {
+    "crossref": {
+      "label": "Crossref", "parser_version": 1, "identifies": ["doi"],
+      "host": "api.crossref.org", "interval_seconds": 1.0,
+      "required": ["DOI"], "expected": ["title", "author", "year", "type"]
+    },
+    "datacite": {
+      "label": "DataCite", "parser_version": 1, "identifies": ["doi"],
+      "host": "api.datacite.org", "interval_seconds": 0.5,
+      "required": ["doi"], "expected": ["title", "author", "year"]
+    },
+    "doi-handle": {
+      "label": "DOI resolver", "parser_version": 1, "identifies": ["doi"],
+      "host": "doi.org", "interval_seconds": 0.2,
+      "required": ["responseCode"], "expected": []
+    },
+    "arxiv": {
+      "label": "arXiv", "parser_version": 1, "identifies": ["arxiv"],
+      "host": "export.arxiv.org", "interval_seconds": 3.0,
+      "required": ["id", "title"], "expected": ["author", "year"]
+    },
+    "arxiv-html": {
+      "label": "arXiv full text", "parser_version": 1, "identifies": [],
+      "host": "arxiv.org", "interval_seconds": 3.0,
+      "required": ["entries"], "expected": ["entry_text"]
+    },
+    "openlibrary": {
+      "label": "Open Library", "parser_version": 1, "identifies": ["isbn"],
+      "host": "openlibrary.org", "interval_seconds": 1.0,
+      "required": ["title"], "expected": ["author", "year"]
+    },
+    "internet-archive": {
+      "label": "Internet Archive", "parser_version": 1, "identifies": ["isbn"],
+      "host": "archive.org", "interval_seconds": 1.0,
+      "required": ["title"], "expected": ["author", "year"]
+    },
+    "pubmed": {
+      "label": "PubMed", "parser_version": 1, "identifies": ["pmid"],
+      "host": "eutils.ncbi.nlm.nih.gov", "interval_seconds": 0.5,
+      "required": ["pmid", "title"], "expected": ["author", "year"]
+    },
+    "publisher-page": {
+      "label": "Publisher page", "parser_version": 1, "identifies": ["url"],
+      "required": ["title"], "expected": ["author", "year"]
+    },
+    "neurips-index": {
+      "label": "NeurIPS proceedings", "parser_version": 1, "identifies": [],
+      "host": "proceedings.neurips.cc", "interval_seconds": 1.0,
+      "required": ["rows"], "expected": ["author"]
+    },
+    "pmlr-index": {
+      "label": "PMLR", "parser_version": 1, "identifies": [],
+      "host": "proceedings.mlr.press", "interval_seconds": 1.0,
+      "required": ["rows"], "expected": ["author"]
+    },
+    "jmlr-index": {
+      "label": "JMLR", "parser_version": 1, "identifies": [],
+      "host": "www.jmlr.org", "interval_seconds": 1.0,
+      "required": ["rows"], "expected": ["author"]
+    }
+  },
+  "publisher_pages": {
+    "proceedings.neurips.cc": "/paper(?:_files/paper)?/\\d{4}/hash/[0-9a-f]{32}-Abstract(?:-[A-Za-z_]+)?\\.html",
+    "proceedings.mlr.press": "/v\\d+/[a-z0-9_\\-]+\\.html",
+    "www.jmlr.org": "/papers/v\\d+/[a-z0-9_\\-]+\\.html",
+    "aclanthology.org": "/[A-Za-z0-9.\\-]+/"
+  },
+  "publisher_indexes": {
+    "neurips-index": {
+      "url": "https://proceedings.neurips.cc/paper_files/paper/{volume}",
+      "venue": "neural information processing|\\bnips\\b|\\bneurips\\b",
+      "first_year": 1987
+    },
+    "jmlr-index": {
+      "url": "https://www.jmlr.org/papers/v{volume}/",
+      "venue": "\\bj(?:ournal)?\\.?(?: of)? mach(?:ine)?\\.? learn(?:ing)?\\.?\\s*res(?:earch)?\\b|\\bjmlr\\b",
+      "first_year": 2000
+    },
+    "pmlr-index": {
+      "url": "https://proceedings.mlr.press/v{volume}/",
+      "venue": "international conference on machine learning|\\bicml\\b|artificial intelligence and statistics|\\bai and statistics\\b|\\baistats\\b",
+      "icml": {"2013": 28, "2014": 32, "2015": 37, "2016": 48, "2017": 70, "2018": 80, "2019": 97,
+               "2020": 119, "2021": 139, "2022": 162, "2023": 202, "2024": 235, "2025": 267, "2026": 306},
+      "aistats": {"2007": 2, "2009": 5, "2010": 9, "2011": 15, "2012": 22, "2013": 31, "2014": 33,
+                  "2015": 38, "2016": 51, "2017": 54, "2018": 84, "2019": 89, "2020": 108, "2021": 130,
+                  "2022": 151, "2023": 206, "2024": 238, "2025": 258, "2026": 300}
+    }
+  }
+}

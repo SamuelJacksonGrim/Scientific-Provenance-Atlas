@@ -16,6 +16,7 @@ on:
       - 'cabinet.tsv'
       - 'ATLAS.md'
       - '_indexes/**'
+      - 'registry/**'
       - 'scripts/**'
       - 'tests/**'
       - 'site/assets/**'
@@ -60,10 +61,10 @@ jobs:
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
-            git clean -fd -- papers unverified broken-links contaminated-references receipts _indexes
+            git clean -fd -- papers unverified broken-links contaminated-references receipts pending diagnostics _indexes
             python -m unittest discover -s tests
             python scripts/pipeline.py
-            git add -- ATLAS.md cabinet.tsv _indexes papers receipts unverified broken-links contaminated-references
+            git add -- ATLAS.md cabinet.tsv _indexes papers receipts pending diagnostics unverified broken-links contaminated-references
             if git diff --cached --quiet; then
               echo "No generated repository changes"
               break

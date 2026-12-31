@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "provenance_states": {
+    "verified": {
+      "label": "Verified",
+      "drawer": "papers",
+      "admitted": true,
+      "meaning": "Identity confirmed, source page reached, and every entry of a full-text bibliography resolved."
+    },
+    "source-verified": {
+      "label": "Source verified",
+      "drawer": "papers",
+      "admitted": true,
+      "meaning": "Title, authors, year and original source confirmed. The bibliography is unresolved in part, or its completeness is not established."
+    },
+    "unverified": {
+      "label": "Unverified",
+      "drawer": "unverified",
+      "admitted": false,
+      "meaning": "Not enough evidence to confirm the submission. This is not evidence of fabrication."
+    },
+    "broken-links": {
+      "label": "Source inaccessible",
+      "drawer": "broken-links",
+      "admitted": false,
+      "meaning": "The original source could not be found at its registered location."
+    },
+    "contaminated-references": {
+      "label": "Contradicted reference",
+      "drawer": "contaminated-references",
+      "admitted": false,
+      "meaning": "Available evidence contradicts a stated reference."
+    }
+  },
+  "receipt_only_outcomes": ["duplicate"],
+  "relation_kinds": {
+    "citation": "Citation",
+    "shared-method": "Shared method",
+    "related-finding": "Related finding",
+    "contradiction": "Contradiction",
+    "proposed-analogy": "Proposed analogy"
+  },
+  "reference_statuses": {
+    "resolved": "An authoritative record agrees with the citation.",
+    "unresolved": "No agreeing record was established. This is missing evidence, not contradictory evidence.",
+    "conflicting": "The identifier stated by the source belongs to a different work."
+  },
+  "reference_methods": {
+    "source-identifier": "Identifier stated in the source bibliography",
+    "registry-link": "Identifier added by the registry's own matching",
+    "contributor-identifier": "Identifier supplied by the contributor and checked against the citation",
+    "publisher-index": "Found in the publisher's index by title, lead author and year",
+    "registry-search": "Found by registry search, then checked by title, lead author and year"
+  },
+  "reference_reasons": {
+    "not-found": "Looked up; no agreeing record found",
+    "lookup-failed": "Lookup did not complete; the record may exist",
+    "title-mismatch": "Identifier found, but its registered title differs from the citation",
+    "identifier-not-registered": "Identifier is not in a supported registry",
+    "identifier-conflict": "Identifier belongs to a different work",
+    "malformed-entry": "Entry could not be read"
+  },
+  "completeness": {
+    "established": "Read from the full text",
+    "unestablished": "Registry deposit; the published list may contain more",
+    "unavailable": "No bibliography available"
+  },
+  "source_access": {
+    "reached": "Source page reached",
+    "access-refused": "Source location confirmed; the publisher refused automated access"
+  },
+  "rejection_reasons": [
+    "invalid-submission", "unsupported-identifier", "unknown-subject", "unknown-mechanism",
+    "identity-not-found", "identity-incomplete", "title-mismatch", "author-mismatch", "year-mismatch",
+    "retracted", "source-inaccessible", "unsafe-destination", "source-response-invalid",
+    "reference-not-in-source", "reference-not-registered", "reference-contradicted",
+    "citation-not-in-source"
+  ],
+  "pending_reasons": {
+    "rate-limited": "The provider asked us to slow down",
+    "provider-unavailable": "The provider returned a server error",
+    "network-failure": "The connection failed",
+    "source-drift": "The provider's response structure was not recognised",
+    "budget-exhausted": "The run's request or time budget was used up",
+    "lookup-incomplete": "Only failed lookups stand between this paper and full verification",
+    "internal-error": "The verifier failed unexpectedly"
+  },
+  "subjects": {
+    "mathematics": "Mathematics",
+    "physics": "Physics",
+    "physics/thermodynamics": "Thermodynamics",
+    "physics/quantum-mechanics": "Quantum mechanics",
+    "information-theory": "Information theory",
+    "computer-science": "Computer science",
+    "computer-science/algorithms": "Algorithms",
+    "computer-science/distributed-systems": "Distributed systems",
+    "machine-learning": "Machine learning",
+    "machine-learning/architectures": "Architectures",
+    "machine-learning/training-and-optimization": "Training and optimization",
+    "machine-learning/representations-and-tokenization": "Representations and tokenization",
+    "machine-learning/memory-and-recurrence": "Memory and recurrence",
+    "machine-learning/reasoning-and-planning": "Reasoning and planning",
+    "machine-learning/distributed-intelligence": "Distributed intelligence",
+    "machine-learning/multi-agent-systems": "Multi-agent systems",
+    "machine-learning/emergent-behavior": "Emergent behavior",
+    "machine-learning/interpretability": "Interpretability",
+    "neuroscience": "Neuroscience",
+    "biology": "Biology",
+    "biology/collective-behavior": "Collective behavior",
+    "biology/self-organization": "Self-organization",
+    "cognitive-science": "Cognitive science"
+  },
+  "mechanisms": {
+    "associative-memory": {"label": "Associative memory", "aliases": ["content-addressable-memory"]},
+    "attention": {"label": "Attention", "aliases": ["self-attention"]},
+    "autonomic-computing": {"label": "Autonomic computing", "aliases": []},
+    "collective-motion": {"label": "Collective motion", "aliases": ["flocking", "schooling"]},
+    "continual-learning": {"label": "Continual learning", "aliases": ["lifelong-learning"]},
+    "distributed-intelligence": {"label": "Distributed intelligence", "aliases": []},
+    "energy-minimization": {"label": "Energy minimization", "aliases": []},
+    "entropy": {"label": "Entropy", "aliases": []},
+    "gradient-based-learning": {"label": "Gradient-based learning", "aliases": ["backpropagation"]},
+    "information-processing": {"label": "Information processing", "aliases": []},
+    "learning": {"label": "Learning", "aliases": []},
+    "memory-consolidation": {"label": "Memory consolidation", "aliases": []},
+    "pattern-formation": {"label": "Pattern formation", "aliases": ["morphogenesis"]},
+    "predictive-processing": {"label": "Predictive processing", "aliases": ["predictive-coding"]},
+    "recurrence": {"label": "Recurrence", "aliases": []},
+    "representation-learning": {"label": "Representation learning", "aliases": []},
+    "scaling-laws": {"label": "Scaling laws", "aliases": []},
+    "self-organization": {"label": "Self-organization", "aliases": []},
+    "sparse-computation": {"label": "Sparse computation", "aliases": ["mixture-of-experts"]},
+    "synaptic-plasticity": {"label": "Synaptic plasticity", "aliases": ["neural-plasticity"]},
+    "training-efficiency": {"label": "Training efficiency", "aliases": ["compute-efficiency"]}
+  }
+}

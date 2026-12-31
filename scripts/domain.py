@@ -1,0 +1,274 @@
+"""L0 domain language: vocabulary, identifiers, text comparison, submissions and records.
+
+Imports nothing from the other pipeline modules. Everything that decides what a name or a
+label means lives here, so filing, verification, projections and validation cannot disagree.
+"""
+import hashlib
+import html
+import json
+from pathlib import Path
+import re
+import unicodedata
+from urllib.parse import quote, unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+RECORD_SCHEMA = 2
+SUBMISSION_SCHEMAS = (1, 2)
+
+def _registry(name):
+    data = json.loads((ROOT / "registry" / name).read_text(encoding="utf-8"))
+    if data.get("schema_version") != 1:
+        raise ValueError("Unsupported registry schema: " + name)
+    return data
+
+VOCAB = _registry("vocabulary.json")
+SOURCES = _registry("sources.json")
+STATES = tuple(VOCAB["provenance_states"])
+ADMITTED = tuple(s for s in STATES if VOCAB["provenance_states"][s]["admitted"])
+EXCEPTIONS = tuple(s for s in STATES if s not in ADMITTED)
+KINDS = frozenset(VOCAB["relation_kinds"])
+SUBJECTS = VOCAB["subjects"]
+MECHANISMS = VOCAB["mechanisms"]
+
+def _aliases():
+    out = {}
+    for tag, entry in MECHANISMS.items():
+        for name in [tag, *entry["aliases"]]:
+            if out.setdefault(name, tag) != tag or (name != tag and name in MECHANISMS):
+                raise ValueError("Mechanism alias collision: " + name)
+    return out
+
+MECHANISM_ALIASES = _aliases()
+
+class Rejected(Exception):
+    """A final outcome for this submission. `code` is a registered rejection reason."""
+    def __init__(self, reason, state="unverified", code="invalid-submission", audit=None):
+        super().__init__(reason)
+        if state not in EXCEPTIONS or code not in VOCAB["rejection_reasons"]:
+            raise ValueError("Unregistered rejection: " + state + "/" + code)
+        self.state, self.code, self.audit = state, code, audit
+
+class Pending(Exception):
+    """A temporary failure. It says nothing about the paper and never produces a receipt."""
+    def __init__(self, reason, code):
+        super().__init__(reason)
+        if code not in VOCAB["pending_reasons"]:
+            raise ValueError("Unregistered pending reason: " + code)
+        self.code = code
+
+# --- identifiers -----------------------------------------------------------------------------
+
+DOI = re.compile(r"10\.\d{4,9}/\S+")
+ARXIV = re.compile(r"(?:\d{4}\.\d{4,5}|[a-z][a-z.\-]+/\d{7})(?:v\d+)?", re.I)
+_DOI_PREFIX = re.compile(r"(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", re.I)
+_ARXIV_PREFIX = re.compile(r"(?:https?://(?:www\.)?arxiv\.org/(?:abs|pdf|html)/|arxiv:\s*)", re.I)
+_UNSUPPORTED = ("Unsupported identifier; supply a DOI, arXiv ID, ISBN, PMID or a supported "
+                "publisher page, not an arbitrary URL")
+
+def isbn13(value):
+    """Return the checksum-valid ISBN-13 for an ISBN-10 or ISBN-13, else None."""
+    s = re.sub(r"[\s\-]", "", value).upper()
+    if re.fullmatch(r"\d{9}[\dX]", s):
+        if sum((10 - i) * (10 if c == "X" else int(c)) for i, c in enumerate(s)) % 11:
+            return None
+        s = "978" + s[:9]
+        return s + str(-sum(int(c) * (3 if i % 2 else 1) for i, c in enumerate(s)) % 10)
+    if re.fullmatch(r"97[89]\d{10}", s) and not sum(
+            int(c) * (3 if i % 2 else 1) for i, c in enumerate(s)) % 10:
+        return s
+    return None
+
+def identifier(value):
+    """Normalize one supported identifier. DOIs stay bare; other schemes carry a prefix."""
+    if not isinstance(value, str):
+        raise Rejected(_UNSUPPORTED, code="unsupported-identifier")
+    raw = value.strip()
+    if any(unicodedata.category(c)[0] == "C" for c in raw):
+        raise Rejected(_UNSUPPORTED, code="unsupported-identifier")
+    m = _DOI_PREFIX.match(raw)
+    doi = raw[m.end():] if m else raw
+    if m and m.group().lower().startswith("http"):
+        doi = unquote(doi)
+    if DOI.fullmatch(doi) and len(doi) <= 300:
+        doi = doi.lower()
+        # arXiv registers its own DOIs. Same publication, so one identity.
+        return "arxiv:" + doi[15:] if re.fullmatch(r"10\.48550/arxiv\.\S+", doi) else doi
+    m = _ARXIV_PREFIX.match(raw)
+    axv = re.sub(r"\.pdf$", "", raw[m.end():], flags=re.I) if m else raw
+    if ARXIV.fullmatch(axv) and len(axv) <= 80:
+        return "arxiv:" + axv.lower()
+    if raw.lower().startswith("isbn:"):
+        isbn = isbn13(raw[5:])
+        if isbn:
+            return "isbn:" + isbn
+    m = re.fullmatch(r"(?:pmid:\s*|https?://pubmed\.ncbi\.nlm\.nih\.gov/)(\d{1,9})/?", raw, re.I)
+    if m:
+        return "pmid:" + str(int(m.group(1)))
+    if raw.lower().startswith(("https://", "url:")):
+        u = urlsplit(raw if raw.lower().startswith("https:") else "https://" + raw[4:])
+        host = u.netloc.lower()
+        host = {"jmlr.org": "www.jmlr.org", "papers.nips.cc": "proceedings.neurips.cc"}.get(host, host)
+        pattern = SOURCES["publisher_pages"].get(host)
+        if pattern and not u.query and re.fullmatch(pattern, u.path):
+            return "url:" + host + u.path.replace("/paper_files/paper/", "/paper/")
+    raise Rejected(_UNSUPPORTED, code="unsupported-identifier")
+
+def scheme(value):
+    head = value.split(":", 1)[0]
+    return head if head in ("arxiv", "isbn", "pmid", "url") else "doi"
+
+def identity_key(value):
+    value = identifier(value)
+    return re.sub(r"v\d+$", "", value) if value.startswith("arxiv:") else value
+
+def source_url(value):
+    value = identifier(value)
+    kind = scheme(value)
+    if kind == "doi":
+        return "https://doi.org/" + quote(value, safe="/")
+    body = value.split(":", 1)[1]
+    return {"arxiv": "https://arxiv.org/abs/", "isbn": "https://openlibrary.org/isbn/",
+            "pmid": "https://pubmed.ncbi.nlm.nih.gov/", "url": "https://"}[kind] + quote(body, safe="/")
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def paper_id(value):
+    return "paper-" + digest(identity_key(value).encode())[:24]
+
+# --- text comparison -------------------------------------------------------------------------
+
+_LETTERS = str.maketrans({"ł": "l", "ø": "o", "đ": "d", "ð": "d", "æ": "ae", "œ": "oe", "ı": "i"})
+
+def fold(value):
+    """Case-, accent- and markup-insensitive text. Punctuation is kept."""
+    value = html.unescape(re.sub(r"</?[A-Za-z][^<>]*>", "", str(value)))
+    value = unicodedata.normalize("NFKD", value.replace("\u200b", "")).casefold().translate(_LETTERS)
+    return "".join(c for c in value if not unicodedata.combining(c))
+
+def norm(value):
+    return " ".join("".join(c if c.isalnum() else " " for c in fold(value)).split())
+
+# --- JSON boundary ---------------------------------------------------------------------------
+
+def load_json(raw):
+    """Parse untrusted JSON. Every failure is a ValueError, including hostile nesting."""
+    def refuse(name):
+        raise ValueError("Non-finite number: " + name)
+    try:
+        data = json.loads(raw, parse_constant=refuse)
+        json.dumps(data, ensure_ascii=False).encode("utf-8")  # refuses lone surrogates
+    except RecursionError as exc:
+        raise ValueError("JSON is nested too deeply") from exc
+    return data
+
+def json_write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                    encoding="utf-8")
+
+# --- submissions -----------------------------------------------------------------------------
+
+FIELDS = {"schema_version", "identifier", "title", "authors", "year", "subjects", "mechanisms",
+          "contribution", "references", "related"}
+
+def _string(data, field, limit=500):
+    value = data.get(field)
+    if not isinstance(value, str) or not value.strip() or len(value) > limit or "\x00" in value:
+        raise Rejected("Invalid or missing field: " + field)
+    return value.strip()
+
+def _list(data, field, max_items, optional=False):
+    value = data.get(field, [] if optional else None)
+    if not isinstance(value, list) or len(value) > max_items:
+        raise Rejected("Invalid list: " + field)
+    return value
+
+def parse_submission(raw):
+    try:
+        s = load_json(raw)
+    except ValueError as exc:
+        raise Rejected("Invalid JSON submission") from exc
+    if not isinstance(s, dict):
+        raise Rejected("Submission must be a JSON object")
+    if set(s) - FIELDS:
+        raise Rejected("Unknown submission fields")
+    version = s.get("schema_version", 1)
+    if type(version) is not int or version not in SUBMISSION_SCHEMAS:
+        raise Rejected("Unsupported submission schema version")
+    result = {"identifier": identifier(_string(s, "identifier")),
+              "title": _string(s, "title", 1000),
+              "contribution": _string(s, "contribution", 5000)}
+    authors = _list(s, "authors", 500)
+    if not authors or any(not isinstance(x, str) or not x.strip() or len(x) > 300 for x in authors):
+        raise Rejected("Supply full author names in source order")
+    result["authors"] = [x.strip() for x in authors]
+    if type(s.get("year")) is not int or not 1500 <= s["year"] <= 2100:
+        raise Rejected("Invalid publication year")
+    result["year"] = s["year"]
+    for field, known in (("subjects", SUBJECTS), ("mechanisms", MECHANISM_ALIASES)):
+        values = _list(s, field, 30)
+        if not values or any(not isinstance(x, str) for x in values):
+            raise Rejected("Invalid " + field + " tags")
+        unknown = [x for x in values if x not in known]
+        if unknown:
+            raise Rejected("Not in registry/vocabulary.json " + field + ": " + unknown[0][:120],
+                           code="unknown-" + field[:-1])
+        result[field] = list(dict.fromkeys(values))
+    result["references"] = []
+    for ref in _list(s, "references", 250, optional=True):
+        if not isinstance(ref, dict):
+            raise Rejected("Invalid reference entry")
+        result["references"].append({"identifier": identifier(_string(ref, "identifier")),
+                                     "title": _string(ref, "title", 1000)})
+    result["related"] = []
+    for rel in _list(s, "related", 100, optional=True):
+        if not isinstance(rel, dict) or not isinstance(rel.get("kind"), str) or rel["kind"] not in KINDS:
+            raise Rejected("Invalid related-paper entry or relationship kind")
+        result["related"].append({"identifier": identifier(_string(rel, "identifier")),
+                                  "kind": rel["kind"], "reason": _string(rel, "reason", 2000)})
+    return result
+
+# --- canonical records -----------------------------------------------------------------------
+
+def record_read(path):
+    raw = path.read_text(encoding="utf-8")
+    if not raw.startswith("---\n"):
+        raise ValueError("Missing record front matter: " + str(path))
+    data = json.loads(raw.split("\n---\n", 1)[0][4:])
+    if data.get("schema_version") != RECORD_SCHEMA:
+        raise ValueError("Unsupported record schema version: " + str(path))
+    return data
+
+def scan(root=ROOT):
+    """Read every canonical and exception record, refusing one filed in the wrong drawer."""
+    records = []
+    for drawer in dict.fromkeys(v["drawer"] for v in VOCAB["provenance_states"].values()):
+        for path in sorted((root / drawer).rglob("*.md")):
+            item = record_read(path)
+            if item["state"] not in STATES or VOCAB["provenance_states"][item["state"]]["drawer"] != drawer:
+                raise ValueError("Wrong provenance drawer: " + str(path))
+            item["path"] = path.relative_to(root).as_posix()
+            records.append(item)
+    return records
+
+def read_pending(root=ROOT):
+    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted((root / "pending").glob("*.json"))]
+
+def coverage(references):
+    """Separate counts. Entries carrying an identifier are not the same as entries resolved."""
+    def count(test):
+        return sum(1 for r in references if test(r))
+    methods = {}
+    for r in references:
+        if r["status"] == "resolved":
+            methods[r["method"]] = methods.get(r["method"], 0) + 1
+    return {"entries": len(references),
+            "with_source_identifier": count(lambda r: r["source_identifier"]),
+            "with_registry_link": count(lambda r: r["registry_link"]),
+            "resolved": count(lambda r: r["status"] == "resolved"),
+            "unresolved": count(lambda r: r["status"] == "unresolved"),
+            "conflicting": count(lambda r: r["status"] == "conflicting"),
+            "not_found": count(lambda r: r.get("reason") == "not-found"),
+            "lookup_failed": count(lambda r: r.get("reason") == "lookup-failed"),
+            "resolved_by_method": dict(sorted(methods.items()))}

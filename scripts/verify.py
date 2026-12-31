@@ -1,322 +1,423 @@
-"""Deterministic source and bibliography verification. Python standard library only."""
+"""L1 verification: compare a submission and its source's bibliography with registry records.
+
+Rules that decide outcomes:
+- Missing evidence leaves a reference `unresolved`; only contradicting evidence quarantines.
+- A lookup proposes candidates. Title alone never resolves a reference without an identifier.
+- The record's lead author has to appear in the citation. Any shared author is not enough: two
+  different papers can share a co-author, and a journal's review of a book carries the book's
+  title and authors behind the reviewer's name.
+- An identifier the registry attached by its own matching is a hint. Being wrong about it is
+  the registry's error, so it never counts against the paper.
+- A registry deposit cannot prove its own completeness, so only full text supports `verified`.
+"""
 import datetime as dt
 import html
-from html.parser import HTMLParser
-import http.client
-import ipaddress
-import json
 import re
-import socket
-import ssl
-import time
-import unicodedata
-from urllib.parse import quote, unquote, urlsplit, urljoin, urlencode
-import xml.etree.ElementTree as ET
 
-DOI = re.compile(r"10\.\d{4,9}/[^\s?#<>]+", re.I)
-ARXIV = re.compile(r"(?:\d{4}\.\d{4,5}|[a-z][a-z.\-]+/\d{7})(?:v\d+)?", re.I)
-UA = "Scientific-Provenance-Atlas/0.1 (+https://github.com/SamuelJacksonGrim/Scientific-Provenance-Atlas)"
-MAX_BODY = 12_000_000
+from domain import (SOURCES, Pending, Rejected, coverage, fold, identifier, identity_key, isbn13, norm,
+                    scheme, source_url)
+from sources import Sources
+from transport import AccessRefused
 
-class Rejected(Exception):
-    def __init__(self, reason, state="unverified"):
-        super().__init__(reason)
-        self.state = state
+AGREES = ("exact", "partial", "similar")  # enough beside a known identifier; see acceptable_candidate
+DOI_TEXT = re.compile(r"\b10\.\d{4,9}/[^\s\"'\u201d]+")
+ARXIV_TEXT = re.compile(r"(?:arxiv\s*(?:preprint)?\s*(?:arxiv)?\s*[:.]?\s*|arxiv\.org/(?:abs|pdf|html)/|\babs/|corr,?\s*)"
+                        r"((?:\d{4}\.\d{4,5}|[a-z][a-z.\-]+/\d{7})(?:v\d+)?)(?!\d)", re.I)
+ISBN_TEXT = re.compile(r"\bISBN(?:-1[03])?[:\s]*([\dXx][\dXx\- ]{8,16}[\dXx])")
 
-def identifier(value):
-    if not isinstance(value, str):
-        raise Rejected("Identifier must be a DOI or arXiv ID")
-    value = value.strip()
-    if value.lower().startswith("https://doi.org/"):
-        value = unquote(value[16:])
-    elif value.lower().startswith("https://arxiv.org/abs/"):
-        value = value[22:]
-    elif value.lower().startswith("arxiv:"):
-        value = value[6:].strip()
-    if DOI.fullmatch(value) and len(value) <= 300:
-        return value.lower()
-    if ARXIV.fullmatch(value) and len(value) <= 80:
-        return "arxiv:" + value.lower()
-    raise Rejected("Unsupported identifier; supply a DOI or arXiv ID, not an arbitrary URL")
+# --- reading bibliography entries ------------------------------------------------------------
 
-def identity_key(value):
-    value = identifier(value)
-    return re.sub(r"v\d+$", "", value) if value.startswith("arxiv:") else value
-
-def source_url(value):
-    value = identifier(value)
-    if value.startswith("arxiv:"):
-        return "https://arxiv.org/abs/" + quote(value[6:], safe="/")
-    return "https://doi.org/" + quote(value, safe="/")
-
-def norm(value):
-    value = html.unescape(re.sub(r"<[^>]*>", "", str(value)))
-    value = unicodedata.normalize("NFKD", value).casefold()
-    return " ".join("".join(c if c.isalnum() else " " for c in value
-                            if not unicodedata.combining(c)).split())
-
-class PublicHTTPS(http.client.HTTPSConnection):
-    """Pin the connection to a resolved public IP; retain hostname TLS validation."""
-    def connect(self):
-        addresses = socket.getaddrinfo(self.host, self.port, type=socket.SOCK_STREAM)
-        ips = list(dict.fromkeys(x[4][0] for x in addresses))
-        if not ips or any(not ipaddress.ip_address(ip).is_global for ip in ips):
-            raise Rejected("Refusing non-public network destination")
-        last = None
-        for ip in ips[:4]:
-            raw = None
-            try:
-                raw = socket.create_connection((ip, self.port), self.timeout)
-                self.sock = self._context.wrap_socket(raw, server_hostname=self.host)
-                return
-            except OSError as exc:
-                last = exc
-                if raw:
-                    raw.close()
-        raise OSError("Unable to connect to public HTTPS destination") from last
-
-def fetch(url, limit=MAX_BODY, landing=False):
-    """GET over HTTPS only, bounded retries/redirects/body, no cookies or credentials."""
-    for _ in range(6):
-        u = urlsplit(url)
-        if u.scheme != "https" or not u.hostname or u.username or u.password or u.port not in (None, 443):
-            raise Rejected("Source redirect is not a safe HTTPS URL")
+def stated_ids(text, links=()):
+    """Identifiers written in the citation itself."""
+    text = text.replace("\u200b", "")
+    raw = [x.rstrip(".,;:") for x in DOI_TEXT.findall(text)]
+    raw = [x[:-1] if x.endswith(")") and x.count(")") > x.count("(") else x for x in raw]
+    raw += ["arxiv:" + x for x in ARXIV_TEXT.findall(text)]
+    raw += ["isbn:" + x for x in ISBN_TEXT.findall(text) if isbn13(x)]
+    raw += [html.unescape(x).replace("http://", "https://", 1) for x in links]
+    out = []
+    for x in raw:
         try:
-            ipaddress.ip_address(u.hostname)
-        except ValueError:
-            pass
+            out.append(identity_key(x))
+        except Rejected:
+            continue
+    return list(dict.fromkeys(out))
+
+def crossref_entry(ref):
+    if not isinstance(ref, dict):
+        return None
+    get = lambda k: str(ref.get(k) or "").strip()
+    text = get("unstructured") or ". ".join(filter(None, [
+        get("author"), get("article-title"), get("volume-title") or get("journal-title"),
+        ", ".join(filter(None, [get("volume"), get("first-page")])), get("year")]))
+    entry = {"text": text, "title": get("article-title"), "container": get("volume-title"),
+             "author": get("author"), "year": get("year"), "source_ids": stated_ids(get("unstructured")),
+             "registry_ids": []}
+    try:
+        doi = identity_key(get("DOI"))
+        by_registry = ref.get("doi-asserted-by") == "crossref" and doi not in entry["source_ids"]
+        slot = entry["registry_ids" if by_registry else "source_ids"]
+        if doi not in slot:
+            slot.insert(0, doi)
+    except Rejected:
+        pass
+    return entry
+
+def html_entry(item):
+    # LaTeXML splits an entry into author, title and venue blocks. A hint, never proof.
+    hint = item["blocks"][1] if len(item["blocks"]) >= 2 else ""
+    return {"text": item["text"], "title": "", "container": hint, "author": "", "year": "",
+            "source_ids": stated_ids(item["text"], item["links"]), "registry_ids": []}
+
+# --- comparing one entry with one record ----------------------------------------------------
+
+def title_in_text(text, title):
+    """Is `title` present as a complete title, not as words inside a longer one?"""
+    words = norm(title).split()
+    if not words:
+        return None
+    folded = fold(text)
+    best = None
+    for m in re.finditer(r"(?<![^\W_])" + r"[\W_]+".join(map(re.escape, words)) + r"(?![^\W_])", folded):
+        before, after = folded[:m.start()].rstrip(), folded[m.end():]
+        if before and before[-1].isalpha():
+            continue
+        if re.match(r"\s*(?:$|[.,;?!\"\u201d\u2019')(\[\]]|[\u2013\u2014]\s|(?:preprint|arxiv|https?)\b|\d{4}\b)", after):
+            return "exact"
+        if re.match(r"\s*:", after):
+            best = "partial"
+    return best
+
+def omits_subtitle(a, b):
+    """Is one title the other up to a subtitle mark?"""
+    short, long = sorted((norm(a), norm(b)), key=len)
+    heads = [norm(m) for t in (a, b) for m in re.findall(r"^(.+?)(?::\s|\?\s|\.\s|\s[\u2013\u2014-]\s)", t)]
+    return short != long and short in heads
+
+def compare(entry, rec):
+    """What this record agrees with. None means the entry offers nothing to compare."""
+    a, b = norm(entry["title"]), norm(rec["title"])
+    if a:
+        x, y = a.split(), b.split()
+        shorter = min(len(x), len(y))
+        overlap = len(set(x) & set(y)) / max(1, len(set(x) | set(y)))
+        if a == b or title_in_text(entry["text"], rec["title"]) == "exact":
+            title = "exact"
+        elif omits_subtitle(entry["title"], rec["title"]):
+            title = "partial"
+        elif (shorter >= 3 and x[:shorter] == y[:shorter]) or overlap >= 0.8:
+            title = "similar"
         else:
-            raise Rejected("Refusing literal IP destination")
-        target = u.path or "/"
-        if u.query:
-            target += "?" + u.query
-        redirected = False
-        for attempt in range(3):
-            conn = PublicHTTPS(u.hostname, 443, timeout=8, context=ssl.create_default_context())
-            try:
-                conn.request("GET", target, headers={"User-Agent": UA, "Accept": "*/*",
-                                                     "Accept-Encoding": "identity"})
-                resp = conn.getresponse()
-                status = resp.status
-                if status in (301, 302, 303, 307, 308):
-                    dest = resp.getheader("Location")
-                    if not dest:
-                        raise Rejected("Redirect without Location", "broken-links")
-                    url = urljoin(url, dest)
-                    redirected = True
-                    break
-                if status in (429, 500, 502, 503, 504):
-                    if attempt < 2:
-                        time.sleep(2 ** attempt)
-                        continue
-                    raise Rejected("Source temporarily unavailable: HTTP " + str(status))
-                if status in (404, 410):
-                    raise Rejected("Source returned HTTP " + str(status), "broken-links")
-                if not 200 <= status < 300:
-                    raise Rejected("Source returned HTTP " + str(status))
-                if landing:
-                    resp.read(1024)
-                    return b""
-                data = resp.read(limit + 1)
-                if len(data) > limit:
-                    raise Rejected("Source response exceeds size limit")
-                return data
-            except (OSError, http.client.HTTPException) as exc:
-                if attempt == 2:
-                    raise Rejected("Source network failure: " + type(exc).__name__) from exc
-                time.sleep(2 ** attempt)
-            finally:
-                conn.close()
-        if not redirected:
-            break
-    raise Rejected("Too many redirects or unavailable source")
+            title = "different"
+    else:
+        title = title_in_text(entry["text"], rec["title"]) if entry["text"] else None
+    everything = " " + norm(entry["text"] + " " + entry["author"]) + " "
+    author = lead = year = near = None
+    if rec["families"] and (entry["author"] or entry["text"]):
+        author = any(" " + norm(f) + " " in everything for f in rec["families"] if len(norm(f)) > 1)
+        # Any part of the lead author's name: registries sometimes swap given and family names.
+        parts = norm(rec["families"][0] + " " + rec["authors"][0]).split()
+        lead = any(" " + w + " " in everything for w in parts if len(w) > 2 or w == norm(rec["families"][0]))
+    said = set(map(int, re.findall(r"(?<!\d)(?:1[5-9]|20)\d\d(?!\d)", entry["year"] or entry["text"])))
+    if said and rec["years"]:
+        year = bool(said & set(rec["years"]))
+        near = any(abs(a - b) <= 1 for a in said for b in rec["years"])
+    return {"title": title, "author": author, "lead": lead, "year": year, "near": near}
 
-class BibHTML(HTMLParser):
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.items = []
-        self.current = None
-        self.depth = 0
+def agreed(c, identifier_known=False):
+    return ((["identifier"] if identifier_known else []) + (["title"] if c["title"] in AGREES else [])
+            + (["author"] if c["author"] or c["lead"] else []) + (["year"] if c["year"] else []))
 
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == "li":
-            if self.current is not None:
-                self.depth += 1
-            elif "ltx_bibitem" in attrs.get("class", "").split():
-                self.current = {"parts": [], "links": []}
-                self.depth = 1
-        if self.current is not None and tag == "a" and attrs.get("href"):
-            self.current["links"].append(attrs["href"])
+def judge_identified(c):
+    """Does the record behind a known identifier agree with the citation that carries it?"""
+    if c["title"] in AGREES:
+        return "resolved"
+    if c["title"] == "different":
+        # A different title that nothing else supports is conclusive on its own.
+        lone = c["lead"] is False or (c["lead"] is None and c["year"] is not True)
+        return "conflicting" if lone else "title-mismatch"
+    # The citation carries no comparable title, as in "Baldi P. (1991) Neural Computation 3, 526".
+    return "title-mismatch" if c["lead"] is False or (c["lead"] is None and c["year"] is False) else "resolved"
 
-    def handle_endtag(self, tag):
-        if tag == "li" and self.current is not None:
-            self.depth -= 1
-            if self.depth == 0:
-                self.items.append({"text": " ".join(self.current["parts"]),
-                                   "links": self.current["links"]})
-                self.current = None
+def acceptable_candidate(c, rec):
+    """A record found by searching must agree on full title, lead author and approximate year.
 
-    def handle_data(self, data):
-        if self.current is not None:
-            self.current["parts"].append(data)
-
-def years(message):
-    out = set()
-    for field in ("published", "published-print", "published-online", "issued"):
-        parts = message.get(field, {}).get("date-parts", [])
-        if parts and parts[0]:
-            out.add(parts[0][0])
-    return out
+    A missing subtitle is tolerated only when the year matches exactly. A merely similar title never is.
+    """
+    words = len(norm(rec["title"]).split())
+    if not c["lead"] or c["near"] is False or words < 2:
+        return False
+    return c["title"] == "exact" and (words >= 3 or bool(c["year"])) or (
+        c["title"] == "partial" and words >= 3 and bool(c["year"]))
 
 class Verifier:
-    def __init__(self, fetcher=fetch):
-        self.fetch = fetcher
-        self.cache = {}
+    def __init__(self, fetch=None, sources=None):
+        self.sources = sources or Sources(fetch)
 
-    def metadata(self, value):
-        value = identifier(value)
-        if value in self.cache:
-            return self.cache[value]
-        if value.startswith("arxiv:"):
-            query = urlencode({"id_list": value[6:]})
-            raw = self.fetch("https://export.arxiv.org/api/query?" + query)
-            try:
-                root = ET.fromstring(raw)
-                ns = {"a": "http://www.w3.org/2005/Atom"}
-                entry = root.find("a:entry", ns)
-                if entry is None:
-                    raise ValueError("no entry")
-                got = entry.findtext("a:id", "", ns).split("/abs/")[-1]
-                if identity_key(got) != identity_key(value):
-                    raise ValueError("wrong entry")
-                if re.search(r"v\d+$", value) and identifier(got) != value:
-                    raise ValueError("wrong arXiv version")
-                title = " ".join(entry.findtext("a:title", "", ns).split())
-                authors = [a.findtext("a:name", "", ns) for a in entry.findall("a:author", ns)]
-                year = int(entry.findtext("a:published", "", ns)[:4])
-                result = {"title": title, "authors": authors, "years": {year},
-                          "provider": "arXiv", "version": got, "type": "preprint"}
-            except (ET.ParseError, ValueError, TypeError, Rejected) as exc:
-                raise Rejected("arXiv identity metadata incomplete or mismatched") from exc
+    # --- identity ---
+
+    def identity(self, sub):
+        value = sub["identifier"]
+        deposit = None
+        if scheme(value) == "doi":
+            rec, deposit = self.sources.crossref_work(value)
+            rec = rec or self._one(value)
         else:
-            try:
-                raw = self.fetch("https://api.crossref.org/works/" + quote(value, safe=""))
-            except Rejected as exc:
-                if exc.state == "broken-links":
-                    raise Rejected("DOI absent from Crossref; other registries not yet supported") from exc
-                raise
-            try:
-                m = json.loads(raw)["message"]
-                if identifier(m["DOI"]) != value:
-                    raise ValueError("wrong DOI")
-                title = m["title"][0]
-                authors = [a.get("name") or " ".join(filter(None, [a.get("given"), a.get("family")]))
-                           for a in m.get("author", [])]
-                updates = m.get("update-to", []) + m.get("updated-by", [])
-                relations = m.get("relation", {})
-                retracted = any("retract" in str(x.get("type", "")).lower()
-                                or "withdraw" in str(x.get("type", "")).lower() for x in updates)
-                retracted |= any("retract" in key.lower() for key in relations)
-                if retracted:
-                    raise Rejected("Retraction or withdrawal indicator in registry metadata")
-                result = {"title": title, "authors": authors, "years": years(m),
-                          "provider": "Crossref", "type": m.get("type", ""),
-                          "refs": m.get("reference", []), "count": m.get("reference-count")}
-            except (KeyError, IndexError, ValueError, TypeError) as exc:
-                raise Rejected("Crossref metadata incomplete or malformed") from exc
-        if not result["title"]:
-            raise Rejected("Empty title metadata")
-        self.cache[value] = result
-        return result
+            rec = self._one(value)
+        if rec is None:
+            raise Rejected("Identifier is not in a supported registry", code="identity-not-found")
+        if rec["retracted"]:
+            raise Rejected("Retraction or withdrawal indicator in registry metadata", code="retracted")
+        doi = next((a for a in rec["aliases"] if scheme(a) == "doi"), None)
+        if scheme(value) == "pmid" and doi:
+            raise Rejected("This PubMed record has a DOI; submit " + doi + " so the paper has one identity",
+                           code="unsupported-identifier")
+        if not rec["title"] or not rec["authors"] or not rec["years"]:
+            raise Rejected("Registry metadata lacks a title, author or year", code="identity-incomplete")
+        if norm(rec["title"]) != norm(sub["title"]):
+            raise Rejected("Submitted title does not match registered title", code="title-mismatch")
+        if [norm(x) for x in rec["authors"]] != [norm(x) for x in sub["authors"]]:
+            raise Rejected("Submitted authors do not match registered author list", code="author-mismatch")
+        if sub["year"] not in rec["years"]:
+            raise Rejected("Submitted year does not match publication metadata", code="year-mismatch")
+        return rec, deposit
 
-    def bibliography(self, value, meta):
-        if meta["provider"] == "arXiv":
-            try:
-                raw = self.fetch("https://arxiv.org/html/" + quote(meta["version"], safe="/"))
-                parser = BibHTML()
-                parser.feed(raw.decode("utf-8", errors="replace"))
-                parser.close()
-            except Rejected as exc:
-                raise Rejected("Versioned arXiv HTML bibliography unavailable: " + str(exc)) from exc
-            if not parser.items or parser.current is not None:
-                raise Rejected("No complete parseable bibliography in arXiv HTML")
-            return parser.items, "versioned arXiv HTML bibliography"
-        refs = meta["refs"]
-        if not isinstance(refs, list) or not refs or meta["count"] != len(refs):
-            raise Rejected("Crossref bibliography missing or incomplete in deposited metadata")
-        return refs, "Crossref deposited reference list (not independent full-text certification)"
+    def _one(self, value):
+        got = self.sources.lookup([value])[value]
+        if isinstance(got, Pending):
+            raise got
+        return got
 
-    def citation_matches(self, ref, submitted, provider):
-        title = norm(submitted["title"])
-        key = identity_key(submitted["identifier"])
-        if provider == "Crossref":
-            declared = ref.get("DOI")
-            try:
-                if declared and identity_key(declared) != key:
-                    return False
-            except Rejected:
-                return False
-            exact = [norm(ref.get(k, "")) for k in ("article-title", "volume-title")]
-            text = norm(ref.get("unstructured", ""))
-            return title in exact or (" " + title + " ") in (" " + text + " ")
-        text = norm(ref["text"])
-        if (" " + title + " ") not in (" " + text + " "):
-            return False
-        ids = set()
-        for link in ref["links"]:
-            if link.startswith(("https://doi.org/", "https://arxiv.org/abs/")):
-                try:
-                    ids.add(identity_key(link))
-                except Rejected:
-                    continue
-        return not ids or key in ids
+    def access(self, value):
+        """Reach the source page, or confirm through the DOI system where it is."""
+        try:
+            self.sources.fetch(source_url(value), landing=True)
+            return {"status": "reached", "detail": "Source page answered"}
+        except AccessRefused as exc:
+            place = self.sources.doi_location(value) if scheme(value) == "doi" else None
+            if not place:
+                raise Rejected("Source refused access and its location could not be confirmed: " + str(exc),
+                               code="source-inaccessible") from exc
+            return {"status": "access-refused", "detail": str(exc), "registered_location": place}
 
-    def verify(self, submission):
-        value = identifier(submission["identifier"])
-        meta = self.metadata(value)
-        if norm(meta["title"]) != norm(submission["title"]):
-            raise Rejected("Submitted title does not match registered title")
-        if [norm(x) for x in meta["authors"]] != [norm(x) for x in submission["authors"]]:
-            raise Rejected("Submitted authors do not match registered author list")
-        if submission["year"] not in meta["years"]:
-            raise Rejected("Submitted year does not match publication metadata")
-        self.fetch(source_url(value), landing=True)
-        refs, basis = self.bibliography(value, meta)
-        submitted = submission["references"]
-        if len(refs) != len(submitted):
-            raise Rejected("Submitted bibliography count differs from source bibliography")
-        remaining = list(refs)
-        evidence = []
-        for item in submitted:
-            matches = [i for i, ref in enumerate(remaining)
-                       if self.citation_matches(ref, item, meta["provider"])]
-            if len(matches) != 1:
-                raise Rejected("Cannot uniquely match bibliography citation: " + item["title"])
-            source_ref = remaining.pop(matches[0])
-            ref_id = identifier(item["identifier"])
-            ref_meta = self.metadata(ref_id)
-            if norm(ref_meta["title"]) != norm(item["title"]):
-                raise Rejected("Source citation and registered title mismatch: " + item["title"],
-                               "contaminated-references")
-            if meta["provider"] == "Crossref":
-                cited_year = str(source_ref.get("year", "")).strip()
-                if cited_year.isdigit() and int(cited_year) not in ref_meta["years"]:
-                    raise Rejected("Cited year does not match registry: " + item["title"],
-                                   "contaminated-references")
-                cited_author = norm(source_ref.get("author", ""))
-                if cited_author and not any((" " + cited_author + " ") in (" " + norm(a) + " ")
-                                            or (" " + norm(a) + " ") in (" " + cited_author + " ")
-                                            for a in ref_meta["authors"]):
-                    raise Rejected("Cited author could not be matched: " + item["title"])
-            self.fetch(source_url(ref_id), landing=True)
-            evidence.append({"identifier": ref_id, "title": ref_meta["title"],
-                             "source": source_url(ref_id), "provider": ref_meta["provider"]})
-        cited_ids = {identity_key(ref["identifier"]) for ref in evidence}
-        for relation in submission["related"]:
-            if relation["kind"] == "citation" and identity_key(relation["identifier"]) not in cited_ids:
-                raise Rejected("Proposed citation relationship is not in the source bibliography")
-        return {"checked": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                "provider": meta["provider"], "bibliography_basis": basis,
-                "publication_type": meta["type"], "reference_count": len(evidence),
-                "references": evidence, "source": source_url(value)}
+    # --- bibliography ---
+
+    def bibliography(self, rec, deposit):
+        if rec["provider"] == "arXiv":
+            items = self.sources.arxiv_bibliography(rec["version"])
+            if items is None:
+                return None, {"completeness": "unavailable", "declared_entries": None,
+                              "basis": "No full-text bibliography available from arXiv"}
+            return [html_entry(i) for i in items], {
+                "completeness": "established", "declared_entries": len(items),
+                "basis": "Full-text bibliography, arXiv HTML of " + rec["version"][6:]}
+        if deposit and deposit["entries"]:
+            return [crossref_entry(r) for r in deposit["entries"]], {
+                "completeness": "unestablished", "declared_entries": deposit["declared"],
+                "basis": "Reference list deposited with Crossref; the published list may contain more"}
+        return None, {"completeness": "unavailable", "declared_entries": None,
+                      "basis": rec["provider"] + " holds no reference list for this work"}
+
+    def match_contributor(self, entries, submitted):
+        """Tie each contributor reference to one source entry; refuse contradictions."""
+        claims, records = {}, self.sources.lookup([r["identifier"] for r in submitted])
+        for ref in submitted:
+            key = identity_key(ref["identifier"])
+            free = [i for i, e in enumerate(entries) if e and i not in claims]
+            hits = [i for i in free if key in entries[i]["source_ids"]][:1]
+            if not hits:
+                hits = [i for i in free if norm(entries[i]["title"]) == norm(ref["title"])
+                        or title_in_text(entries[i]["text"], ref["title"]) == "exact"]
+            if len(hits) != 1:
+                raise Rejected("Cannot match this reference to one entry in the source bibliography: "
+                               + ref["title"], code="reference-not-in-source")
+            stated = [x for x in entries[hits[0]]["source_ids"] if scheme(x) == scheme(key)]
+            if stated and key not in stated:
+                raise Rejected("The source gives a different identifier (" + stated[0] + ") for: " + ref["title"],
+                               "contaminated-references", "reference-contradicted")
+            rec = records[ref["identifier"]]
+            if isinstance(rec, Pending):
+                raise rec
+            if rec is None:
+                raise Rejected("Reference identifier is not in a supported registry: " + ref["identifier"],
+                               code="reference-not-registered")
+            if norm(rec["title"]) != norm(ref["title"]):
+                raise Rejected("Reference title contradicts its registered title: " + ref["title"],
+                               "contaminated-references", "reference-contradicted")
+            claims[hits[0]] = key
+        return claims
+
+    def resolve(self, entries, claims):
+        wanted = [x for i, e in enumerate(entries) if e
+                  for x in e["source_ids"] + e["registry_ids"] + ([claims[i]] if i in claims else [])]
+        known = self.sources.lookup(wanted)
+        out = [self._from_identifiers(i, e, claims.get(i), known) for i, e in enumerate(entries)]
+        for attempt in range(2):  # the second pass gives failed lookups one more chance
+            again = [i for i, r in enumerate(out) if r["status"] == "unresolved" and entries[i]
+                     and (attempt == 0 or r["reason"] == "lookup-failed")]
+            if attempt and again:
+                known = self.sources.lookup(wanted)
+            for i in again:
+                fresh = self._from_identifiers(i, entries[i], claims.get(i), known) if attempt else out[i]
+                out[i] = fresh if fresh["status"] != "unresolved" else self._search(entries[i], fresh)
+        return out
+
+    def _from_identifiers(self, i, entry, claim, known):
+        if entry is None:
+            return {"index": i + 1, "citation": "", "status": "unresolved", "reason": "malformed-entry",
+                    "source_identifier": None, "registry_link": None}
+        base = {"index": i + 1, "citation": entry["text"][:1000],
+                "source_identifier": next(iter(entry["source_ids"]), None),
+                "registry_link": next(iter(entry["registry_ids"]), None)}
+        reason, options, suspect = None, [], None
+        for method, ids in (("source-identifier", entry["source_ids"]),
+                            ("contributor-identifier", [claim] if claim else []),
+                            ("registry-link", entry["registry_ids"])):
+            for value in ids:
+                rec = known.get(value)
+                if isinstance(rec, Pending):
+                    reason = "lookup-failed"
+                elif rec is None:
+                    reason = reason or "identifier-not-registered"
+                else:
+                    c = compare(entry, rec)
+                    verdict = judge_identified(c)
+                    if method == "contributor-identifier" and c["title"] not in AGREES:
+                        verdict = "title-mismatch"
+                    if verdict == "resolved":
+                        options.append((len(agreed(c)), method, rec, c))
+                    elif verdict == "conflicting" and method == "source-identifier":
+                        return {**base, "status": "conflicting", "reason": "identifier-conflict",
+                                "stated_identifier_is": {"identifier": rec["identifier"], "title": rec["title"]}}
+                    else:
+                        reason = "title-mismatch"
+                        if method == "source-identifier" and c["lead"] is False:
+                            suspect = rec
+        if options:
+            return self._resolved(base, options, True)
+        out = {**base, "status": "unresolved", "reason": reason or "not-found"}
+        if suspect:
+            out["stated_identifier_is"] = {"identifier": suspect["identifier"], "title": suspect["title"]}
+        return out
+
+    @staticmethod
+    def _resolved(base, options, by_identifier):
+        _, method, rec, c = max(options, key=lambda o: o[0])
+        others = {o[2]["identifier"] for o in options} - {rec["identifier"]}
+        out = {**base, "status": "resolved", "method": method, "identifier": rec["identifier"],
+               "title": rec["title"], "source": source_url(rec["identifier"]), "provider": rec["provider"],
+               "agreed": agreed(c, by_identifier)}
+        if others:
+            out["other_versions"] = sorted(others)[:5]
+        if rec["retracted"]:
+            out["retraction_notice"] = True
+        return out
+
+    def _volumes(self, entry):
+        """Published volumes whose index could list this citation."""
+        folded, found = fold(entry["text"]), []
+        years = sorted(set(map(int, re.findall(r"(?<!\d)(?:19|20)\d\d(?!\d)", entry["year"] or entry["text"]))))[-2:]
+        for provider, spec in SOURCES["publisher_indexes"].items():
+            if not re.search(spec["venue"], folded):
+                continue
+            for y in years:
+                if provider == "pmlr-index":
+                    conf = "icml" if re.search(r"conference on machine learning|\bicml\b", folded) else "aistats"
+                    volumes = [spec[conf].get(str(y))]
+                elif y < spec["first_year"]:
+                    volumes = []
+                else:  # proceedings are often cited by the following year; early JMLR volumes span two
+                    volumes = [y, y - 1] if provider == "neurips-index" else [y - 1999, y - 2000]
+                found += [(provider, v) for v in volumes if v]
+        return list(dict.fromkeys(found))
+
+    def _search(self, entry, base):
+        failed = base["reason"] == "lookup-failed"
+        options = []
+        def consider(method, find):
+            nonlocal failed
+            try:
+                for rec in find():
+                    c = compare(entry, rec)
+                    if acceptable_candidate(c, rec):
+                        options.append((len(agreed(c)), method, rec, c))
+            except Pending:
+                failed = True
+        done = lambda: any(o[3]["year"] for o in options)
+        hint = entry["title"] or entry["container"]
+        first_author = (entry["author"] or entry["text"].split(",")[0])[:60]
+        for provider, volume in self._volumes(entry):
+            if not done():
+                consider("publisher-index", lambda: self.sources.index(provider, volume))
+        if not done() and len(norm(entry["text"]).split()) >= 4:
+            consider("registry-search", lambda: self.sources.search_crossref(entry["text"]))
+        if not options and len(norm(hint).split()) >= 2:
+            consider("registry-search", lambda: self.sources.search_arxiv(hint))
+        if not done() and len(norm(hint).split()) >= 2:
+            words = [w for w in norm(first_author).split() if len(w) > 2]
+            if words:
+                consider("registry-search", lambda: self.sources.search_books(hint, words[-1]))
+        if options:
+            keep = {k: v for k, v in base.items() if k not in ("status", "reason", "stated_identifier_is")}
+            found = self._resolved(keep, options, False)
+            stated = base.get("stated_identifier_is")
+            if stated:
+                # The printed identifier leads to another lead author's paper, and the cited paper
+                # exists elsewhere. Together that is conclusive: the identifier is wrong.
+                return {**keep, "status": "conflicting", "reason": "identifier-conflict",
+                        "stated_identifier_is": stated,
+                        "cited_work": {k: found[k] for k in ("identifier", "title", "source", "provider", "agreed")}}
+            return found
+        if failed:
+            return {**base, "reason": "lookup-failed"}
+        return base  # keeps the more specific finding when an identifier was present but disagreed
+
+    # --- outcome ---
+
+    def verify(self, sub):
+        """Return (state, audit), or raise Rejected (final) or Pending (temporary)."""
+        rec, deposit = self.identity(sub)
+        access = self.access(sub["identifier"])
+        entries, bibliography = self.bibliography(rec, deposit)
+        references = None
+        if entries is not None:
+            references = self.resolve(entries, self.match_contributor(entries, sub["references"]))
+        elif sub["references"]:
+            self.match_unlisted(sub["references"])
+        audit = {
+            "checked": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "provider": rec["provider"], "publication_type": rec["type"],
+            "identity": {"title": rec["title"], "authors": rec["authors"], "years": rec["years"],
+                         "declared_versions": rec["aliases"]},
+            "source": source_url(sub["identifier"]), "source_access": access, "bibliography": bibliography,
+            "coverage": coverage(references) if references is not None else None, "references": references,
+            "unlisted_contributor_references": sub["references"] if entries is None else []}
+        conflict = next((r for r in references or [] if r["status"] == "conflicting"), None)
+        if conflict:
+            raise Rejected("Reference %d prints an identifier (%s) that belongs to a different work: %s" % (
+                conflict["index"], conflict["stated_identifier_is"]["identifier"], conflict["stated_identifier_is"]["title"]),
+                "contaminated-references", "reference-contradicted", audit)
+        cited = {identity_key(x) for r in references or [] if r["status"] == "resolved"
+                 for x in [r["identifier"], *r.get("other_versions", [])]}
+        for relation in sub["related"]:
+            if relation["kind"] == "citation" and identity_key(relation["identifier"]) not in cited:
+                raise Rejected("Proposed citation relationship is not in the resolved source bibliography",
+                               code="citation-not-in-source")
+        counts = audit["coverage"]
+        full = bibliography["completeness"] == "established" and access["status"] == "reached"
+        if full and counts["lookup_failed"] and counts["lookup_failed"] == counts["entries"] - counts["resolved"]:
+            raise Pending("%d reference lookup(s) failed; everything else resolved" % counts["lookup_failed"],
+                          "lookup-incomplete")
+        state = "verified" if full and counts["entries"] and counts["resolved"] == counts["entries"] else "source-verified"
+        return state, audit
+
+    def match_unlisted(self, submitted):
+        """Without a source bibliography, contributor references can only be checked for truth."""
+        records = self.sources.lookup([r["identifier"] for r in submitted])
+        for ref in submitted:
+            rec = records[ref["identifier"]]
+            if isinstance(rec, Pending):
+                raise rec
+            if rec and norm(rec["title"]) != norm(ref["title"]):
+                raise Rejected("Reference title contradicts its registered title: " + ref["title"],
+                               "contaminated-references", "reference-contradicted")

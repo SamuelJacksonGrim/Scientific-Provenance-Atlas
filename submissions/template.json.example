@@ -1,6 +1,7 @@
 {
-  "identifier": "<DOI or arXiv ID>",
-  "title": "<exact title>",
+  "schema_version": 2,
+  "identifier": "<DOI, arXiv ID, isbn:..., pmid:... or supported publisher page>",
+  "title": "<exact registered title>",
   "authors": [
     "<full author name in source order>"
   ],
@@ -15,8 +16,8 @@
   "contribution": "<brief description of what the paper reports, not a claim of verified merit>",
   "references": [
     {
-      "identifier": "<DOI or arXiv ID from the cited work>",
-      "title": "<title as cited>"
+      "identifier": "<optional: identifier for a cited work the source lists without one>",
+      "title": "<title as registered>"
     }
   ],
   "related": [

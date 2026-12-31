@@ -1,112 +1,93 @@
-"""Process immutable submission files into records and persistent receipts."""
-import hashlib
+"""L1 filing: turn immutable submissions into records and receipts, or a pending note.
+
+A receipt is final. A temporary failure writes `pending/<sha256>.json` instead, which the next
+ordinary run retries and which disappears once a final outcome exists.
+"""
+import datetime as dt
 import json
 import re
-from pathlib import Path
-from verify import Verifier, Rejected, identifier, identity_key, source_url
+import traceback
 
-STATES = ("verified", "unverified", "broken-links", "contaminated-references")
-SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-SUBJECT = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*){0,3}")
-KINDS = {"citation", "shared-method", "related-finding", "contradiction", "proposed-analogy"}
-ROOT = Path(__file__).resolve().parents[1]
+from domain import (RECORD_SCHEMA, ROOT, VOCAB, Pending, Rejected, digest, json_write, load_json,
+                    paper_id, parse_submission, record_read, source_url)
+from verify import Verifier
 
-def digest(data):
-    return hashlib.sha256(data).hexdigest()
+MAX_SUBMISSION = 1_000_000
+MAX_ATTEMPTS_KEPT = 20
 
-def paper_id(value):
-    return "paper-" + digest(identity_key(value).encode())[:24]
+def md(value):
+    """Keep submitted text on one line and inert in Markdown."""
+    return re.sub(r"([\\\[\]<>`*_|])", r"\\\1", " ".join(str(value).split()))
 
-def json_write(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+def coverage_line(audit):
+    c = audit["coverage"]
+    if c is None:
+        return "Reference coverage: unknown (no source bibliography available)"
+    line = "Reference coverage: %d of %d listed entries resolved" % (c["resolved"], c["entries"])
+    return line + ("" if audit["bibliography"]["completeness"] == "established"
+                   else "; completeness of the list is not established")
 
 def record_write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     # JSON is valid YAML front matter; no YAML dependency, and the rest is plain Markdown.
-    metadata = json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True)
-    title = data.get("title", "Unreadable submission").replace("\n", " ")
-    lines = ["---", metadata, "---", "", "# " + title, "",
-             "**Provenance status:** " + data["state"], ""]
+    info = VOCAB["provenance_states"][data["state"]]
+    lines = ["---", json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True), "---", "",
+             "# " + md(data["title"]), "", "**Provenance: " + info["label"] + "** — " + info["meaning"], ""]
     if data.get("source"):
-        lines += ["Original source: " + data["source"], ""]
+        lines += ["Original source: <" + data["source"] + ">", ""]
     if data.get("contribution"):
-        lines += ["## Submitted contribution (not independently validated)", "", data["contribution"], ""]
+        lines += ["## Submitted contribution (not independently validated)", "", md(data["contribution"]), ""]
     if data.get("reason"):
-        lines += ["## Verification issue", "", data["reason"], ""]
-    if data.get("audit"):
-        lines += ["## Source verification", "", data["audit"]["bibliography_basis"], "",
-                  "Checked: " + data["audit"]["checked"], "",
-                  "## References", ""]
-        for ref in data["audit"]["references"]:
-            lines.append("- [" + ref["title"].replace("[", "\\[").replace("]", "\\]") + "](" + ref["source"] + ")")
+        lines += ["## Verification issue", "", md(data["reason"]), ""]
+    audit = data.get("audit")
+    if audit:
+        lines += ["## Source verification", "",
+                  "- Identity confirmed by: " + audit["provider"],
+                  "- Source access: " + VOCAB["source_access"][audit["source_access"]["status"]],
+                  "- Bibliography: " + md(audit["bibliography"]["basis"]),
+                  "- " + coverage_line(audit), "- Checked: " + audit["checked"], ""]
+        if audit["references"] is not None:
+            lines += ["## References", ""]
+            for r in audit["references"]:
+                if r["status"] == "resolved":
+                    lines.append("%d. [%s](%s) — %s, %s" % (
+                        r["index"], md(r["title"]), r["source"], r["provider"],
+                        VOCAB["reference_methods"][r["method"]].lower()))
+                else:
+                    lines.append("%d. %s — *%s: %s*" % (
+                        r["index"], md(r["citation"]) or "(unreadable entry)", r["status"],
+                        VOCAB["reference_reasons"][r["reason"]].lower()))
     if data.get("related"):
         lines += ["", "## Submitted related research", ""]
-        for rel in data["related"]:
-            lines.append("- " + rel["kind"] + ": " + rel["identifier"] + " — " + rel["reason"])
+        lines += ["- %s: <%s> — %s" % (VOCAB["relation_kinds"][r["kind"]], source_url(r["identifier"]), md(r["reason"]))
+                  for r in data["related"]]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-def record_read(path):
-    raw = path.read_text(encoding="utf-8")
-    if not raw.startswith("---\n"):
-        raise ValueError("Missing record front matter: " + str(path))
-    return json.loads(raw.split("\n---\n", 1)[0][4:])
-
-def string(data, field, limit=500):
-    value = data.get(field)
-    if not isinstance(value, str) or not value.strip() or len(value) > limit or "\x00" in value:
-        raise Rejected("Invalid or missing field: " + field)
-    return value.strip()
-
-def list_of(data, field, max_items):
-    value = data.get(field)
-    if not isinstance(value, list) or len(value) > max_items:
-        raise Rejected("Invalid list: " + field)
-    return value
-
-def parse_submission(raw):
+def readable_fields(raw):
+    """Retain readable submitted ideas even when schema or provenance fails."""
+    out = {}
     try:
-        s = json.loads(raw)
-    except (ValueError, UnicodeError) as exc:
-        raise Rejected("Invalid JSON submission") from exc
-    if not isinstance(s, dict):
-        raise Rejected("Submission must be a JSON object")
-    if set(s) - {"identifier", "title", "authors", "year", "subjects", "mechanisms",
-                 "contribution", "references", "related"}:
-        raise Rejected("Unknown submission fields")
-    result = {"identifier": identifier(string(s, "identifier")),
-              "title": string(s, "title", 1000),
-              "contribution": string(s, "contribution", 5000)}
-    authors = list_of(s, "authors", 500)
-    if not authors or any(not isinstance(x, str) or not x.strip() or len(x) > 300 for x in authors):
-        raise Rejected("Supply full author names in source order")
-    result["authors"] = [x.strip() for x in authors]
-    if type(s.get("year")) is not int or not 1500 <= s["year"] <= 2100:
-        raise Rejected("Invalid publication year")
-    result["year"] = s["year"]
-    for field, pattern in (("subjects", SUBJECT), ("mechanisms", SLUG)):
-        values = list_of(s, field, 30)
-        if not values or any(not isinstance(x, str) or not pattern.fullmatch(x) or len(x) > 120 for x in values):
-            raise Rejected("Invalid " + field + " tags")
-        result[field] = list(dict.fromkeys(values))
-    result["references"] = []
-    for ref in list_of(s, "references", 250):
-        if not isinstance(ref, dict):
-            raise Rejected("Invalid reference entry")
-        result["references"].append({"identifier": identifier(string(ref, "identifier")),
-                                     "title": string(ref, "title", 1000)})
-    result["related"] = []
-    for rel in list_of(s, "related", 100):
-        if not isinstance(rel, dict) or rel.get("kind") not in KINDS:
-            raise Rejected("Invalid related-paper entry or relationship kind")
-        result["related"].append({"identifier": identifier(string(rel, "identifier")),
-                                  "kind": rel["kind"], "reason": string(rel, "reason", 2000)})
-    return result
+        original = load_json(raw)
+    except ValueError:
+        return out
+    if isinstance(original, dict):
+        for field in ("title", "contribution"):
+            if isinstance(original.get(field), str) and original[field].strip():
+                out[field] = original[field].strip()[:5000]
+    return out
+
+def write_pending(path, token, name, raw, exc):
+    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    before = load_json(path.read_bytes()) if path.exists() else {"attempts": [], "attempt_count": 0}
+    attempt = {"at": now, "reason_code": exc.code, "reason": str(exc)}
+    json_write(path, {"schema_version": 1, "submission_sha256": token, "submission": name,
+                      "title": readable_fields(raw).get("title", "Unreadable submission"),
+                      "attempt_count": before["attempt_count"] + 1,
+                      "attempts": (before["attempts"] + [attempt])[-MAX_ATTEMPTS_KEPT:]})
+    print("::warning::pending: " + name + " — " + exc.code + ": " + str(exc))
 
 def process(root=ROOT, verifier=None):
     verifier = verifier or Verifier()
-    receipts = root / "receipts"
-    receipts.mkdir(exist_ok=True)
     existing = {}
     for p in sorted((root / "papers").rglob("*.md")):
         data = record_read(p)
@@ -115,48 +96,57 @@ def process(root=ROOT, verifier=None):
         existing[data["id"]] = p
     for submission_path in sorted((root / "submissions").glob("*.json")):
         raw = submission_path.read_bytes()
-        token = digest(raw)
-        receipt = receipts / (token + ".json")
+        token, name = digest(raw), submission_path.name
+        receipt = root / "receipts" / (token + ".json")
+        pending = root / "pending" / (token + ".json")
         if receipt.exists():
             continue
+        final = {"schema_version": RECORD_SCHEMA, "submission_sha256": token, "submission": name}
         candidate = {"title": "Unreadable submission", "id": "submission-" + token[:24]}
-        state, reason, target = "unverified", "", None
         try:
-            if len(raw) > 1_000_000:
+            begin = getattr(verifier.sources.fetch, "begin_submission", None)
+            if begin:
+                begin()
+            if len(raw) > MAX_SUBMISSION:
                 raise Rejected("Submission exceeds 1 MB")
             candidate.update(parse_submission(raw))
             candidate["source"] = source_url(candidate["identifier"])
             pid = paper_id(candidate["identifier"])
             if pid in existing:
-                json_write(receipt, {"submission_sha256": token, "submission": submission_path.name,
-                                     "state": "duplicate", "record": existing[pid].relative_to(root).as_posix(),
-                                     "paper_id": pid})
-                continue
-            candidate["audit"] = verifier.verify(candidate)
-            candidate["id"] = pid
-            state = "verified"
-            target = root / "papers" / candidate["subjects"][0] / (pid + ".md")
+                final.update(state="duplicate", record=existing[pid].relative_to(root).as_posix(), paper_id=pid)
+                target = None
+            else:
+                state, candidate["audit"] = verifier.verify(candidate)
+                candidate.update(id=pid, state=state, reason="", reason_code="")
+                target = root / "papers" / candidate["subjects"][0] / (pid + ".md")
         except Rejected as exc:
-            state, reason = exc.state, str(exc)
-            # Retain readable submitted ideas even when schema or provenance fails.
-            if candidate["title"] == "Unreadable submission":
-                try:
-                    original = json.loads(raw)
-                    if isinstance(original, dict):
-                        for field in ("title", "contribution"):
-                            if isinstance(original.get(field), str):
-                                candidate[field] = original[field][:5000]
-                except (ValueError, UnicodeError):
-                    pass
-            target = root / state / (candidate["id"] + ".md")
-        candidate.update(state=state, reason=reason, submission_sha256=token,
-                         submission=submission_path.name)
-        if target.exists():
-            raise ValueError("Refusing to overwrite existing record: " + str(target))
-        record_write(target, candidate)
-        json_write(receipt, {"submission_sha256": token, "submission": submission_path.name,
-                             "state": state, "record": target.relative_to(root).as_posix(),
-                             "paper_id": candidate["id"]})
-        if state == "verified":
-            existing[candidate["id"]] = target
-        print(state + ": " + submission_path.name + (" — " + reason if reason else ""))
+            candidate = {**readable_fields(raw), **{k: v for k, v in candidate.items() if v != "Unreadable submission"}}
+            candidate.setdefault("title", "Unreadable submission")
+            candidate.update(state=exc.state, reason=str(exc), reason_code=exc.code)
+            if exc.audit:  # a contradiction in one reference does not erase the rest of the evidence
+                candidate["audit"] = exc.audit
+            target = root / VOCAB["provenance_states"][exc.state]["drawer"] / (candidate["id"] + ".md")
+        except Pending as exc:
+            write_pending(pending, token, name, raw, exc)
+            continue
+        except Exception as exc:  # one submission must never stop the rest of the queue
+            traceback.print_exc()
+            print("::error::Unexpected failure while verifying " + name)
+            write_pending(pending, token, name, raw, Pending(type(exc).__name__, "internal-error"))
+            continue
+        if target:
+            candidate.update(schema_version=RECORD_SCHEMA, submission_sha256=token, submission=name)
+            if target.exists():
+                raise ValueError("Refusing to overwrite existing record: " + str(target))
+            record_write(target, candidate)
+            final.update(state=candidate["state"], record=target.relative_to(root).as_posix(),
+                         paper_id=candidate["id"], reason_code=candidate["reason_code"])
+            if target.is_relative_to(root / "papers"):
+                existing[candidate["id"]] = target
+        if pending.exists():
+            history = load_json(pending.read_bytes())
+            final.update(earlier_attempts=history["attempts"], earlier_attempt_count=history["attempt_count"])
+        json_write(receipt, final)
+        pending.unlink(missing_ok=True)
+        print(final["state"] + ": " + name + (" — " + candidate["reason"] if candidate.get("reason") else ""))
+    verifier.sources.monitor.finish(root)
