@@ -62,4 +62,27 @@ Still missed: everyday paraphrases whose words no record contains. "How do birds
 
 `measure_discovery.py` compares Elegant Einstein's suggestions with links the library already knows but did not use to make them.
 
-RESULTS
+Interim, on the 50 papers filed so far in a live trial, 2026-12-31:
+
+```text
+All known links
+  papers             50
+  linked pairs       47
+  found              0.52
+  found by chance    0.09
+  suggestions        188
+  already linked     0.24
+  papers with none   1
+  most repeated      10
+  by                 BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
+Citations only
+  papers             50
+  linked pairs       39
+  found              0.44
+  found by chance    0.08
+  suggestions        188
+  already linked     0.17
+  papers with none   1
+  most repeated      10
+  by                 BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
+```
