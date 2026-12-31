@@ -41,6 +41,13 @@ flowchart TD
 
 A `conflicting` reference does not exclude the paper; it limits it to `source-verified`. A structured title that differs with nothing else agreeing is also conclusive, even when the cited work is not found; the correct reference is then shown as not established. Contributed identifiers may point out a source's misprint. A search stops at the first source that gives a full title, lead author and exact year, so "strongest" means among the candidates examined.
 
+Two failed lookups are tolerated, because the reference is already established without them:
+
+1. An identifier added by the registry's own matching could not be checked, but another identifier or a search established the work.
+2. One search source did not answer, but another gave a single strongest match with the cited year exactly.
+
+An identifier stated by the source or the contributor is never skipped: if it cannot be checked, the submission stays pending, because that identifier may be the wrong one. A match from an adjacent year is not enough either. The cost of case 2 is that an equally strong candidate at the silent source would go unnoticed. Tolerated failures are not recorded in the audit.
+
 ## Error flow
 - Temporary failure (rate limit, outage, unrecognised response, spent budget): note the reason in `pending/`, write no receipt, retry on the next ordinary run. The final receipt carries the earlier attempts.
 - Source page missing: broken-links. Source refuses automated readers: admitted as source-verified if the DOI system confirms its location. Error introduced by the submission: contaminated-references. Error in the source: admitted with the error shown. Too little evidence: unverified. Do not call an access failure fabrication.

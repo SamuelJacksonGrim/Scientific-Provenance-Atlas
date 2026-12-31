@@ -92,6 +92,21 @@ class Filing(CabinetCase):
         self.web.works[MAIN]["reference"] = [{"DOI": "10.1234/other", "doi-asserted-by": "crossref",
                                               "unstructured": "Example, A. Reference paper (2020). arXiv:2001.00002"}]
         self.unfinished(sample(references=[]), ["export.arxiv.org"])
+    def test_silent_search_source_is_tolerated_only_beside_an_exact_year_match(self):
+        from support import work
+        self.web.works[MAIN]["reference"] = [{"unstructured":
+            "Writer, B. A paper found elsewhere. In Proc. International Conference on Machine Learning (2015)."}]
+        def silent(url, landing):
+            if "proceedings.mlr.press" in url:
+                raise Pending("slow down", "rate-limited")
+        self.web.override = silent
+        self.submit(sample(references=[]))
+        self.web.search = [work("10.1234/found", "A paper found elsewhere", "Writer", year=2016)]
+        self.process()
+        self.assertEqual((self.receipts(), len(read_pending(self.root))), ([], 1))
+        self.web.search = [work("10.1234/found", "A paper found elsewhere", "Writer", year=2015)]
+        self.process()
+        self.assertEqual(self.only()["audit"]["references"][0]["identifier"], "10.1234/found")
     def test_submitted_text_is_inert_in_markdown(self):
         self.submit(sample(contribution="line\n\n# Heading <script>x</script> [a](javascript:1)"))
         self.process()

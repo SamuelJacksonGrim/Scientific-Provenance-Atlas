@@ -112,6 +112,6 @@ Architecture source: [Blueprint Schema](https://github.com/SamuelJacksonGrim/Arc
 
 ## Handoff
 
-Branch work of 2026-12-31 awaits owner audit and merge. "Done (branch)" means the offline suite (116 tests) and the stated trial passed; nothing here proves the main workflow or live site after merge. First checks after merge: the workflow files the 14 starter submissions, the site deploys, and `diagnostics/source-health.json` shows no alerts.
+Branch work of 2026-12-31 awaits owner audit and merge. "Done (branch)" means the offline suite (117 tests) and the stated trial passed; nothing here proves the main workflow or live site after merge. First checks after merge: the workflow files the 14 starter submissions, the site deploys, and `diagnostics/source-health.json` shows no alerts.
 
 Next: SPA-021 (corrections and tier upgrades), SPA-016/034 (contention and crash consistency), SPA-030 → SPA-005 (retrieval corpus before ranking). SPA-037 remains parked until the PC is available. No task is actively running.
