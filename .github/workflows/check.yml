@@ -25,6 +25,6 @@ jobs:
         with:
           python-version: '3.11'
       - name: Offline tests
-        run: python -m unittest discover -s tests
+        run: python -m unittest discover -b -s tests  # -b: simulated failures must not raise real annotations
       - name: Offline build
         run: python scripts/pipeline.py --build-only

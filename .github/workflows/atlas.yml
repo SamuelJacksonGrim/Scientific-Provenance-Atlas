@@ -62,7 +62,7 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             git clean -fd -- papers unverified broken-links contaminated-references receipts pending diagnostics _indexes
-            python -m unittest discover -s tests
+            python -m unittest discover -b -s tests  # -b: simulated failures must not raise real annotations
             python scripts/pipeline.py
             git add -- ATLAS.md cabinet.tsv _indexes papers receipts pending diagnostics unverified broken-links contaminated-references
             if git diff --cached --quiet; then
