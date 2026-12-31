@@ -5,25 +5,46 @@ order: 3
 fills: "behavioral and failure flows"
 depends_on: [Architecture]
 filled_by: both
-last_decision: D-001
+last_decision: D-006
 ---
 
 # Flows
 
 ## Submission and execution
 1. Qualifying push/manual run reads current committed main; enumerate immutable submissions lacking receipts.
-2. Parse and normalize candidate; determine exact identity and validate controlled labels. Unknown/ambiguous classifications must not silently create divergent drawers.
-3. Check duplicate identity; independently audit source metadata and accessible bibliography; record the basis and limitations.
-4. Classify audit outcome; create a canonical record only on verification success, otherwise an exception record. Preserve original submission and outcome receipt.
+2. Parse and normalize candidate; determine exact identity and validate controlled labels. Unknown labels are refused with a reason, so a typo cannot create a drawer.
+3. Check duplicate identity. Compare title, authors and year with the registry record, reach the source page or confirm its registered location, then read the bibliography.
+4. Resolve each reference separately (below). File an admitted record in one of two tiers, or an exception record. Write a receipt for a final outcome, or a pending note for a temporary failure. Preserve the submission either way.
 5. Independently validate record/receipt consistency; generate cabinet, indexes, links, catalog and site from canonical inputs.
 6. Check artifact, commit generated state without force-push and publish only validated output. Proposed: bind artifact to exact source revision, verify freshness before deploy.
 7. Reader navigates subject/mechanism, exact identifier, ranked search or separately labeled related discoveries. No reader path mutates records.
 
+## Reference resolution
+
+```mermaid
+flowchart TD
+    E[Bibliography entry] --> I{Identifier known?}
+    I -->|Printed, contributed or registry-linked| R[Registry record]
+    R -->|Agrees with the citation| OK[resolved]
+    R -->|Different title, nothing else agrees| C[conflicting]
+    R -->|Disagrees| S
+    I -->|No| S[Publisher index, then registry search]
+    S -->|Full title, lead author and year within one| F{Did a printed identifier point elsewhere?}
+    F -->|No| OK
+    F -->|Yes| C
+    S -->|Nothing agrees| U[unresolved, with reason]
+    S -->|Lookup failed twice| L[unresolved: lookup-failed]
+```
+
+One `conflicting` reference quarantines the paper and keeps the whole audit. An identifier attached by the registry's own matching never causes a conflict. Exact-year matches win over adjacent years, so a preprint or later edition is not chosen over the cited version when both are found.
+
 ## Error flow
-- Transient source failures: bounded retry, then unverified; hard missing source: broken-links; demonstrated mismatch: contaminated-references. Do not call access failure fabrication.
-- Malformed submission: preserve input and reason, quarantine. Unexpected invariant violation: fail loudly.
+- Temporary failure (rate limit, outage, unrecognised response, spent budget): note the reason in `pending/`, write no receipt, retry on the next ordinary run. The final receipt carries the earlier attempts.
+- Source page missing: broken-links. Source refuses automated readers: admitted as source-verified if the DOI system confirms its location. Contradiction: contaminated-references. Too little evidence: unverified. Do not call an access failure fabrication.
+- Malformed submission: preserve input and reason, quarantine, continue with the queue. An unexpected error in one submission becomes a pending note and a workflow error annotation. A broken invariant in stored records fails the run.
+- Provider drift: a response missing a required field is refused at once. After each run, field rates are compared with earlier healthy runs before the run is recorded; a drifted run raises an alert and is not recorded.
 - Generated corruption: clean regenerate once, validate again; failure stops publication. Source corruption: do not infer a repair.
-- Concurrent main changes: retry bounded against current main, never force-push. Stale publication refusal and crash-consistent record/receipt staging are still planned.
+- Concurrent main changes: retry bounded against current main, never force-push. Stale publication refusal and crash-consistent record/receipt staging are still planned (SPA-016, SPA-034).
 - Corrections: new immutable evidence and explicit revision/supersession path (planned). Do not overwrite accepted content ad hoc.
 
 ## Triggers

@@ -4,7 +4,7 @@ A public, source-checked research library that makes scientific papers easier to
 
 > Organize by subject. Connect by mechanism. Verify at the source.
 
-**Status:** Initial filing cabinet and deterministic pipeline scaffold. No scientific papers have been admitted yet. Pages deployment requires one-time configuration and a successful workflow run.
+**Status:** Working pipeline and website. The first submissions are filed when they reach the main branch; [ATLAS.md](ATLAS.md) shows what has been admitted.
 
 ## Repository tree
 
@@ -13,10 +13,12 @@ Scientific-Provenance-Atlas/
 ├── README.md                 # Overview, layout and navigation
 ├── ATLAS.md                  # Master index: subjects and common threads
 ├── AGENTS.md                 # Filing and verification rules for contributors and models
+├── CLAUDE.md                 # Loads AGENTS.md for Claude Code
 ├── TODO.md                   # Shared dependency-ordered work ledger
 ├── architecture/             # Intent, contracts, vocabulary, module boundaries (design)
-├── cabinet.tsv               # Stable paper ID → canonical file path
-├── papers/                   # One canonical Markdown record per verified paper
+├── registry/                 # Machine-readable vocabulary, taxonomy and source providers
+├── cabinet.tsv               # Stable paper ID → canonical file path and state
+├── papers/                   # One canonical Markdown record per admitted paper
 │   ├── mathematics/
 │   ├── physics/
 │   │   ├── thermodynamics/
@@ -45,13 +47,15 @@ Scientific-Provenance-Atlas/
 │   └── mechanisms/
 ├── submissions/              # Immutable incoming JSON submissions and template
 ├── receipts/                 # Content-hash processing ledger
+├── pending/                  # Temporary failures awaiting retry, with reasons
+├── diagnostics/              # Source health: detects changes in provider responses
 ├── contaminated-references/  # Demonstrable citation/metadata mismatches
-├── unverified/               # Unresolved identity, citations or provenance
-├── broken-links/             # Known references whose source cannot be reached
+├── unverified/               # Not enough evidence of identity or provenance
+├── broken-links/             # Papers whose original source cannot be found
 ├── history/                  # Dated corrections, withdrawals and superseded records
 ├── scripts/                  # Verification, filing, indexing, validation, site build
-├── tests/                    # Offline deterministic tests
-├── .github/workflows/        # Submission and Pages workflow
+├── tests/                    # Offline deterministic tests and recorded fixtures
+├── .github/workflows/        # Submission and Pages workflow; branch checks
 ├── assets/                   # Subject and associative discovery SVG diagrams
 └── site/                     # Static website assets and template placeholders
 ```
@@ -114,66 +118,76 @@ Before any filing or bulk change, check for duplicates, preview moves, and refus
 
 ## A paper record
 
-One short Markdown file with YAML front matter gives humans a readable page and agents a predictable format. The following is a template only; placeholders are not a real publication or a verified record.
+Each paper is one Markdown file: front matter for programs, then a readable page. The front matter is JSON, which is also valid YAML. Records are generated from submissions and never written by hand. This shortened template shows the shape; it is not a real publication.
 
-```yaml
+```text
 ---
-id: paper-<stable-id>
-title: "<original title>"
-authors: ["<author>"]
-year: <publication-year>
-source: "<canonical publisher, DOI or repository URL>"
-subjects: ["<subject>", "<another-subject>"]
-mechanisms: ["<common-thread>"]
-checked: "<YYYY-MM-DD>"
+{
+  "schema_version": 2,
+  "id": "paper-<stable-id>",
+  "state": "source-verified",
+  "title": "<original title>",
+  "authors": ["<author>"],
+  "year": <publication-year>,
+  "identifier": "<DOI, arXiv ID, ISBN, PMID or publisher page>",
+  "source": "<original source URL>",
+  "subjects": ["<subject>", "<another-subject>"],
+  "mechanisms": ["<common-thread>"],
+  "audit": {
+    "checked": "<time>",
+    "source_access": {"status": "reached"},
+    "bibliography": {"completeness": "unestablished", "basis": "<where the list came from>"},
+    "coverage": {"entries": 103, "resolved": 86, "unresolved": 16, "conflicting": 1},
+    "references": ["<one result per entry: status, method, identifier, what agreed, or the reason>"]
+  }
+}
 ---
 ```
 
-```markdown
-## Contribution
-<One or two sentences describing what the paper reports.>
+The page below it gives the contribution, the audit with every resolved and unresolved reference, and explained links to related research. [Schemas](architecture/Schemas.md) lists every field.
 
-## References
-<Original bibliography or a short audit note; list unresolved citations explicitly.>
-
-## Related research
-- [Related paper title](relative/path.md) — Shared method: <explain relevance>.
-- [Another paper title](relative/path.md) — Proposed analogy: <explain relevance>.
-```
-
-The stable ID, source and tags allow automated indexing. Ordinary relative Markdown links let people and models traverse between records. A future generator may extract related-paper IDs into a JSON index for backlinks and search; do not maintain duplicate JSON by hand. No speculative connection should be described as a citation unless it is actually present in the source.
+Stable IDs, sources and tags allow automated indexing, and ordinary relative links let people and models move between records. No speculative connection is described as a citation unless it is in the source.
 
 ## Verification and inclusion
 
 ```mermaid
 flowchart TD
-    A[Discover a paper] --> B[Find original source and match publication details]
-    B --> C{Identity confirmed?}
-    C -->|No| U[unverified]
-    C -->|Yes| D{Source reachable?}
-    D -->|No| E[Try DOI, publisher, archive or author copy]
-    E -->|Recovered| F[Check cited references]
-    E -->|Unresolved| L[broken-links]
-    D -->|Yes| F
-    F --> G{References verified?}
-    G -->|Yes| V[Add to verified papers]
-    G -->|No or incomplete| U
-    U -->|New evidence| B
-    L -->|Recovered source| B
-    V --> I[Update indexes and related links]
+    A[Submission] --> C{Title, authors and year match the registry?}
+    C -->|No or not found| U[unverified]
+    C -->|Yes| D{Original source}
+    D -->|Page not found| L[broken-links]
+    D -->|Reached| R[Read the bibliography and resolve each entry]
+    D -->|Refuses automated readers, DOI location confirmed| R
+    R --> X{Any identifier that contradicts its citation?}
+    X -->|Yes| K[contaminated-references]
+    X -->|No| G{Full text, source reached, every entry resolved?}
+    G -->|Yes| V[verified]
+    G -->|No| S[source-verified]
+    C -.->|Temporary failure at any step| P[pending: retried on the next run]
 ```
 
-1. Locate the original publication, not just a secondary summary or model-generated citation. Match title, authors and date; verify DOI or other identifier when available.
-2. Open the source and check its bibliography against real publications. Resolve cited titles, authors and identifiers; a successful HTTP response alone is not enough. Note when a source or full bibliography cannot be inspected.
-3. If the original URL fails, look for an authentic alternative. Record the failed URL and recovered source. A broken link, access restriction or missing DOI does not prove fabrication.
-4. Keep papers with unresolved references or incomplete verification out of the verified collection until reviewed. Record the failure and evidence under `unverified/` or `broken-links/`, linking the affected paper where possible. Never invent a replacement citation.
-5. Record verified source URLs, the check date and any exceptions. Verification runs only on submission; correct or resubmit when new evidence is supplied. Preserve earlier records in history or Git. Clearly mark preprints and retracted work; retracted records do not remain in the normal verified-paper index.
+Two tiers are admitted. Both can be browsed and searched, each with its own label:
 
-Verification here means bibliographic authenticity and source traceability, not that every scientific conclusion has been independently replicated. We do not exclude a real paper merely because it challenges a prevailing theory.
+| Tier | What was confirmed |
+|---|---|
+| **Verified** | Title, authors, year and original source, plus every entry of the paper's full-text bibliography |
+| **Source-verified** | Title, authors, year and original source. References that could not be resolved stay listed |
+
+How the evidence is read:
+
+1. **Missing evidence is not contradictory evidence.** An unresolved reference is listed with its reason and never counts as an error. One identifier that conclusively belongs to a different work moves the paper to `contaminated-references`, with the full audit kept.
+2. **A bibliography cannot prove its own completeness.** A list deposited with a registry may leave entries out, so it supports `source-verified` at most. When no list is available, coverage is shown as unknown.
+3. **Separate measurements stay separate.** Having an identifier, being resolved, not being found and a failed lookup are four different counts.
+4. **References without an identifier are looked up** in publisher indexes and registries. A match needs the full title, the lead author and a year within one.
+5. **A quarantined paper may still be real and important.** The label describes a problem in its citations, not its science. A broken link, an access restriction or a missing DOI does not prove fabrication.
+
+Supported sources: Crossref, DataCite, arXiv, PubMed, Open Library, Internet Archive, and paper pages from NeurIPS, PMLR, JMLR and ACL Anthology.
+
+Verification runs only on submission. Retractions flagged in registry metadata are excluded, but this is not a complete retraction service. Verification here means bibliographic authenticity and source traceability, not that every scientific conclusion has been independently replicated. We do not exclude a real paper merely because it challenges a prevailing theory.
 
 ## GitHub Pages: one library, two ways to navigate
 
-The proposed public project site is `https://samueljacksongrim.github.io/Scientific-Provenance-Atlas/` once Pages is enabled and a successful deployment exists. No separate user-site repository is required.
+The public site is `https://samueljacksongrim.github.io/Scientific-Provenance-Atlas/`.
 
 ```mermaid
 flowchart LR
@@ -190,17 +204,15 @@ flowchart LR
     T --> L
 ```
 
-Start with a lightweight static site: a homepage, a subject browser, a mechanism browser, title/author/year search, individual paper pages with original-source links, and related papers with backlinks. Unverified and broken-link records get separate views, excluded from normal verified search by default. An interactive graph can be added if it becomes useful; ordinary links are the first priority.
+The site has a subject tree, a mechanism browser, search on every page with filters for tier, subject, mechanism and year, and a page per paper with its original source, reference evidence, related papers and backlinks. Searching for a DOI or arXiv ID goes straight to that paper. Exceptions and pending submissions have their own page and never appear in search. An interactive graph can be added if it becomes useful; ordinary links are the first priority.
 
-The site is a generated view of the same Markdown records. A small build script can validate IDs and links, turn records into HTML, generate indexes and export `catalog.json` for client-side search and machine use. Use relative or project-base-aware URLs so navigation works under the repository path. GitHub Actions can publish the generated static output directly to Pages; no server, account for readers, paid database, or duplicated content is necessary.
-
-GitHub's [Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) explains how to enable this workflow. Mermaid renders in the GitHub README; the website can render diagrams separately if needed. The static builder is implemented; Pages must be enabled once and the workflow must pass before the URL is live.
+The site is a generated view of the same Markdown records. A small build script validates IDs and links, turns records into HTML, generates indexes and exports `catalog.json` for machine use. GitHub Actions publishes the output to Pages; no server, reader account, paid database or duplicated content is needed.
 
 ## Initial research direction
 
 Begin with the research already relevant to our investigations: Arthur Mensch's work on training and compute efficiency; IBM and other historical work on distributed intelligence; neural memory, learning and representation; mathematical foundations; and cross-disciplinary work on collective behavior, information processing and self-organization.
 
-Follow the sources outward from these starting points, adding papers only after checking them. No specific paper is claimed to have passed verification by this README. Grow through actual research instead of indiscriminate bulk ingestion.
+Follow the sources outward from these starting points, adding papers only after checking them. Grow through actual research instead of indiscriminate bulk ingestion.
 
 ## Guiding principle
 
@@ -214,11 +226,9 @@ Scientific Provenance Atlas — initiated by Samuel Jackson Grim.
 
 ## Automated submission and publication
 
-Add a uniquely named JSON file using [the submission template](submissions/template.json.example). The original submission and a content-hash receipt are retained. Only newly submitted content is externally checked. A source that cannot be verified is preserved outside the verified collection; confirmed citation mismatches have their own drawer. A failed site rebuild retries once from the canonical records, then fails the workflow and preserves the prior live deployment. No scheduled audits or AI inference.
+Add a uniquely named JSON file using [the submission template](submissions/template.json.example), and see [submissions](submissions/README.md) for each field and outcome. The verifier reads the bibliography from the source, so contributors do not have to type it. The original submission and a content-hash receipt are kept, and only new content is checked. A failed site rebuild retries once, then fails the workflow and leaves the live site as it was. No scheduled audits or AI inference.
 
-The initial verifier supports Crossref DOI metadata and versioned arXiv HTML bibliographies. It checks original title, author list, year, source reachability and every supplied reference against the available source bibliography and registry metadata. Crossref only exposes publisher-deposited references, so that audit is explicitly labeled rather than claimed as a full-text certification; missing metadata, unsupported registries, unavailable HTML and unmatched references fail closed. Retraction indicators visible in provider metadata are flagged, but this is not a comprehensive retraction service. Relationship notes and submitted contributions are not scientific conclusions validated by the scripts.
-
-Run the offline tests with `python -m unittest discover -s tests`; build without network checks using `python scripts/pipeline.py --build-only`. See [submissions](submissions/README.md) and [site setup](site/README.md).
+Run the offline tests with `python -m unittest discover -s tests`; build without network checks using `python scripts/pipeline.py --build-only`. See [site setup](site/README.md).
 
 ## Development architecture
 

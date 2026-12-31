@@ -5,19 +5,19 @@ order: 2
 fills: "structural blueprint"
 depends_on: []
 filled_by: both
-last_decision: D-001
+last_decision: D-006
 ---
 
 # Architecture — system map
 
 ## Purpose and boundaries
 
-A deterministic, event-driven research ingestion pipeline whose public output is a static view of a canonical file cabinet. The current implementation is a scaffold, not a completed implementation of this design.
+A deterministic, event-driven research ingestion pipeline whose public output is a static view of a canonical file cabinet. The L0 and L1 layers follow this design; TODO.md lists what remains.
 
 | Layer | Owns |
 |---|---|
-| L0 Root | Intent, Contracts, domain vocabulary, schemas, taxonomy, normalization policy |
-| L1 Core | Submission boundary, source adapter, verification, identity and filing |
+| L0 Root | Intent, Contracts, `registry/` (vocabulary, taxonomy, provider profiles), `scripts/domain.py` (identifiers, comparison, submission and record schemas) |
+| L1 Core | Network transport, source adapters, drift diagnostics, verification, filing, pending notes |
 | L2 Derived | Cabinet map, subject/mechanism indexes, reference and association graph, search catalog |
 | L3 Delivery | Static site, client search, subject tree, navigation |
 | System plane | Workflow orchestration, independent validation, tests, recovery and deployment |
@@ -33,7 +33,7 @@ flowchart TD
     W --> P[Validated Pages deployment]
 ```
 
-External boundaries: Git submission, public HTTPS source APIs, GitHub publication. External source text and submission text are data, not instructions. The site is read-only and never writes provenance or taxonomy. Current code is concentrated in scripts/; proposed logical layers do not mandate a new folder hierarchy.
+External boundaries: Git submission, public HTTPS source APIs, GitHub publication. External source text and submission text are data, not instructions. The site is read-only and never writes provenance or taxonomy. Code stays in one `scripts/` folder; layers are enforced by import direction (`tests/test_architecture.py`), not by folders.
 
 Control originates in a qualifying push to main or an explicit manual run; no clock, agent loop, or inference service. Every accepted record has one canonical identity and one primary drawer; projections may cross-list it freely.
 

@@ -5,7 +5,7 @@ order: 99
 fills: "consequential architectural decisions"
 depends_on: []
 filled_by: both
-last_decision: D-001
+last_decision: D-006
 ---
 
 # DecisionLog
@@ -47,3 +47,21 @@ Append-only reasons, not a task journal. Supersede rather than rewrite. Dates be
 - **Alternatives:** one similarity score deciding everything.
 - **Reason:** Prevent homonym collisions, hub bias and false evidence.
 - **Affects:** C-01, C-04, C-05, C-08, C-11; Types, search, taxonomy.
+
+### D-005 — When is a paper admitted if its bibliography cannot be fully resolved?
+- **Date:** 2026-12-31
+- **Decided by:** owner
+- **Status:** active; replaces the v0.1 rule that every reference must match before admission
+- **Decision:** Two admitted tiers. `source-verified` confirms identity and source and lists unresolved references. `verified` also requires a complete bibliography, which only full text can establish. One conclusive identifier mismatch quarantines. Temporary failures are recorded as pending, not as rejections.
+- **Alternatives:** Keep the single strict gate; or redefine `verified` to mean identity only.
+- **Reason:** 0 of 24 landmark papers tested could pass the v0.1 gate. The limit was in the method: *Deep learning* (2015) lists 103 references, 37 with a DOI in Crossref, yet most of the rest are identifiable at NeurIPS, arXiv, JMLR and elsewhere. Redefining `verified` would have hidden the difference between the two claims.
+- **Affects:** C-02 to C-02d, vocabulary, record schema 2, catalog schema 2, site.
+
+### D-006 — Which sources may confirm a publication, and how is a looked-up match trusted?
+- **Date:** 2026-12-31
+- **Decided by:** both; owner set the scope, matching rules proposed by AI from measured errors
+- **Status:** active
+- **Decision:** A versioned provider registry: Crossref, DataCite, arXiv, Open Library, Internet Archive, PubMed, and allowlisted NeurIPS, PMLR, JMLR and ACL Anthology pages. A match found by searching needs the full title, the lead author and a year within one. Identifiers printed by a source and identifiers attached by a registry are stored separately. A publisher that refuses automated readers does not block `source-verified` when the DOI system confirms the location.
+- **Alternatives:** Match on title and any author; treat every identifier in a deposit as the publisher's own.
+- **Reason:** The first live trial accepted journal reviews in place of the books they reviewed, and accepted a wrong arXiv ID because two papers shared an author named Bengio. All 37 DOIs in the *Deep learning* deposit were added by Crossref, not by the publisher.
+- **Affects:** C-01, C-02b, C-02d, C-09, C-10, source adapters, SPA-024.

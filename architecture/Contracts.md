@@ -5,7 +5,7 @@ order: 4
 fills: "guarantees and authority"
 depends_on: [Architecture, Flows]
 filled_by: both
-last_decision: D-001
+last_decision: D-006
 ---
 
 # Contracts — constitution
@@ -15,7 +15,11 @@ Normative design constraints. Existing gaps are tracked in TODO; documenting a r
 | ID | Invariant and why |
 |---|---|
 | C-01 | One canonical record per established publication identity; ID independent of drawer. Similar titles, terms, or graph links do not prove identity. Prevent false merges. |
-| C-02 | Only verifier evidence may authorize verified admission. Missing or ambiguous evidence fails closed; source reachability alone is insufficient. Preserve stated audit scope; provenance is not scientific validity. |
+| C-02 | Only verifier evidence may admit a paper, in one of two tiers. `verified`: identity confirmed, source page reached, every entry of a full-text bibliography resolved. `source-verified`: identity and source confirmed, unresolved references listed. Identity evidence that is missing or ambiguous fails closed. Provenance is not scientific validity. |
+| C-02a | A bibliography cannot prove its own completeness. Only full text establishes it; a registry deposit is `unestablished` however many entries resolve. Unknown coverage is stored as null and shown as unknown, never estimated. |
+| C-02b | Missing evidence is not contradictory evidence. Inaccessible source, insufficient evidence and contradicted reference are separate states. One conclusive identifier mismatch is enough to quarantine; a registry's own linking error never is. |
+| C-02c | A temporary failure decides nothing. It is recorded with its reason and never produces a receipt. |
+| C-02d | A reference found by searching needs the full title, the lead author and a year within one. A subtitle may be missing if the year matches exactly. A similar title, title alone, or a shared co-author never resolves a reference. |
 | C-03 | Original submissions and audit outcomes are immutable. Correct by explicit revisions/supersession, preserve prior evidence. A derived repair may never invent content or promote a record. |
 | C-04 | One primary subject drawer; other subject/mechanism memberships are links. Controlled canonical labels and aliases have one authority. Unknown or ambiguous labels require explicit resolution; no silent taxonomy mutation. |
 | C-05 | Relations are typed, directional where appropriate, explained and traceable. Citation requires bibliography evidence; analogy, shared method, related finding and contradiction are not citation or agreement. |
@@ -40,4 +44,4 @@ Normative design constraints. Existing gaps are tracked in TODO; documenting a r
 
 ## Security and limits
 
-Public static hosting is not a private data service. No accounts, payment, uploads through website, or mutation listener; those controls are inapplicable until scope changes. Use textContent/escaping and a restrictive static CSP where supported (planned); no secret material in artifacts. GitHub credentials remain in scoped runner context. Current limits include 1 MB submissions, 250 reference entries, 100 related entries, 30 tags per dimension, 8 s network timeout, at most 3 attempts per hop and 6 redirect iterations, 12 MB body, 2 rebuild attempts, 3 push attempts and 55/10 minute build/deploy job limits; test and centralize rather than silently changing them. Retention of immutable evidence is intentional. CI artifact/cache limits and graph/search bounds remain work items.
+Public static hosting is not a private data service. No accounts, payment, uploads through website, or mutation listener; those controls are inapplicable until scope changes. Use textContent/escaping and the static CSP that every page carries; no secret material in artifacts. GitHub credentials remain in scoped runner context. Network limits, per-host pacing and drift thresholds live in `registry/sources.json` and are enforced by `scripts/transport.py` and `scripts/drift.py`. Other limits: 1 MB submissions, 250 contributed references, 100 related entries, 30 tags per dimension (`scripts/domain.py`); 20 attempts kept per pending note (`scripts/file_paper.py`); 2 rebuild attempts; 3 push attempts; 55 and 10 minute build and deploy jobs. A run stops starting network work after 45 minutes so it can file what it has within the job limit. Retention of immutable evidence is intentional. CI artifact/cache limits and graph/search bounds remain work items.

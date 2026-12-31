@@ -1,12 +1,43 @@
 # Atlas filing and verification rules
 
+## Commands
+
+```sh
+python -m unittest discover -s tests          # offline tests, about a second
+python scripts/pipeline.py --build-only       # offline build into _site/, no network
+python scripts/pipeline.py                    # verifies pending submissions over the network
+python -m http.server -d _site                # view the built site
+```
+
+Python standard library only; Node is needed only for the browser-search tests, which skip without it. The full pipeline contacts public registries at a limited pace and normally runs in the main-branch workflow. Do not commit records or receipts from a local run.
+
+| To change | Edit |
+|---|---|
+| A label, subject, mechanism, alias or reason code | `registry/vocabulary.json` (a new subject also needs its `papers/` folder) |
+| A provider, host, limit or venue volume | `registry/sources.json` |
+| Identifier or title comparison rules | `scripts/domain.py`, and `site/assets/search.js` for the browser copy |
+| What counts as evidence | `scripts/verify.py` |
+| A parser for one provider | `scripts/sources.py`; raise its `parser_version` in the registry |
+
+## Filing
+
 Read README.md and ATLAS.md before adding research. For automation changes, start with [architecture/README.md](architecture/README.md), the relevant [Contracts](architecture/Contracts.md) and [Types](architecture/Types.md), then TODO.md. Subjects are entry points, not boundaries. File one canonical record per identity; use subject and mechanism indexes and explicit related-paper links to cross disciplines.
 
-Submit a new JSON file using submissions/template.json.example. Supply the real title, author list, year, identifier, bibliography and explained relationships. Do not guess, substitute a plausible citation, or label speculation as a demonstrated mechanism. Use relationship kinds citation, shared-method, related-finding, contradiction, or proposed-analogy. Citation relationships should actually occur in the bibliography; use other kinds otherwise.
+Submit a new JSON file using submissions/template.json.example. Supply the real title, author list and year as the registry gives them, the identifier, a contribution and explained relationships. The verifier reads the bibliography from the source, so `references` is optional: use it to supply an identifier the source omits. Do not guess, substitute a plausible citation, or label speculation as a demonstrated mechanism. Use relationship kinds citation, shared-method, related-finding, contradiction, or proposed-analogy. Citation relationships should actually occur in the bibliography; use other kinds otherwise.
 
-Do not manually manufacture verified records, receipts, cabinet.tsv or generated indexes. Keep submissions immutable and retain failed evidence. Never elevate a rejected paper by editing its state. Correct by resubmitting; substantive changes to accepted records require a reviewed correction mechanism (not automated in v0.1).
+Do not manually manufacture records, receipts, pending notes, `diagnostics/`, cabinet.tsv or generated indexes. Keep submissions immutable and retain failed evidence. Never elevate a rejected paper by editing its state. Correct by resubmitting; substantive changes to accepted records require a reviewed correction mechanism (not automated in v0.1).
 
-A source audit checks metadata, accessibility and available bibliography, not truth, replication or novelty. Crossref deposited references can omit items from the published text; label that limitation. arXiv verification uses versioned HTML where available. If the source or its references cannot be matched, exclude the record from verified search. An idea may still be worth investigating.
+A source audit checks metadata, accessibility and available bibliography, not truth, replication or novelty. Crossref deposited references can omit items from the published text; label that limitation. arXiv verification uses versioned HTML where available. An idea may still be worth investigating when its source cannot be confirmed.
+
+Two tiers are admitted and both are searchable. `verified` needs confirmed identity, a reached source page and every entry of a full-text bibliography resolved. `source-verified` needs confirmed identity and source; unresolved references stay listed. A registry deposit never proves its own completeness, so it cannot support `verified`.
+
+Keep these apart in code, data and prose:
+
+- Missing evidence is not contradictory evidence. One conclusive identifier mismatch quarantines a paper; an unresolved reference never does.
+- "Has an identifier", "resolved", "not found" and "lookup failed" are four measurements. Never report one as another.
+- Unknown coverage stays unknown. Do not estimate it.
+- A temporary failure goes to `pending/` with its reason and never produces a receipt.
+- A hard paper is a test case. Fix the method or record the reason; do not swap in an easier paper.
 
 Run `python -m unittest discover -s tests` and `python scripts/pipeline.py --build-only` before changes to scripts or site. The pipeline regenerates derived files; never auto-repair original data by inventing information. No scheduled audits, AI services, or database.
 

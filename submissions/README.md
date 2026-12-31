@@ -1,7 +1,33 @@
 # Submissions
 
-Copy `template.json.example` to a new unique `.json` file in this directory. Fill in the original title, full author names, publication year, DOI or arXiv identifier, primary subject followed by cross-subject tags, mechanism tags, brief contribution and complete bibliography (each cited work's title and DOI or arXiv identifier). Related connections are optional in substance: use an empty array when none are proposed.
+Copy `template.json.example` to a new, uniquely named `.json` file in this folder and fill it in.
 
-Commit or merge the new file into main. A new submission triggers the pipeline. Keep original submissions immutable: to correct one, add a new uniquely named file. Do not remove or edit existing submissions. A duplicate DOI/arXiv ID will not create a second verified record. Failed submissions remain in the exception drawers with a reason, and can be resubmitted with corrected information.
+| Field | What to supply |
+|---|---|
+| `identifier` | DOI, arXiv ID, `isbn:…`, `pmid:…`, or a paper page on NeurIPS, PMLR, JMLR or ACL Anthology |
+| `title`, `authors`, `year` | Exactly as the registry or publisher records them, with authors in order |
+| `subjects` | One or more from `registry/vocabulary.json`. The first is the paper's drawer |
+| `mechanisms` | One or more from the same file. Listed aliases are accepted |
+| `contribution` | A sentence or two on what the paper reports |
+| `references` | Optional. The verifier reads the bibliography from the source. Add an entry to supply an identifier the source leaves out, such as an ISBN for a cited book |
+| `related` | Optional. Each connection needs a kind and a reason |
 
-The example is not a submission and is ignored. No paper has been seeded or asserted to be verified.
+Need a subject or mechanism that is not listed? Add it to `registry/vocabulary.json` in the same change.
+
+## What happens next
+
+A file merged to main starts the pipeline. The outcome is one of:
+
+| Outcome | Meaning |
+|---|---|
+| `verified` | Identity confirmed, source page reached, full-text bibliography completely resolved |
+| `source-verified` | Identity and source confirmed. Unresolved references are listed |
+| `unverified` | Not enough evidence. The reason is recorded |
+| `broken-links` | The original source could not be found |
+| `contaminated-references` | Evidence contradicts a stated reference |
+| `duplicate` | The paper is already in the library |
+| pending | A temporary failure, such as a rate limit. Nothing is decided, and the next run tries again |
+
+Submissions are permanent: never edit or remove one. To correct a submission that was not admitted, add a new file. Changing a paper that was already admitted, including raising it to `verified`, is not automated yet (SPA-021).
+
+`references` entries must match the source. An identifier that contradicts the source or its own registered title quarantines the submission.
