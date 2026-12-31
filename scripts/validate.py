@@ -118,9 +118,16 @@ def check_history(root, live):
                 fail("A correction changed evidence or provenance", newer["path"])
             if ADMITTED.index(newer["state"]) > ADMITTED.index(old["state"]) and not change.get("lowers_tier"):
                 fail("A revision lowered the tier without saying so", newer["path"])
+            # A correction carries the old check over. Any newer check must keep what earlier ones confirmed, refused or not.
+            fresh, found = newer["audit"]["checked"] != old["audit"]["checked"], confirmed_notices(old)
+            for r in kept["refused"]:
+                seen = confirmed_notices({"audit": r})
+                if fresh and old["audit"]["checked"] <= r["at"] < newer["audit"]["checked"] and not seen <= confirmed_notices(newer):
+                    fail("A revision dropped a confirmed publication notice", newer["path"])
+                found = found | seen
             if not confirmed_notices(old) <= confirmed_notices(newer):
                 fail("A revision dropped a confirmed publication notice", newer["path"])
-            if not carried_notices(newer) <= confirmed_notices(old):
+            if not carried_notices(newer) <= found:
                 fail("Publication notice was carried over from nowhere", newer["path"])
             check_admitted(old, drawer_path(old))
             past[old["submission_sha256"]] = newer = old

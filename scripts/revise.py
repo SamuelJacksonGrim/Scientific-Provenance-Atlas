@@ -5,7 +5,7 @@ edits that version. Refusing one leaves the library as it was and keeps the refu
 """
 import json
 
-from domain import (ADMITTED, HISTORY_FIELDS, Rejected, VOCAB, cited_identities, digest, identity_key, in_order, merge_events, norm)
+from domain import (ADMITTED, HISTORY_FIELDS, Rejected, VOCAB, cited_identities, digest, identity_key, in_order, known_events, merge_events, norm)
 
 def queue(paths):
     """Submissions in name order, except that a revision waits for the version it revises."""
@@ -29,7 +29,7 @@ def queue(paths):
         out += [(t, *items[t]) for t in reversed(chain)]
     return out
 
-def revise(current, candidate, verifier):
+def revise(current, candidate, verifier, kept=None):
     """Return (state, audit) for the next version, or raise Rejected. `current` is the live record."""
     change = candidate["revises"]
     if change["submission_sha256"] != current["submission_sha256"]:
@@ -38,7 +38,9 @@ def revise(current, candidate, verifier):
     if change["kind"] == "correction":
         return current["state"], corrected(current, candidate)
     state, audit = verifier.verify(candidate)
-    audit["publication_events"] = merge_events(current["audit"].get("publication_events"), current["audit"]["checked"], audit["publication_events"])
+    # Everything found before counts, including by a check whose revision was refused.
+    before = max([current["audit"]["checked"], *(r["at"] for r in (kept or {}).get("refused", []) if r.get("publication_events"))])
+    audit["publication_events"] = merge_events(known_events(current, kept), before, audit["publication_events"])
     if ADMITTED.index(state) > ADMITTED.index(current["state"]) and not change.get("lowers_tier"):
         raise Rejected("A fresh check supports only \u201c%s\u201d. The earlier evidence stands unless the revision states "
                        "that it lowers the tier" % VOCAB["provenance_states"][state]["label"], code="tier-would-lower", audit=audit)

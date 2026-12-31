@@ -303,10 +303,11 @@ EVENT_KINDS = {t: kind for kind, info in VOCAB["publication_events"].items() for
 def event_dates(event):
     return sorted({r["date"] for r in event["reported"] if r["date"]})
 
-MARKED = re.compile(r"^\W*(?:retracted|withdrawn|removed)(?: article| paper| chapter)?\s*[:\-\u2013\u2014.]\s*", re.I)
+MARKED = re.compile(r"^\W*(retracted|withdrawn|removed)(?: article| paper| chapter)?\s*[:\-\u2013\u2014.]\s*", re.I)
 NAMES = {"retraction": r"\bretract", "withdrawal": r"\bwithdraw", "removal": r"\bremov", "reinstatement": r"\brescind|\breinstat",
          "expression-of-concern": r"\bconcern"}
-ENDED = ("retraction", "withdrawal", "removal")
+TITLE_MARKS = {"retracted": "retraction", "withdrawn": "withdrawal", "removed": "removal"}
+ENDED = tuple(TITLE_MARKS.values())
 
 def event_evidence(title, event):
     """(evidence, basis): does this notice establish anything about the paper with this registered title?
@@ -318,7 +319,8 @@ def event_evidence(title, event):
     about, own = event.get("notice_title") or "", norm(MARKED.sub("", title))
     if event["kind"] in ENDED and MARKED.match(about) and norm(MARKED.sub("", about)) != own:
         return "contradicted", "other-work"
-    if event["kind"] in ENDED and MARKED.match(title):
+    mark = MARKED.match(title)
+    if mark and TITLE_MARKS[mark[1].lower()] == event["kind"]:  # "WITHDRAWN:" does not confirm a retraction
         return "confirmed", "own-title"
     if event["kind"] in NAMES and own and (" " + own + " ") in (" " + norm(about) + " ") and re.search(NAMES[event["kind"]], about, re.I):
         return "confirmed", "notice-title"
@@ -363,12 +365,14 @@ def in_time(events):
     return sorted(events, key=lambda e: ((event_dates(e) or ["9999"])[0], e["kind"], e["notice"] or ""))
 
 def known_events(record, kept):
-    """Notices from the filed evidence and from later checks whose revision was refused."""
+    """Notices from every check of this paper, in order, whether or not the revision that made the check was accepted."""
     audit = record.get("audit") or {}
-    events, checked = audit.get("publication_events"), audit.get("checked", "")
-    for r in kept["refused"] if kept else []:
-        if r.get("publication_events") and r["at"] >= checked:
-            events, checked = merge_events(events, checked, r["publication_events"]), r["at"]
+    checks = [(audit.get("checked", ""), audit.get("publication_events"))]
+    checks += [(r["at"], r["publication_events"]) for r in (kept or {}).get("refused", []) if r.get("publication_events")]
+    checks.sort(key=lambda c: c[0])
+    at, events = checks[0]
+    for later, found in checks[1:]:
+        events, at = merge_events(events, at, found), later
     return events
 
 def with_notices(records, history):

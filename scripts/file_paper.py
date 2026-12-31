@@ -10,7 +10,7 @@ import re
 import traceback
 
 from domain import (RECORD_SCHEMA, ROOT, VOCAB, Pending, Rejected, digest, event_dates, in_order, json_write, load_json,
-                    paper_id, plain, parse_submission, record_read, scan, source_url, standing, text_write, version_number)
+                    paper_id, plain, parse_submission, read_history, record_read, scan, source_url, standing, text_write, version_number)
 from revise import queue, revise
 from verify import Verifier
 
@@ -180,7 +180,7 @@ def process(root=ROOT, verifier=None):
                 current = record_read(existing[pid])
             if current:
                 try:
-                    state, candidate["audit"] = revise(current, candidate, verifier)
+                    state, candidate["audit"] = revise(current, candidate, verifier, read_history(root).get(pid))
                 except Rejected as exc:
                     final.update(refuse_revision(root, pid, token, name, change, exc, verifier.found))
                     candidate["reason"], target = str(exc), None

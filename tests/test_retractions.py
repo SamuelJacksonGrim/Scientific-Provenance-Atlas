@@ -68,10 +68,16 @@ class Events(unittest.TestCase):
                 ("A study of cells", "Retraction Notice: A Study of Cells", ("confirmed", "notice-title")),
                 ("A study of cells", "Comment on A study of cells", ("reported", "registry-only")),
                 ("Retracted: A study of cells", None, ("confirmed", "own-title")),
-                ("WITHDRAWN: A study of cells", "WITHDRAWN: A study of cells", ("confirmed", "own-title")),
+                ("WITHDRAWN: A study of cells", "WITHDRAWN: A study of cells", ("reported", "registry-only")),
+                ("REMOVED: A study of cells", None, ("reported", "registry-only")),
                 ("Retracted memories in mice", None, ("reported", "registry-only"))):
             event, = judged(alone, title, {NOTICE: notice})
             self.assertEqual((event["evidence"], event["basis"]), expected, (title, notice))
+    def test_a_title_confirms_only_the_event_it_names(self):
+        for mark, own in (("RETRACTED", "retraction"), ("WITHDRAWN", "withdrawal"), ("REMOVED", "removal")):
+            for kind in ("retraction", "withdrawal", "removal", "expression_of_concern", "reinstatement"):
+                event, = judged([said(kind, NOTICE, "2020-01-01", "publisher")], mark + ": A study of cells")
+                self.assertEqual(event["evidence"], "confirmed" if kind == own else "reported", (mark, kind))
     def test_another_retracted_article_is_not_a_notice(self):
         """The Lancet's metadata for 10.1016/s0140-6736(20)31180-6 lists a different retracted article as its notice."""
         wrong = "10.1016/s0140-6736(20)31174-0"
@@ -156,6 +162,37 @@ class Library(CabinetCase):
         self.assertIn("**Retracted:** ", (self.root / "_indexes/subjects/biology.md").read_text(encoding="utf-8"))
         found, = json.loads(self.site("search-index.json"))["papers"]
         self.assertEqual((found["warning"], found["stands"]), ("Retracted", False))
+    def test_a_retraction_found_by_a_refused_check_survives_later_accepted_ones(self):
+        self.file()
+        self.retract()
+        self.file(self.again(title="A wrong title"), "b.json")  # refused, but it found the retraction
+        self.web.works[MAIN]["updated-by"] = []  # the registry then drops the notice
+        for name in ("c.json", "d.json"):
+            r = self.file(self.again(), name)
+            self.assertEqual(standing(r["audit"]["publication_events"]), "retracted", name)
+            self.assertIn("last_confirmed", r["audit"]["publication_events"][0])
+        run(self.root, audit=False)
+        self.assertIn("<h2>Retracted</h2>", self.site("papers/" + paper_id(MAIN) + ".html"))
+        # The validator would notice if an accepted check had left it out.
+        path = self.root / self.only()["path"]
+        front, body = path.read_text(encoding="utf-8").split("\n---\n", 1)
+        data = json.loads(front[4:])
+        data["audit"].update(publication_events=[], checked="2999-01-01T00:00:00+00:00")
+        path.write_bytes(("---\n" + json.dumps(data) + "\n---\n" + body).encode())
+        with self.assertRaisesRegex(ValueError, "dropped a confirmed"):
+            validate(self.root, generated=False)
+    def test_the_validator_checks_refused_findings_against_the_next_version(self):
+        self.file()
+        self.retract()
+        self.file(self.again(title="A wrong title"), "b.json")
+        self.web.works[MAIN]["updated-by"] = []
+        path = self.root / self.file(self.again(), "c.json")["path"]
+        front, body = path.read_text(encoding="utf-8").split("\n---\n", 1)
+        data = json.loads(front[4:])
+        data["audit"].update(publication_events=[], checked="2999-01-01T00:00:00+00:00")
+        path.write_bytes(("---\n" + json.dumps(data) + "\n---\n" + body).encode())
+        with self.assertRaisesRegex(ValueError, "dropped a confirmed"):
+            validate(self.root, generated=False)
     def test_a_notice_that_disappears_does_not_clear_the_warning(self):
         self.retract()
         self.file()
