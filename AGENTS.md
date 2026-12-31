@@ -1,6 +1,6 @@
 # Atlas filing and verification rules
 
-Read README.md and ATLAS.md before adding research. Subjects are entry points, not boundaries. File one canonical record per identity; use subject and mechanism indexes and explicit related-paper links to cross disciplines.
+Read README.md and ATLAS.md before adding research. For automation changes, start with [architecture/README.md](architecture/README.md), the relevant [Contracts](architecture/Contracts.md) and [Types](architecture/Types.md), then TODO.md. Subjects are entry points, not boundaries. File one canonical record per identity; use subject and mechanism indexes and explicit related-paper links to cross disciplines.
 
 Submit a new JSON file using submissions/template.json.example. Supply the real title, author list, year, identifier, bibliography and explained relationships. Do not guess, substitute a plausible citation, or label speculation as a demonstrated mechanism. Use relationship kinds citation, shared-method, related-finding, contradiction, or proposed-analogy. Citation relationships should actually occur in the bibliography; use other kinds otherwise.
 
@@ -12,9 +12,9 @@ Run `python -m unittest discover -s tests` and `python scripts/pipeline.py --bui
 
 ## Shared automation work ledger
 
-`TODO.md` at the repository root is the single shared work queue for automation, website navigation, search, verification, testing and deployment. It is tracked in GitHub so all contributors and agents share the same state. It must never be copied into the generated Pages site or research catalog. Keep research submissions and scientific findings out of this ledger. The README and implementation remain authoritative for design and behavior; the ledger owns task scope, status and acceptance.
+`TODO.md` at the repository root is the single shared work queue for automation, website navigation, search, verification, testing and deployment. It is tracked in GitHub so all contributors and agents share the same state. It must never be copied into the generated Pages site or research catalog. Keep research submissions and scientific findings out of this ledger. The architecture artifacts own intended design and vocabulary; implementation and tests establish current behavior; README is orientation; the ledger owns task scope, status and acceptance. If they disagree, expose the gap rather than assuming intended behavior exists.
 
-Use one Markdown line per task, with a stable ID (e.g. SPA-001), a specific outcome and a short acceptance condition or evidence note. Within a section, top items take priority. Use this exact status key:
+Use one Markdown line per task, with a stable ID (e.g. SPA-001), a specific outcome and a short acceptance condition or evidence note. Within an active layer, top unblocked items take priority; stable SPA IDs are not priority numbers. Honor explicit prerequisites and root contracts before promoting downstream work. Use this exact status key:
 
 - `[ ]` Open — queued, not started.
 - `[/]` In Progress — actively being worked on.
@@ -34,3 +34,11 @@ Use one Markdown line per task, with a stable ID (e.g. SPA-001), a specific outc
 7. Commit task-state updates with the relevant work when possible. Verify that `TODO.md` and `AGENTS.md` are absent from the generated website and research catalog; never copy the repository root wholesale into the site. Never weaken the provenance gate or falsify a test to close an item.
 
 This adapts the scope/acceptance discipline from Resonance Memory's backlog and the anti-sidetrack and closure discipline from RFE-Core2, with the six status marks above. The ledger is shared repository work state, not part of the published research library. No scheduled audits or AI inference are introduced.
+
+## Architecture compliance
+
+Follow the existing Blueprint construction language: Architecture → Flows → Contracts → Types → Schemas → Interfaces → Modules → Dependencies → implementation → verification. Read [architecture/README.md](architecture/README.md). The artifacts begin as partial drafts; the root acceptance tasks reconcile and enforce them. No need to pause between artifacts or refactor the whole system for visual conformity.
+
+For each new module or material change: identify its layer, interface, sole authority, contracts and dependencies; reuse the canonical domain vocabulary rather than creating local enums/label meanings. New classifications and aliases must be explicitly mapped in the shared registry once implemented. Do not let retrieval similarity authorize identity, taxonomy mutation, provenance admission or scientific conclusions. Do not import downstream modules into the domain layer or allow read-only projections to write canonical records. Changes to system boundaries, authority, schemas, privacy/security, persistence or consequential dependencies require an append-only DecisionLog entry; ordinary fixes do not. Update relevant docs and tests with behavior changes.
+
+Architectural intent is not acceptance evidence. Run contract and regression tests, inspect real workflow outcomes, and leave unimplemented or unverified rules open in TODO. When a new machine-readable root contract or taxonomy becomes a runtime input, update the workflow path allowlist; documentation-only changes stay excluded from Pages builds.

@@ -13,6 +13,8 @@ Scientific-Provenance-Atlas/
 ├── README.md                 # Overview, layout and navigation
 ├── ATLAS.md                  # Master index: subjects and common threads
 ├── AGENTS.md                 # Filing and verification rules for contributors and models
+├── TODO.md                   # Shared dependency-ordered work ledger
+├── architecture/             # Intent, contracts, vocabulary, module boundaries (design)
 ├── cabinet.tsv               # Stable paper ID → canonical file path
 ├── papers/                   # One canonical Markdown record per verified paper
 │   ├── mathematics/
@@ -229,3 +231,7 @@ Add a uniquely named JSON file using [the submission template](submissions/templ
 The initial verifier supports Crossref DOI metadata and versioned arXiv HTML bibliographies. It checks original title, author list, year, source reachability and every supplied reference against the available source bibliography and registry metadata. Crossref only exposes publisher-deposited references, so that audit is explicitly labeled rather than claimed as a full-text certification; missing metadata, unsupported registries, unavailable HTML and unmatched references fail closed. Retraction indicators visible in provider metadata are flagged, but this is not a comprehensive retraction service. Relationship notes and submitted contributions are not scientific conclusions validated by the scripts.
 
 Run the offline tests with `python -m unittest discover -s tests`; build without network checks using `python scripts/pipeline.py --build-only`. See [submissions](submissions/README.md) and [site setup](site/README.md).
+
+## Development architecture
+
+The [architecture reference](architecture/README.md) defines intended system boundaries, contracts, vocabulary and dependencies. The [shared checklist](TODO.md) tracks implementation and acceptance in dependency order. Initial design artifacts are partial; they do not certify that every intended invariant is implemented. These development documents are not published to Pages.
