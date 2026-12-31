@@ -31,14 +31,46 @@ SUBJECTS = VOCAB["subjects"]
 MECHANISMS = VOCAB["mechanisms"]
 
 def _aliases():
+    """Every tag a submission may use -> the concept it is filed under. A kind is filed under its concept."""
     out = {}
     for tag, entry in MECHANISMS.items():
-        for name in [tag, *entry["aliases"]]:
+        for name in [tag, *entry["aliases"], *entry.get("kinds", [])]:
             if out.setdefault(name, tag) != tag or (name != tag and name in MECHANISMS):
                 raise ValueError("Mechanism alias collision: " + name)
     return out
 
-MECHANISM_ALIASES = _aliases()
+def _broader():
+    """Concept -> every broader concept, nearest first. A cycle or an unknown concept is refused."""
+    out = {}
+    for tag in MECHANISMS:
+        found, queue = [], list(MECHANISMS[tag].get("broader", []))
+        while queue:
+            parent = queue.pop(0)
+            if parent == tag or parent not in MECHANISMS:
+                raise ValueError("Bad broader concept: " + tag + " -> " + parent)
+            if parent not in found:
+                found.append(parent)
+                queue += MECHANISMS[parent].get("broader", [])
+        out[tag] = found
+    return out
+
+def _related():
+    """Related concepts, in both directions, declared once in either entry."""
+    out = {tag: set() for tag in MECHANISMS}
+    for tag, entry in MECHANISMS.items():
+        for other in entry.get("related", []):
+            if other == tag or other not in MECHANISMS:
+                raise ValueError("Bad related concept: " + tag + " -> " + other)
+            out[tag].add(other)
+            out[other].add(tag)
+    return {tag: sorted(others) for tag, others in out.items()}
+
+MECHANISM_ALIASES, BROADER, RELATED = _aliases(), _broader(), _related()
+
+def concept_names(tag):
+    """All names for exactly this idea. Kinds, broader and related concepts are other ideas and stay out."""
+    entry = MECHANISMS[tag]
+    return list(dict.fromkeys(n.replace("-", " ") for n in [tag, *entry["aliases"], *entry.get("names", [])]))
 
 class Rejected(Exception):
     """A final outcome for this submission. `code` is a registered rejection reason."""

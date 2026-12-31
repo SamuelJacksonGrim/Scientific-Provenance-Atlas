@@ -5,7 +5,7 @@ order: 8
 fills: "ownership and implementation map"
 depends_on: [Interfaces]
 filled_by: both
-last_decision: D-007
+last_decision: D-009
 ---
 
 # Modules
@@ -18,12 +18,14 @@ last_decision: D-007
 | Drift diagnostics | scripts/drift.py, diagnostics/ | required fields, field-rate baseline, alerts |
 | Verification | scripts/verify.py | comparison rules, per-reference results, tier decision |
 | Filing | scripts/file_paper.py | deduplication, canonical records, receipts, pending notes; atomic staging still open |
-| Projection | scripts/index.py | scan canonical records, cabinet and index cards; future graph/search index |
+| Projection | scripts/index.py | scan canonical records, cabinet and index cards, search documents, concept export |
+| Elegant Einstein: discovery | scripts/discovery.py | observed, declared and suggested links between admitted papers; read-only |
 | Integrity | scripts/validate.py and build_site.check_site | independent validation, input/output invariants, link checks |
 | Renderer | scripts/build_site.py | escaped static HTML and JSON projection |
-| Reader | site/assets/search.js and style.css | read-only navigation, search and presentation |
+| Elegant Einstein: search | site/assets/search.js | ranking, spelling correction, concept matching, explanations; read-only |
+| Presentation | site/assets/style.css | layout, themes |
 | Coordinator | scripts/pipeline.py | order, clean retry, local output replacement |
 | CI/deployment | .github/workflows/atlas.yml, check.yml | main: tests, audits, commit, upload, deploy. Branches: read-only tests and offline build |
-| Evidence | tests/, including tests/fixtures/ | regression and acceptance evidence, not scientific records |
+| Evidence | tests/, including tests/fixtures/ and tests/retrieval/ | regression and acceptance evidence, not scientific records |
 
 Keep the existing lightweight module layout unless a measured or contractual boundary requires extraction. No SQLite, C# port, AI engine, or server required.

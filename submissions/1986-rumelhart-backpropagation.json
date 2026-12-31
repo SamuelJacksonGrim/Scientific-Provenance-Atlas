@@ -13,7 +13,7 @@
     "machine-learning/representations-and-tokenization"
   ],
   "mechanisms": [
-    "gradient-based-learning",
+    "backpropagation",
     "representation-learning"
   ],
   "contribution": "Describes back-propagation, which repeatedly adjusts connection weights to reduce the difference between actual and desired output. Hidden units come to represent important features of the task.",

@@ -5,7 +5,7 @@ order: 2
 fills: "structural blueprint"
 depends_on: []
 filled_by: both
-last_decision: D-007
+last_decision: D-009
 ---
 
 # Architecture — system map
@@ -37,10 +37,21 @@ External boundaries: Git submission, public HTTPS source APIs, GitHub publicatio
 
 Control originates in a qualifying push to main or an explicit manual run; no clock, agent loop, or inference service. Every accepted record has one canonical identity and one primary drawer; projections may cross-list it freely.
 
-## Associative discovery (L2 → L3)
+## Elegant Einstein — the discovery subsystem (L2 → L3)
+
+> The Atlas stores knowledge. Elegant Einstein connects it.
+
+Elegant Einstein is the name of everything that helps a reader find and connect papers. It is part of this repository, not a separate service or a model: every result follows from a fixed rule and can be explained.
+
+| Part | Where | Does |
+|---|---|---|
+| Concept vocabulary | `mechanisms` in `registry/vocabulary.json` | Names for one idea, kinds of it, and broader and related ideas, kept apart |
+| Ranked search | `site/assets/search.js` | Identifier lookup, BM25 over weighted fields, spelling correction, concept matching |
+| Associative discovery | `scripts/discovery.py` | One-step links between papers, each with its evidence and reason |
+| Benchmarks | `tests/retrieval/`, `tests/measure_retrieval.py`, `tests/measure_discovery.py` | Show whether a change helps before it is adopted |
+
+It reads canonical records and never writes them. It cannot admit a paper, change a provenance label, add a concept or state a scientific conclusion. A corpus-derived statistical association index is a separate, parked experiment (SPA-045). See [Flows](Flows.md#discovery-flow) and contracts C-08 to C-08c.
 
 ![Illustrative information-processing concept network](../assets/associative-discovery.svg)
 
-The subject map and this concept network are complementary views: the first is a filing taxonomy, the second illustrates navigation across mechanisms. The example does not seed actual edges or verified relationships.
-
-L2 derives the lexical index and typed relation graph from canonical records. A corpus-derived statistical association index is a separate, parked experiment (SPA-045). L3 consumes those projections without changing research records or verification outcomes. See [Flows](Flows.md#discovery-flow).
+The subject map is a filing taxonomy. This concept network illustrates navigation across mechanisms; it does not seed actual edges or verified relationships.

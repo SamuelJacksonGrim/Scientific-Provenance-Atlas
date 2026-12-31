@@ -5,7 +5,7 @@ order: 7
 fills: "module contracts and plug points"
 depends_on: [Types, Contracts]
 filled_by: both
-last_decision: D-007
+last_decision: D-009
 ---
 
 # Interfaces — plug points
@@ -24,7 +24,9 @@ Names below identify boundaries, not yet necessarily formal Python Protocols. Ex
 | File | candidate + outcome → record and receipt, or pending note | file_paper.process → repository | C-01–C-04 |
 | Validate | repository/artifact → pass or nonzero failure | validate.validate/build_site.check_site → pipeline | C-06, C-07 |
 | Project | validated canonical records → cabinet/index/catalog/graph | index.generate/build_site.build → site | C-05, C-06 |
-| Search | query, filters, search-index.json → matching papers, exact flag | site/assets/search.js → reader | C-08 |
+| Search | query, filters, search-index.json → ranked papers, corrections, unknown words, matched concepts | search in search.js → reader | C-08, C-08a |
+| Connect | canonical records → explained links per paper | discovery.connections → build_site, connections.json | C-05, C-08b |
+| Expand | top direct results + connections.json → connected papers, kept separate | connected in search.js → reader | C-08b |
 | Publish | verified artifact + revision → deployment result | atlas.yml → GitHub Pages | C-07, C-12 |
 
 Independent validation must not simply trust a generator's assertion that its own output is correct. Network calls are injectable for offline testing. Future provider adapters cannot authorize unrelated writes.

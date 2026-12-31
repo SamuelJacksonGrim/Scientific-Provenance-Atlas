@@ -3,7 +3,7 @@ import unittest
 from unittest import mock
 
 from support import SOURCE, sample
-from domain import (MECHANISM_ALIASES, SUBJECTS, Rejected, coverage, identifier, identity_key, isbn13, load_json,
+from domain import (MECHANISM_ALIASES, MECHANISMS, SUBJECTS, Rejected, concept_names, coverage, identifier, identity_key, isbn13, load_json,
                     norm, paper_id, parse_submission, source_url)
 
 class Identifiers(unittest.TestCase):
@@ -72,7 +72,9 @@ class Vocabulary(unittest.TestCase):
             self.assertIn(tag.rsplit("/", 1)[0], SUBJECTS)
             self.assertTrue((SOURCE / "papers" / tag).is_dir(), tag)
     def test_aliases_reach_canonical_tags(self):
-        self.assertEqual(MECHANISM_ALIASES["mixture-of-experts"], "sparse-computation")
+        self.assertEqual(MECHANISM_ALIASES["content-addressable-memory"], "associative-memory")
+        self.assertEqual(MECHANISM_ALIASES["long-term-potentiation"], "synaptic-plasticity")  # a kind is filed under its concept
+        self.assertNotIn("long term potentiation", concept_names("synaptic-plasticity"))      # but is not another name for it
     def test_coverage_keeps_measurements_apart(self):
         base = {"source_identifier": None, "registry_link": None}
         c = coverage([{**base, "registry_link": "10.1/x", "status": "unresolved", "reason": "lookup-failed"},
@@ -85,6 +87,23 @@ class Vocabulary(unittest.TestCase):
         for bad in ({"a": {"aliases": ["x"]}, "b": {"aliases": ["x"]}}, {"a": {"aliases": ["b"]}, "b": {"aliases": []}}):
             with mock.patch.object(domain, "MECHANISMS", bad), self.assertRaises(ValueError):
                 domain._aliases()
+    def test_concept_relations_are_consistent(self):
+        import domain
+        for bad in ({"a": {"broader": ["b"]}, "b": {"broader": ["a"]}}, {"a": {"broader": ["missing"]}}):
+            with mock.patch.object(domain, "MECHANISMS", bad), self.assertRaises(ValueError):
+                domain._broader()
+        with mock.patch.object(domain, "MECHANISMS", {"a": {"related": ["a"]}}), self.assertRaises(ValueError):
+            domain._related()
+        for tag, others in domain.RELATED.items():
+            for o in others:
+                self.assertIn(tag, domain.RELATED[o])
+                self.assertNotIn(o, domain.BROADER[tag], tag + " is both narrower than and merely related to " + o)
+    def test_one_name_means_one_concept(self):
+        """Names are compared as search compares them, so no two concepts can answer to the same words."""
+        seen = {}
+        for tag, entry in MECHANISMS.items():
+            for name in {norm(n) for n in [*concept_names(tag), *(k.replace("-", " ") for k in entry.get("kinds", []))]}:
+                self.assertEqual(seen.setdefault(name, tag), tag, name)
 
 if __name__ == "__main__":
     unittest.main()

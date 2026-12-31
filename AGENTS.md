@@ -17,6 +17,8 @@ Python standard library only; Node is needed only for the browser-search tests, 
 | A provider, host, limit or venue volume | `registry/sources.json` |
 | Identifier or title comparison rules | `scripts/domain.py`, and `site/assets/search.js` for the browser copy |
 | What counts as evidence | `scripts/verify.py` |
+| Search ranking | `site/assets/search.js`; run `python tests/measure_retrieval.py` before and after |
+| Links between papers | `scripts/discovery.py`; run `python tests/measure_discovery.py` before and after |
 | A parser for one provider | `scripts/sources.py`; raise its `parser_version` in the registry |
 
 ## Filing

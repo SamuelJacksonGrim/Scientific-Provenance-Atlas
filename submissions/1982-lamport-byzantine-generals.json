@@ -12,7 +12,8 @@
     "computer-science/distributed-systems"
   ],
   "mechanisms": [
-    "distributed-consensus"
+    "distributed-consensus",
+    "fault-tolerance"
   ],
   "contribution": "Models faulty computer components as disloyal generals who must not prevent the loyal ones from agreeing on a plan. With oral messages, agreement is possible only if more than two-thirds are loyal. With unforgeable written messages, any number of traitors can be handled.",
   "references": [],

@@ -5,7 +5,7 @@ order: 4
 fills: "guarantees and authority"
 depends_on: [Architecture, Flows]
 filled_by: both
-last_decision: D-007
+last_decision: D-009
 ---
 
 # Contracts — constitution
@@ -28,6 +28,9 @@ Normative design constraints. Existing gaps are tracked in TODO; documenting a r
 | C-06 | Derived maps, indexes, graph, catalog and HTML are rebuildable and read-only to consumers. Verified search excludes exceptions, history and work ledger. Do not treat projection as authority. |
 | C-07 | Validate independently before publication; nonzero failure, bounded clean retry and last-good deployment preservation. No stale-source overwrite, forced push or invalid artifact deployment. |
 | C-08 | Exact identity and direct relevance remain separate from associative discovery and classification suggestions. No inference service, no popularity-driven provenance, no automatic scientific claims. |
+| C-08a | Every search result can be explained. A spelling correction, a concept match and a word the library does not contain are shown to the reader. Exact identifiers are looked up, never searched or corrected; numbers are never corrected. |
+| C-08b | Discovery evidence stays in three classes: observed (a bibliography), declared (a contributor's stated reason) and suggested (shared concepts or references). A suggestion is never shown as an established link. |
+| C-08c | Age, provenance tier, coverage and unusual findings never lower a paper's rank. A ranking or discovery change is adopted only with its benchmark result, judged on held-out queries. |
 | C-09 | Submission-only external verification; no scheduled audits. Retry, body, redirect, search expansion, queue and result limits must be explicit and tested. Retain original scientific provenance/history intentionally; Git/artifact retention separately documented. |
 | C-10 | Boundary input validation, HTTPS-only public destinations with redirect/IP checks, escaped HTML, no private data/credentials in submitted content or logs, scoped workflow permissions, no untrusted code execution from submissions. Static reader has no write endpoint/accounts. |
 | C-11 | Shared types, schemas, enums and taxonomy must be used at module boundaries. Unknown schema versions fail closed or use an explicit tested migration. No parallel definitions with incompatible meanings. |

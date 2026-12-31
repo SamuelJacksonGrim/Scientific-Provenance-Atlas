@@ -4,7 +4,7 @@ A public, source-checked research library that makes scientific papers easier to
 
 > Organize by subject. Connect by mechanism. Verify at the source.
 
-**Status:** Working pipeline and website. The first submissions are filed when they reach the main branch; [ATLAS.md](ATLAS.md) shows what has been admitted.
+**Status:** Working pipeline and website. Submissions are filed when they reach the main branch; [ATLAS.md](ATLAS.md) shows what has been admitted.
 
 ## Repository tree
 
@@ -87,6 +87,18 @@ Rather than asking only which subject a paper belongs to, ask what mechanisms it
 This is an illustrative thread, not an assertion that these mechanisms are equivalent. Each real paper-to-paper connection must explain its relevance in a sentence. For example, a biological model and a machine-learning method may share an abstract mathematical structure without sharing a physical implementation.
 
 An actual citation, a shared method, a contradiction, and a proposed analogy are different kinds of connections. A direct citation does not automatically demonstrate agreement. An analogy is never presented as proof of a shared mechanism.
+
+### Elegant Einstein
+
+> The Atlas stores knowledge. Elegant Einstein connects it.
+
+Elegant Einstein is the Atlas's discovery subsystem. It ranks search results, recognizes other names for a concept and shows how papers connect. It uses fixed rules, not AI, and gives a reason for every link:
+
+- **Observed:** one paper's bibliography lists the other.
+- **Declared:** a contributor stated a relationship and explained it.
+- **Suggested:** the papers share concepts or references. This is a prompt to look, not a finding.
+
+It never changes a record or a provenance label. Search quality is [measured](tests/retrieval/README.md) on a fixed set of queries.
 
 ## The filing cabinet
 

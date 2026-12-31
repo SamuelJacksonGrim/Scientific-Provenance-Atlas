@@ -88,7 +88,7 @@ class Search(unittest.TestCase):
     def test_filters_intersect_and_identifiers_are_exact(self):
         paper = lambda i, **k: {"id": i, "identifier": "10.1/" + i, "title": "Paper " + i, "authors": ["Yann LeCun"], "year": 2015,
                                 "state": "verified", "contribution": "", "subjects": ["machine-learning/architectures"],
-                                "subject_labels": ["Architectures"], "mechanisms": ["attention"], "mechanism_labels": ["attention"], **k}
+                                "subject_labels": ["Architectures"], "mechanisms": ["attention"], "concepts": ["attention"], "concept_names": ["attention"], **k}
         papers = [paper("a"), paper("b", year=1990, state="source-verified"), paper("c", subjects=["machine-learningx"])]
         def found(**q):
             return [p["id"] for p in self.js("return s.search(%s,%s)" % (json.dumps(papers), json.dumps(q)))["papers"]]
@@ -97,7 +97,7 @@ class Search(unittest.TestCase):
         self.assertEqual(found(state="source-verified", to="2000"), ["b"])
         self.assertEqual(found(q="paper", mechanism="attention", **{"from": "2000"}), ["a", "c"])
         self.assertEqual(found(q="zebra"), [])
-        self.assertEqual(self.js("return s.search(%s,{q:'10.1234/none'})" % json.dumps(papers)), {"papers": [], "exact": True})
+        self.assertEqual(self.js("return s.search(%s,{q:'10.1234/none'})" % json.dumps(papers)), {"papers": [], "exact": True, "corrections": []})
 
 if __name__ == "__main__":
     unittest.main()

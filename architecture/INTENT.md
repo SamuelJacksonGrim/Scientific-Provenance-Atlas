@@ -5,7 +5,7 @@ order: 0
 fills: "owner intent and class/depth decision"
 depends_on: []
 filled_by: both
-last_decision: D-007
+last_decision: D-009
 ---
 
 # Intent Card

@@ -3,9 +3,10 @@ import html
 import json
 import shutil
 
-from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, SUBJECTS, VOCAB, cited_identities, paper_id,
-                    read_pending, source_url)
-from index import admitted, groups, slug, search_text
+from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, SUBJECTS, VOCAB, concept_names,
+                    paper_id, read_pending, source_url)
+from discovery import connections, reason_label
+from index import concepts, groups, search_text, slug
 
 STATES = VOCAB["provenance_states"]
 # No inline script or style is generated, so none is allowed.
@@ -161,22 +162,32 @@ def audit_section(r, verified_ids):
         out += "".join(reference_item(x, verified_ids) for x in left) + "</ol></details>"
     return out
 
-def relations(records):
-    """Typed edges between admitted papers: outgoing are read from records, incoming derived."""
-    papers = {r["id"]: r for r in admitted(records)}
-    incoming = {k: {} for k in papers}
-    for r in papers.values():
-        for rel in r["related"]:
-            target = paper_id(rel["identifier"])
-            if target in papers and target != r["id"]:
-                incoming[target][(r["id"], rel["kind"])] = (r, rel["kind"], rel["reason"])
-        for value in cited_identities(r["audit"]["references"]):
-            target = paper_id(value)
-            if target in papers and target != r["id"]:
-                incoming[target].setdefault((r["id"], "citation"), (r, "citation", "Listed in its bibliography."))
-    return papers, incoming
+def connection_list(links, papers):
+    out = ""
+    for link in links:
+        other = papers[link["paper"]]
+        reasons = "".join("<p><strong>%s.</strong> %s</p>" % (esc(reason_label(x["kind"])), esc(x["text"])) for x in link["reasons"])
+        out += "<li>%s <span class=\"meta\">%s</span>%s</li>" % (href(other["id"] + ".html", other["title"]), esc(other["year"]), reasons)
+    return '<ul class="links">' + out + "</ul>"
 
-def paper_body(r, papers, incoming):
+def connections_section(r, papers, links):
+    known = [x for x in links if x["basis"] != "suggested"]
+    guesses = [x for x in links if x["basis"] == "suggested"]
+    outside = "".join("<li><strong>%s:</strong> %s (not in the library yet)<p>%s</p></li>" % (
+        esc(VOCAB["relation_kinds"][x["kind"]]), href(source_url(x["identifier"]), x["identifier"]), esc(x["reason"]))
+        for x in r["related"] if paper_id(x["identifier"]) not in papers)
+    out = ""
+    if known or outside:
+        out += ("<h2>Connected papers</h2><p class=\"meta\">From bibliographies and contributors' stated reasons. "
+                "A connection does not imply agreement or replication.</p>"
+                + (connection_list(known, papers) if known else "")
+                + ('<ul class="links">' + outside + "</ul>" if outside else ""))
+    if guesses:
+        out += ('<h2>You might also explore</h2><p class="meta">Suggested by Elegant Einstein from shared concepts and '
+                "references. A prompt to look, not an established link.</p>" + connection_list(guesses, papers))
+    return out
+
+def paper_body(r, papers, links):
     body = '<p class="lede">' + esc(", ".join(r.get("authors", []))) + (" · " + esc(r["year"]) if r.get("year") else "") + "</p>"
     body += '<p class="meta">' + badge(r["state"]) + " " + esc(coverage_text(r)) + "</p>"
     if r.get("source"):
@@ -194,23 +205,19 @@ def paper_body(r, papers, incoming):
         body += "<h2>Why it was not admitted</h2><p>" + esc(r["reason"]) + "</p><p>" + esc(STATES[r["state"]]["meaning"]) + "</p>"
     if r["state"] not in ADMITTED:
         return body + source_errors(r) + (audit_section(r, papers) if r.get("audit") else "")
-    kinds = VOCAB["relation_kinds"]
-    links = ""
-    for rel in r["related"]:
-        target = paper_id(rel["identifier"])
-        label = href(target + ".html", papers[target]["title"]) if target in papers else (
-            href(source_url(rel["identifier"]), rel["identifier"]) + " (not in the library yet)")
-        links += "<li><strong>%s:</strong> %s<p>%s</p></li>" % (esc(kinds[rel["kind"]]), label, esc(rel["reason"]))
-    if links:
-        body += '<h2>Related research</h2><ul class="links">' + links + "</ul>"
-    back = "".join("<li><strong>%s from:</strong> %s<p>%s</p></li>" % (
-        esc(kinds[kind]), href(other["id"] + ".html", other["title"]), esc(reason))
-        for other, kind, reason in incoming[r["id"]].values())
-    if back:
-        body += '<h2>Linked from</h2><ul class="links">' + back + "</ul>"
-    if links or back:
-        body += '<p class="meta">A connection does not imply agreement or replication.</p>'
+    body += connections_section(r, papers, links.get(r["id"], []))
     return body + source_errors(r) + audit_section(r, papers)
+
+def concept_facts(tag, by_mechanism):
+    """Exact names, kinds, broader, narrower and related concepts are different relations and are labelled apart."""
+    go = lambda tags: ", ".join(href(t + ".html", MECHANISMS[t]["label"]) if t in by_mechanism else esc(MECHANISMS[t]["label"]) for t in tags)
+    rows = [("Also called", esc(", ".join(concept_names(tag)[1:]))),
+            ("Kinds", esc(", ".join(k.replace("-", " ") for k in MECHANISMS[tag].get("kinds", [])))),
+            ("Broader", go(MECHANISMS[tag].get("broader", []))),
+            ("Narrower", go(t for t in MECHANISMS if tag in MECHANISMS[t].get("broader", []))),
+            ("Related", go(RELATED[tag]))]
+    rows = "".join("<div><dt>" + k + "</dt><dd>" + v + "</dd></div>" for k, v in rows if v)
+    return '<dl class="facts">' + rows + "</dl>" if rows else ""
 
 def subject_tree(found, parent="", prefix=""):
     depth = parent.count("/") + 1 if parent else 0
@@ -257,14 +264,14 @@ def build(root, records, out):
     for name in ("site/assets/style.css", "site/assets/search.js", "assets/interdisciplinary-map.svg",
                  "assets/associative-discovery.svg"):
         shutil.copyfile(root / name, out / name.rsplit("/", 1)[1])
-    papers, incoming = relations(records)
+    papers, links = connections(records)
     pending = read_pending(root)
     def write(name, title, body, **kw):
         (out / name).write_text(page(title, body, "../" if "/" in name else "", **kw), encoding="utf-8")
 
     for r in records:
         crumbs = subject_crumbs(r["subjects"][0]) if r["state"] in ADMITTED else [("exceptions.html", "Exceptions")]
-        write("papers/" + r["id"] + ".html", r["title"], paper_body(r, papers, incoming), crumbs=crumbs)
+        write("papers/" + r["id"] + ".html", r["title"], paper_body(r, papers, links), crumbs=crumbs)
 
     by_subject, by_mechanism = groups(records, "subjects"), groups(records, "mechanisms")
     write("subjects.html", "Subjects", "<p>A paper is filed once and can appear under several subjects.</p>"
@@ -287,9 +294,7 @@ def build(root, records, out):
         for tag, members in by_mechanism.items()) + "</ul>" if by_mechanism else "<p>No verified papers filed yet.</p>"
     write("mechanisms.html", "Mechanisms", body)
     for tag, members in by_mechanism.items():
-        also = MECHANISMS[tag]["aliases"]
-        write("mechanisms/" + tag + ".html", MECHANISMS[tag]["label"],
-              ('<p class="meta">Also filed as: ' + esc(", ".join(a.replace("-", " ") for a in also)) + "</p>" if also else "")
+        write("mechanisms/" + tag + ".html", MECHANISMS[tag]["label"], concept_facts(tag, by_mechanism)
               + "<p>These papers share a mechanism tag. That does not make their mechanisms equivalent.</p>"
               + "".join(card(r, "../") for r in members), crumbs=[("mechanisms.html", "Mechanisms")])
 
@@ -315,8 +320,8 @@ def build(root, records, out):
             '<label>%s<select name="%s">%s</select></label>' % (label, name, opts) for name, label, opts in choices)
         + '<label>From year<input name="from" type="number" min="1500" max="2100" inputmode="numeric"></label>'
           '<label>To year<input name="to" type="number" min="1500" max="2100" inputmode="numeric"></label></div></form>')
-        + '<p id="status" role="status"></p><div id="results"><noscript><p>Search needs JavaScript. '
-          "Browse by subject or mechanism instead.</p></noscript></div>", search=False, script=True)
+        + '<p id="status" role="status"></p><div id="notes" class="meta"></div><div id="results"><noscript><p>Search needs JavaScript. '
+          "Browse by subject or mechanism instead.</p></noscript></div><div id=\"connected\"></div>", search=False, script=True)
 
     counts = "".join("<div><dt>" + badge(s) + "</dt><dd>" + str(sum(r["state"] == s for r in records)) + "</dd></div>"
                      for s in ADMITTED)
@@ -335,9 +340,11 @@ def build(root, records, out):
     dump("catalog.json", {"schema_version": 2, "verified": by_state("verified"),
                           "source_verified": by_state("source-verified"),
                           "exceptions": [r for r in records if r["state"] not in ADMITTED], "pending": pending}, indent=2)
-    dump("search-index.json", {"schema_version": 1, "papers": [
+    dump("search-index.json", {"schema_version": 2, "concepts": concepts(), "papers": [
         {**search_text(r), "state": r["state"], "label": STATES[r["state"]]["label"], "coverage": coverage_text(r)}
         for r in sorted(papers.values(), key=lambda r: (r["title"].casefold(), r["id"]))]})
+    dump("connections.json", {"schema_version": 1, "labels": {k: reason_label(k) for k in [*VOCAB["relation_kinds"], *VOCAB["discovery_reasons"]]},
+                              "papers": links})
     (out / ".nojekyll").touch()
 
 def check_site(out):

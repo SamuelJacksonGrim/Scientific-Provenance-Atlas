@@ -5,7 +5,7 @@ order: 6
 fills: "conceptual and serialized ontology"
 depends_on: [Types]
 filled_by: both
-last_decision: D-007
+last_decision: D-009
 ---
 
 # Schemas — transformation ontology
@@ -27,7 +27,9 @@ Publication candidate → submitted → qualifying Git push → boundary/identit
 | diagnostics/source-health.json | 1 | providers{parser_version, samples, fields}, last 50 alerts |
 | cabinet.tsv | — | id, path, state; admitted records only. `state` was added at the end so readers of the first two columns still work |
 | catalog.json | 2 | verified[], source_verified[], exceptions[], pending[]. `verified` keeps its strict meaning |
-| search-index.json | 1 | admitted papers only, without audits |
+| search-index.json | 2 | concepts[{tag, label, names, kinds, broader, related}] and papers[] (admitted only, without audits). A paper's `concepts` are its own tags; `mechanisms` adds broader ones for filtering |
+| connections.json | 1 | labels{}, papers{id: [{paper, basis, reasons[{basis, kind, text}]}]} |
+| tests/retrieval/golden.json | 1 | grades, kinds, library[], queries[{split, kind, query, relevant{submission: grade}}] |
 
 No v0.1 record or receipt was ever created, so none needed migration. A future version change must preview, check collisions, validate independently and preserve history.
 

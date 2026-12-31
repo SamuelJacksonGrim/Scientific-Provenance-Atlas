@@ -5,7 +5,7 @@ order: 3
 fills: "behavioral and failure flows"
 depends_on: [Architecture]
 filled_by: both
-last_decision: D-007
+last_decision: D-009
 ---
 
 # Flows
@@ -62,19 +62,29 @@ Research/build-input paths and manual dispatch only. TODO/AGENTS/root README/arc
 
 ## Discovery flow
 
+Handled by [Elegant Einstein](Architecture.md#elegant-einstein--the-discovery-subsystem-l2--l3).
+
 ```mermaid
-flowchart LR
-    P[Canonical verified records] --> L[Lexical index]
-    P --> R[Typed references and relationships]
-    P -.-> S[Statistical association index — planned]
-    Q[Reader query] --> L
-    L --> D[Direct search results]
-    D --> R
-    D -.-> S
-    R --> A[Explained related results]
-    S -.-> A
-    D --> V[Read-only discovery view]
-    A --> V
+flowchart TD
+    Q[Reader query] --> X{An identifier?}
+    X -->|Yes| E[That paper, or nothing]
+    X -->|No| W[Words and named concepts]
+    W -->|A word no paper uses| T[Nearest spelling, reported to the reader]
+    W --> B[BM25 over title, authors, concepts, subjects, contribution]
+    T --> B
+    B --> G{Covers enough of the query?}
+    G -->|No| N[No result; missing words named]
+    G -->|Yes| D[Direct results, exact title first]
+    D --> C[Connected papers, one step from the top three]
+    P[Canonical records] --> O[Observed: bibliographies]
+    P --> S[Declared: stated relations]
+    P --> U[Suggested: shared concepts and references]
+    O --> C
+    S --> C
+    U --> C
+    P -.-> Z[Statistical association index — parked]
 ```
 
-Direct matches and graph-expanded candidates are presented distinctly. Statistical associations remain proposed until benchmarked; they do not establish citations, identity, or scientific mechanisms. The [information-processing example](../assets/associative-discovery.svg) illustrates the desired concept navigation, not populated research data.
+- A concept matches papers filed under it, papers that use another of its names, then papers under a narrower concept. A related concept never adds a result; it is offered as a link.
+- Connected papers are a separate list. They never enter the direct results or change their order.
+- Suggestions already covered by a bibliography or a stated relation are not repeated. At most five are shown per paper.

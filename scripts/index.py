@@ -1,7 +1,8 @@
 """L2 projection: cabinet map and navigation indexes built from canonical records."""
 from collections import defaultdict
 
-from domain import ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, ROOT, SUBJECTS, VOCAB, read_pending, scan
+from domain import (ADMITTED, BROADER, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, ROOT, SUBJECTS, VOCAB,
+                    concept_names, read_pending, scan)
 
 CABINET_HEADER = "id\tpath\tstate\n"
 
@@ -9,12 +10,13 @@ def admitted(records):
     return [r for r in records if r["state"] in ADMITTED]
 
 def groups(records, field):
-    """Canonical tag -> papers. Subject parents include their descendants' papers."""
+    """Canonical tag -> papers. A parent subject or broader concept includes the papers beneath it."""
     result = defaultdict(dict)
     for r in admitted(records):
         for tag in r[field]:
             if field == "mechanisms":
-                result[MECHANISM_ALIASES[tag]][r["id"]] = r
+                for concept in [MECHANISM_ALIASES[tag], *BROADER[MECHANISM_ALIASES[tag]]]:
+                    result[concept][r["id"]] = r
                 continue
             pieces = tag.split("/")
             for i in range(1, len(pieces) + 1):
@@ -27,8 +29,14 @@ def search_text(r):
     mechanisms = list(dict.fromkeys(MECHANISM_ALIASES[m] for m in r["mechanisms"]))
     return {"id": r["id"], "identifier": r["identifier"], "title": r["title"], "authors": r["authors"], "year": r["year"],
             "contribution": r["contribution"], "subjects": r["subjects"],
-            "subject_labels": [SUBJECTS[s] for s in r["subjects"]], "mechanisms": mechanisms,
-            "mechanism_labels": sorted({n.replace("-", " ") for m in mechanisms for n in [m, *MECHANISMS[m]["aliases"]]})}
+            "subject_labels": [SUBJECTS[s] for s in r["subjects"]], "concepts": mechanisms,
+            "mechanisms": list(dict.fromkeys(t for m in mechanisms for t in [m, *BROADER[m]])),  # for the filter
+            "concept_names": [n for m in mechanisms for n in concept_names(m)]}
+
+def concepts():
+    """The concept vocabulary as search needs it."""
+    return [{"tag": t, "label": e["label"], "names": concept_names(t), "kinds": [k.replace("-", " ") for k in e.get("kinds", [])],
+             "broader": BROADER[t], "related": RELATED[t]} for t, e in MECHANISMS.items()]
 
 def cabinet(records):
     return CABINET_HEADER + "".join(r["id"] + "\t" + r["path"] + "\t" + r["state"] + "\n"

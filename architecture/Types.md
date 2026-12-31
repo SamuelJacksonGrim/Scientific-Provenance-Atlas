@@ -5,7 +5,7 @@ order: 5
 fills: "domain vocabulary and closed sets"
 depends_on: [Contracts]
 filled_by: both
-last_decision: D-007
+last_decision: D-009
 ---
 
 # Types — shared language
@@ -28,10 +28,13 @@ last_decision: D-007
 | SourceHealth | Per-provider field rates from healthy runs, plus recent drift alerts |
 | Relation | Target identifier, RelationKind and explanation; provenance/evidence of assertion kept explicit |
 | SubjectPath | Slash-separated canonical category slugs, current 1–4 segments; first subject is primary |
-| MechanismTag | Canonical kebab-case concept tag, not a subject path |
-| TaxonomyAlias | Exact equivalent of a mechanism tag. Broader, narrower and related labels are not implemented |
+| MechanismTag | Canonical kebab-case tag for one concept, not a subject path |
+| ConceptName | Another name for exactly the same idea: `aliases` (also accepted as tags) and `names` (such as abbreviations) |
+| ConceptKind | A narrower idea without its own entry. Accepted as a tag and filed under its concept, but not another name for it |
+| ConceptRelation | `broader` (narrower is derived) or `related` (applies in both directions). Cycles, unknown concepts and shared names are refused |
+| Connection | One link between two papers: DiscoveryBasis and one or more reasons, each with a kind and a sentence |
 | Receipt | Full submission digest, input filename, outcome, canonical/exception path and ID |
-| SearchHit | Proposed result with match kind, evidence/explanation, score/rank where applicable |
+| SearchHit | One paper in ranked order, with the concept that matched it when its own words did not |
 | BuildManifest | Proposed source revision, schema versions and artifact checksums |
 
 ## Closed vocabularies
@@ -45,8 +48,8 @@ last_decision: D-007
 - Completeness: `established`, `unestablished`, `unavailable`. SourceAccess: `reached`, `access-refused`.
 - RejectionReason and PendingReason: listed in the registry; unregistered codes raise an error.
 - RelationKind: `citation`, `shared-method`, `related-finding`, `contradiction`, `proposed-analogy`.
-- Proposed MatchKind: `exact-identifier`, `keyword`, `fuzzy`, `concept`, `association`. Match kind conveys why a result appeared, not scientific support.
-- Proposed AliasKind: `exact`, `broader`, `narrower`, `related`; only exact aliases may normalize a label.
+- DiscoveryBasis: `observed`, `declared`, `suggested`.
+- DiscoveryReason: RelationKind plus `cites`, `cited-by`, `shared-concept`, `related-concept`, `shared-works`. A reason says why a link appeared, not that a claim is supported.
 - Publication types are provider-native labels and are not a unified enum.
 
 Use kebab-case for stored enum values and slugs; preserve Unicode display titles, author spelling, and original identifiers. Use snake_case for JSON keys/Python functions, PascalCase for conceptual types, UTC ISO-8601 for audit timestamps, Git-relative POSIX paths. Do not conflate task status, artifact status, provenance state and receipt outcome. A classifier labels an input using deterministic rules; a suggestion is not a verification decision.

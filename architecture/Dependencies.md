@@ -5,7 +5,7 @@ order: 9
 fills: "dependency hierarchy and import rules"
 depends_on: [Modules, Interfaces]
 filled_by: both
-last_decision: D-007
+last_decision: D-009
 ---
 
 # Dependencies
@@ -28,7 +28,8 @@ last_decision: D-007
 | verify | domain, sources, transport |
 | file_paper | domain, verify |
 | index, validate | domain |
-| build_site | domain, index |
+| discovery | domain, index |
+| build_site | domain, discovery, index |
 | pipeline | domain, file_paper, index, validate, build_site |
 
 `tests/test_architecture.py` enforces this table, standard-library-only imports, and that only `transport` opens connections. `validate` shares definitions with the modules it checks but none of their logic. `search.js` repeats the identifier and comparison rules because a browser cannot run Python; `tests/test_site.py` runs both and compares them.

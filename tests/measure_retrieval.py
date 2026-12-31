@@ -4,8 +4,8 @@
     python tests/measure_retrieval.py --misses            # imperfect development queries
     python tests/measure_retrieval.py --search old.js     # compare another version of search.js
 
-Documents come from submissions/, so the result does not depend on network state or on which papers
-have been filed. Tune only on the development split. The held-out split is reported as totals, so that
+Documents are the submissions named under "library", so the result does not depend on the network, on
+which papers have been filed, or on papers submitted later. Tune only on the development split. The held-out split is reported as totals, so that
 a change is judged on queries it was not fitted to.
 """
 import argparse
@@ -18,16 +18,17 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from domain import identifier, paper_id  # noqa: E402
-from index import search_text  # noqa: E402
+from index import concepts, search_text  # noqa: E402
 
 GOLDEN, TOP = ROOT / "tests/retrieval/golden.json", 5
 RUN = """const s = require(process.argv[1]); let t = ""; process.stdin.on("data", d => t += d).on("end", () => {
-const d = JSON.parse(t); console.log(JSON.stringify(d.queries.map(q => s.search(d.papers, {q}).papers.map(p => p.id)))); });"""
+const d = JSON.parse(t); console.log(JSON.stringify(d.queries.map(q => s.search(d.papers, {q}, d.concepts).papers.map(p => p.id)))); });"""
 
 def library():
     """Submission name -> search document, as the site builds it."""
     found = {}
-    for path in sorted((ROOT / "submissions").glob("*.json")):
+    for name in json.loads(GOLDEN.read_text(encoding="utf-8"))["library"]:
+        path = ROOT / "submissions" / (name + ".json")
         sub = json.loads(path.read_text(encoding="utf-8"))
         found[path.stem] = search_text({**sub, "identifier": identifier(sub["identifier"]), "id": paper_id(sub["identifier"])})
     return found
@@ -37,7 +38,7 @@ def ranked(queries, script=None, papers=None):
     names = {d["id"]: name for name, d in papers.items()}
     order = sorted(papers.values(), key=lambda d: (d["title"].casefold(), d["id"]))
     out = subprocess.run(["node", "-e", RUN, str(Path(script or ROOT / "site/assets/search.js").resolve())], check=True,
-                         input=json.dumps({"papers": order, "queries": queries}), capture_output=True, text=True, timeout=60)
+                         input=json.dumps({"papers": order, "concepts": concepts(), "queries": queries}), capture_output=True, text=True, timeout=60)
     return [[names[i] for i in ids] for ids in json.loads(out.stdout)]
 
 def score(relevant, found):

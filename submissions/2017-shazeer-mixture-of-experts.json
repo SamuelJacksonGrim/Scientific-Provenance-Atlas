@@ -17,7 +17,7 @@
     "machine-learning/training-and-optimization"
   ],
   "mechanisms": [
-    "sparse-computation"
+    "mixture-of-experts"
   ],
   "contribution": "Introduces a layer in which a trainable gate selects a small number of expert subnetworks for each example, so model capacity can grow greatly with little added computation.",
   "references": [],

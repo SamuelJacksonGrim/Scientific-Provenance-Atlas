@@ -16,7 +16,7 @@
   ],
   "mechanisms": [
     "collective-motion",
-    "criticality"
+    "phase-transition"
   ],
   "contribution": "Introduces a simple model in which each particle moves at constant speed and takes the average direction of its neighbors, with some noise. The group passes through a phase transition from no net movement to ordered transport.",
   "references": [],

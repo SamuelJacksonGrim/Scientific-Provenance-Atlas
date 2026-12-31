@@ -14,6 +14,7 @@
   ],
   "mechanisms": [
     "memory-consolidation",
+    "catastrophic-forgetting",
     "synaptic-plasticity"
   ],
   "contribution": "Proposes that the hippocampus stores new memories quickly and replays them, while the neocortex changes slowly to find structure across experiences. Interleaved learning protects existing knowledge from disruption.",

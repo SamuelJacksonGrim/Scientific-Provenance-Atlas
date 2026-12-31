@@ -14,7 +14,8 @@ ALLOWED = {
     "verify": {"domain", "sources", "transport"},
     "file_paper": {"domain", "verify"},
     "index": {"domain"},
-    "build_site": {"domain", "index"},
+    "discovery": {"domain", "index"},
+    "build_site": {"domain", "discovery", "index"},
     "validate": {"domain"},
     "pipeline": {"domain", "file_paper", "index", "validate", "build_site"},
 }
@@ -55,6 +56,10 @@ class Workflows(unittest.TestCase):
             self.assertIn("'" + path + "'", text)
         for doc in ("TODO.md", "AGENTS.md", "architecture/**"):
             self.assertNotIn("- '" + doc + "'", text)
+    def test_simulated_failures_raise_no_annotations(self):
+        for name in ("atlas.yml", "check.yml"):
+            text = (SOURCE / ".github/workflows" / name).read_text(encoding="utf-8")
+            self.assertEqual(text.count("unittest discover"), text.count("unittest discover -b "), name)
     def test_every_written_drawer_is_committed(self):
         text = (SOURCE / ".github/workflows/atlas.yml").read_text(encoding="utf-8")
         add = re.search(r"git add -- (.*)", text).group(1).split()

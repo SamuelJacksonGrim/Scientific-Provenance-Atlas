@@ -7,7 +7,7 @@ Copy `template.json.example` to a new, uniquely named `.json` file in this folde
 | `identifier` | DOI, arXiv ID, `isbn:…`, `pmid:…`, or a paper page on NeurIPS, PMLR, JMLR or ACL Anthology |
 | `title`, `authors`, `year` | Exactly as the registry or publisher records them, with authors in order |
 | `subjects` | One or more from `registry/vocabulary.json`. The first is the paper's drawer |
-| `mechanisms` | One or more from the same file. Listed aliases are accepted |
+| `mechanisms` | One or more from the same file. Listed aliases and kinds are accepted. If the idea has no entry, propose one in the same change |
 | `contribution` | A sentence or two on what the paper reports |
 | `references` | Optional. The verifier reads the bibliography from the source. Add an entry to supply an identifier the source leaves out, such as an ISBN for a cited book |
 | `related` | Optional. Each connection needs a kind and a reason |

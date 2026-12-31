@@ -5,7 +5,7 @@ order: 99
 fills: "consequential architectural decisions"
 depends_on: []
 filled_by: both
-last_decision: D-007
+last_decision: D-009
 ---
 
 # DecisionLog
@@ -74,3 +74,21 @@ Append-only reasons, not a task journal. Supersede rather than rewrite. Dates be
 - **Alternatives:** Quarantine every paper with a conclusive mismatch, as D-005 did.
 - **Reason:** This is a provenance library, not a collection of flawless publications. Reference 102 of *Deep learning* (2015) prints the arXiv ID of reference 86, and the error is itself useful evidence. A first implementation also blamed a paper for printing the ISBN of the proceedings its cited work appeared in, so identifiers of containing volumes are never treated as errors.
 - **Affects:** C-02b, C-02e, C-02f, vocabulary, reference results, coverage counts, validation, site.
+
+### D-008 — What is the discovery subsystem called, and where does it live?
+- **Date:** 2026-12-31
+- **Decided by:** owner
+- **Status:** active
+- **Decision:** Search, concept matching and associative discovery together are named Elegant Einstein, inside this repository. The Atlas stores knowledge; Elegant Einstein connects it. It only reads.
+- **Alternatives:** A separate repository.
+- **Reason:** It works from the Atlas's canonical records and vocabulary. A second repository would need copies of both.
+- **Affects:** Architecture, Flows, Contracts C-08 to C-08c, Modules, Interfaces, site wording.
+
+### D-009 — In what order is discovery built, and what admits a ranking change?
+- **Date:** 2026-12-31
+- **Decided by:** owner (order: benchmark, corpus, ranked search, concepts, associative discovery); implementation details by the implementer
+- **Status:** active
+- **Decision:** The concept vocabulary precedes associative discovery. Mechanism entries separate names for the same idea, kinds, broader and related concepts. A change to ranking or discovery needs its benchmark result.
+- **Alternatives:** One flat alias list, as before. It treated a mixture of experts as another name for sparse computation.
+- **Reason:** Relationships between concepts cannot be weighed until each concept is defined. All tags accepted earlier are still accepted, except that narrower ones may now have their own entry.
+- **Affects:** registry/vocabulary.json, domain, index, search.js, discovery, tests/retrieval.
