@@ -3,5 +3,3 @@ _site/
 __pycache__/
 *.pyc
 
-# Local automation work ledger (never publish or track)
-/TODO.md
