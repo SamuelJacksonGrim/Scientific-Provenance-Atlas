@@ -1,0 +1,88 @@
+name: Atlas — verify, build and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlas-main
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test, verify pending submissions and rebuild
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Atlas Automation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Every attempt starts from the latest committed source. Never force-push.
+          # A concurrent new submission remains in main and is picked up on retry.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            git clean -fd -- papers unverified broken-links contaminated-references receipts _indexes
+            python -m unittest discover -s tests
+            python scripts/pipeline.py
+            git add -- ATLAS.md cabinet.tsv _indexes papers receipts unverified broken-links contaminated-references
+            if git diff --cached --quiet; then
+              echo "No generated repository changes"
+              break
+            fi
+            git commit -m "Atlas: process submissions and regenerate indexes"
+            if git push origin HEAD:main; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Unable to publish generated repository changes after 3 attempts"
+              exit 1
+            fi
+            echo "::warning::Main changed or push failed; retrying from current main"
+            sleep 2
+          done
+      - name: Upload validated static website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Deploy last validated build
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Report failed deployment
+        if: failure()
+        run: |
+          echo "::error::Pages deployment failed. The previous successful deployment remains the recovery point. Check Pages settings or rerun this workflow."
