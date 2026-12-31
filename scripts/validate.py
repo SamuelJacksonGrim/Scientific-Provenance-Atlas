@@ -5,7 +5,7 @@ state it wrote. Shares only the domain language with the modules it checks.
 """
 import json
 
-from domain import (ADMITTED, RECORD_SCHEMA, ROOT, SUBJECTS, VOCAB, coverage, digest, identity_key, norm,
+from domain import (ADMITTED, RECORD_SCHEMA, ROOT, SUBJECTS, VOCAB, cited_identities, coverage, digest, identity_key, norm,
                     paper_id, parse_submission, read_pending, scan, source_url)
 
 def fail(message, where):
@@ -14,19 +14,31 @@ def fail(message, where):
 def check_reference(r, path):
     if r["status"] not in VOCAB["reference_statuses"]:
         fail("Unknown reference status", path)
-    if r["status"] == "resolved":
-        if r["method"] not in VOCAB["reference_methods"] or not r["title"] or not r["provider"]:
+    work = r if r["status"] == "resolved" else r.get("cited_work")
+    if work:
+        if work["method"] not in VOCAB["reference_methods"] or not work["title"] or not work["provider"]:
             fail("Resolved reference lacks evidence", path)
-        if r["source"] != source_url(r["identifier"]):
+        if work["source"] != source_url(work["identifier"]):
             fail("Reference source differs from its identifier", path)
-        if r["method"] in ("publisher-index", "registry-search") and not {"title", "author"} <= set(r["agreed"]):
+        if work["method"] in ("publisher-index", "registry-search") and not {"title", "author"} <= set(work["agreed"]):
             fail("Looked-up reference accepted without title and author agreement", path)
-        if not r["agreed"]:
+        if not work["agreed"]:
             fail("Resolved reference agrees on nothing", path)
-    elif r["status"] == "conflicting" and not r["stated_identifier_is"]["identifier"]:
-        fail("Contradicted reference lacks evidence", path)
-    elif r["reason"] not in VOCAB["reference_reasons"]:
+    errors = r.get("errors", [])
+    for e in errors:
+        if e["origin"] not in VOCAB["error_origins"] or not e["identifier"] or not e["belongs_to"]["title"]:
+            fail("Reference error lacks its origin or evidence", path)
+        if e["origin"] == "source" and e["stated_in"] not in VOCAB["error_locations"]:
+            fail("Source error does not say where it was stated", path)
+        if work and identity_key(e["identifier"]) == identity_key(work["identifier"]):
+            fail("One identifier is recorded as both wrong and correct", path)
+    # An error printed in the source has to stay visible: it is conflicting, never quietly resolved.
+    if (r["status"] == "conflicting") != any(e["origin"] == "source" for e in errors):
+        fail("Source error and reference status disagree", path)
+    if r["status"] != "resolved" and r["reason"] not in VOCAB["reference_reasons"]:
         fail("Unresolved reference lacks a registered reason", path)
+    if r.get("reason") == "ambiguous" and len(r.get("candidates", [])) < 2:
+        fail("Ambiguous reference does not list its candidates", path)
 
 def check_admitted(r, path):
     a = r["audit"]
@@ -44,16 +56,17 @@ def check_admitted(r, path):
         fail("Unknown coverage must stay unknown", path)
     for ref in refs or []:
         check_reference(ref, path)
-        if ref["status"] == "conflicting":
-            fail("Admitted record has a contradicted reference", path)
+        if any(e["origin"] == "submission" for e in ref.get("errors", [])):
+            fail("Admitted record contains an error introduced by its submission", path)
     if refs is not None and a["coverage"] != coverage(refs):
         fail("Coverage does not follow from the stored references", path)
+    if refs and a["coverage"]["lookup_failed"]:
+        fail("Admitted with an unfinished reference lookup", path)
     earned = bool(refs) and all(x["status"] == "resolved" for x in refs) and \
         book["completeness"] == "established" and a["source_access"]["status"] == "reached"
     if (r["state"] == "verified") != earned:
         fail("Provenance state does not follow from the stored evidence", path)
-    cited = {identity_key(x) for ref in refs or [] if ref["status"] == "resolved"
-             for x in [ref["identifier"], *ref.get("other_versions", [])]}
+    cited = cited_identities(refs)
     if any(rel["kind"] == "citation" and identity_key(rel["identifier"]) not in cited for rel in r["related"]):
         fail("Unsupported citation relationship", path)
     if not path.startswith("papers/" + r["subjects"][0] + "/") or r["subjects"][0] not in SUBJECTS:
@@ -82,11 +95,13 @@ def validate(root=ROOT, generated=True):
             check_admitted(r, path)
         elif r["reason_code"] not in VOCAB["rejection_reasons"]:
             fail("Exception lacks a registered reason", path)
+        elif (r["state"] == "contaminated-references") != (r.get("error_origin") == "submission"):
+            fail("Quarantine must rest on an error introduced by the submission", path)
         elif r.get("audit"):
             for ref in r["audit"]["references"]:
                 check_reference(ref, path)
-            if not r["audit"]["coverage"]["conflicting"] or r["audit"]["coverage"] != coverage(r["audit"]["references"]):
-                fail("Exception audit does not support its reason", path)
+            if r["audit"]["coverage"] != coverage(r["audit"]["references"]):
+                fail("Exception audit does not follow from its references", path)
     finished = set()
     for p in (root / "receipts").glob("*.json"):
         receipt = json.loads(p.read_text(encoding="utf-8"))

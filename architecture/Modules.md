@@ -5,7 +5,7 @@ order: 8
 fills: "ownership and implementation map"
 depends_on: [Interfaces]
 filled_by: both
-last_decision: D-006
+last_decision: D-007
 ---
 
 # Modules

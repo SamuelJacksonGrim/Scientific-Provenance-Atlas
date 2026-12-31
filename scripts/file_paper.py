@@ -24,8 +24,30 @@ def coverage_line(audit):
     if c is None:
         return "Reference coverage: unknown (no source bibliography available)"
     line = "Reference coverage: %d of %d listed entries resolved" % (c["resolved"], c["entries"])
+    if c["conflicting"]:
+        line += "; %d with a wrong identifier in the original" % c["conflicting"]
     return line + ("" if audit["bibliography"]["completeness"] == "established"
                    else "; completeness of the list is not established")
+
+def source_error_lines(references):
+    """Errors inherited from the publication: as printed, what is wrong, and the cited work if known."""
+    out = []
+    for r in references or []:
+        for e in r.get("errors", []) if r["status"] == "conflicting" else []:
+            if e["origin"] != "source":
+                continue
+            out += ["- Reference %d, original citation: %s" % (r["index"], md(r["citation"])),
+                    "  - Identifier `%s` belongs to: %s (%s)" % (
+                        e["identifier"].replace("`", ""), md(e["belongs_to"]["title"]),
+                        VOCAB["error_locations"][e["stated_in"]].lower())]
+            work = r.get("cited_work")
+            out.append("  - Correct reference: [%s](%s), established by %s" % (
+                md(work["title"]), work["source"], work["provider"]) if work
+                else "  - The correct reference has not been established")
+    if out:
+        out = ["## Errors in the original publication", "",
+               "Kept as stated in the source. The Atlas has not corrected the source.", "", *out, ""]
+    return out
 
 def record_write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -46,6 +68,7 @@ def record_write(path, data):
                   "- Source access: " + VOCAB["source_access"][audit["source_access"]["status"]],
                   "- Bibliography: " + md(audit["bibliography"]["basis"]),
                   "- " + coverage_line(audit), "- Checked: " + audit["checked"], ""]
+        lines += source_error_lines(audit["references"])
         if audit["references"] is not None:
             lines += ["## References", ""]
             for r in audit["references"]:
@@ -123,7 +146,9 @@ def process(root=ROOT, verifier=None):
             candidate = {**readable_fields(raw), **{k: v for k, v in candidate.items() if v != "Unreadable submission"}}
             candidate.setdefault("title", "Unreadable submission")
             candidate.update(state=exc.state, reason=str(exc), reason_code=exc.code)
-            if exc.audit:  # a contradiction in one reference does not erase the rest of the evidence
+            if exc.state == "contaminated-references":
+                candidate["error_origin"] = "submission"  # errors inherited from the source do not exclude a paper
+            if exc.audit:  # one wrong submitted identifier does not erase the rest of the evidence
                 candidate["audit"] = exc.audit
             target = root / VOCAB["provenance_states"][exc.state]["drawer"] / (candidate["id"] + ".md")
         except Pending as exc:

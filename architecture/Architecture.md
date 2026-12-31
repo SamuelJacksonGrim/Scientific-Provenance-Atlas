@@ -5,7 +5,7 @@ order: 2
 fills: "structural blueprint"
 depends_on: []
 filled_by: both
-last_decision: D-006
+last_decision: D-007
 ---
 
 # Architecture — system map

@@ -11,7 +11,7 @@
       "label": "Source verified",
       "drawer": "papers",
       "admitted": true,
-      "meaning": "Title, authors, year and original source confirmed. The bibliography is unresolved in part, or its completeness is not established."
+      "meaning": "Title, authors, year and original source confirmed. The bibliography is unresolved in part, contains an error of its own, or its completeness is not established."
     },
     "unverified": {
       "label": "Unverified",
@@ -26,10 +26,10 @@
       "meaning": "The original source could not be found at its registered location."
     },
     "contaminated-references": {
-      "label": "Contradicted reference",
+      "label": "Contradicted submission",
       "drawer": "contaminated-references",
       "admitted": false,
-      "meaning": "Available evidence contradicts a stated reference."
+      "meaning": "A reference supplied with the submission contradicts the available evidence. This is an error in the submission, not in the paper."
     }
   },
   "receipt_only_outcomes": ["duplicate"],
@@ -43,7 +43,12 @@
   "reference_statuses": {
     "resolved": "An authoritative record agrees with the citation.",
     "unresolved": "No agreeing record was established. This is missing evidence, not contradictory evidence.",
-    "conflicting": "The identifier stated by the source belongs to a different work."
+    "conflicting": "The source states an identifier that belongs to a different work. The error is kept as stated."
+  },
+  "error_origins": {
+    "source": "Inherited from the original publication",
+    "submission": "Introduced by the submission",
+    "verification": "Introduced during verification, by a registry's automatic matching or by the Atlas"
   },
   "reference_methods": {
     "source-identifier": "Identifier stated in the source bibliography",
@@ -55,10 +60,17 @@
   "reference_reasons": {
     "not-found": "Looked up; no agreeing record found",
     "lookup-failed": "Lookup did not complete; the record may exist",
+    "ambiguous": "Several records match equally well, so none was chosen",
     "title-mismatch": "Identifier found, but its registered title differs from the citation",
+    "author-mismatch": "Identifier found, but its registered lead author is not in the citation",
+    "year-mismatch": "Identifier found, but its registered year is more than one year from the citation",
     "identifier-not-registered": "Identifier is not in a supported registry",
     "identifier-conflict": "Identifier belongs to a different work",
     "malformed-entry": "Entry could not be read"
+  },
+  "error_locations": {
+    "citation": "Printed in the citation",
+    "publisher-deposit": "In the reference list the publisher deposited; the printed page may differ"
   },
   "completeness": {
     "established": "Read from the full text",
@@ -82,7 +94,7 @@
     "network-failure": "The connection failed",
     "source-drift": "The provider's response structure was not recognised",
     "budget-exhausted": "The run's request or time budget was used up",
-    "lookup-incomplete": "Only failed lookups stand between this paper and full verification",
+    "lookup-incomplete": "One or more reference lookups did not finish",
     "internal-error": "The verifier failed unexpectedly"
   },
   "subjects": {

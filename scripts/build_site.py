@@ -3,7 +3,7 @@ import html
 import json
 import shutil
 
-from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, SUBJECTS, VOCAB, paper_id,
+from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, SUBJECTS, VOCAB, cited_identities, paper_id,
                     read_pending, source_url)
 from index import admitted, groups, slug
 
@@ -32,7 +32,8 @@ def coverage_text(r):
     c = audit["coverage"]
     if c is None:
         return "Reference coverage unknown"
-    return "%d of %d listed references resolved" % (c["resolved"], c["entries"])
+    line = "%d of %d listed references resolved" % (c["resolved"], c["entries"])
+    return line + (" · " + plural(c["conflicting"], "error") + " in the original" if c["conflicting"] else "")
 
 def card(r, prefix=""):
     people = r.get("authors", [])
@@ -75,7 +76,35 @@ def subject_crumbs(tag):
         ("subjects/" + slug("/".join(pieces[:i])) + ".html", SUBJECTS["/".join(pieces[:i])])
         for i in range(1, len(pieces) + 1)]
 
+def wrong_identifier(e):
+    at = e["belongs_to"]
+    return esc(e["identifier"]) + " belongs to " + href(source_url(at["identifier"]), at["title"])
+
+def source_errors(r):
+    """What the publication got wrong, shown as printed beside what was independently established."""
+    out = ""
+    for ref in (r.get("audit") or {}).get("references") or []:
+        if ref["status"] != "conflicting":
+            continue
+        work = ref.get("cited_work")
+        out += '<h3>Reference %d</h3><dl class="facts">' % ref["index"]
+        rows = [("Original citation", esc(ref["citation"]))]
+        rows += [("Wrong identifier", wrong_identifier(e) + ". " + esc(VOCAB["error_locations"][e["stated_in"]] + ".")) for e in ref["errors"] if e["origin"] == "source"]
+        rows += [("Correct reference", href(work["source"], work["title"]) + ". " + esc(
+            "%s. %s." % (work["provider"], VOCAB["reference_methods"][work["method"]])) if work else "Not established")]
+        out += "".join("<div><dt>" + k + "</dt><dd>" + v + "</dd></div>" for k, v in rows) + "</dl>"
+    return out and ('<section class="notice"><h2>Errors in the original publication</h2><p>These were inherited from the source, not introduced by the Atlas. '
+                    "They are kept as stated there, and the Atlas has not corrected the source.</p>" + out + "</section>")
+
 def reference_item(r, verified_ids):
+    extra = "".join('<p class="meta">Registry matching error, not in the paper: ' + wrong_identifier(e) + ".</p>"
+                    for e in r.get("errors", []) if e["origin"] == "verification")
+    extra += "".join('<p class="meta">Submission error: ' + wrong_identifier(e) + ".</p>"
+                     for e in r.get("errors", []) if e["origin"] == "submission")
+    if r["status"] == "resolved":
+        extra += "".join('<p class="meta">%s was not confirmed: %s.</p>' % (
+            esc(d["identifier"]), esc(VOCAB["reference_reasons"][d["reason"]][0].lower() + VOCAB["reference_reasons"][d["reason"]][1:]))
+            for d in r.get("unconfirmed_identifiers", []))
     if r["status"] == "resolved":
         target = paper_id(r["identifier"])
         body = href(r["source"], r["title"])
@@ -86,14 +115,12 @@ def reference_item(r, verified_ids):
         note = r["provider"] + ". " + VOCAB["reference_methods"][r["method"]] + ". Agrees on " + ", ".join(r["agreed"]) + "."
         if r.get("retraction_notice"):
             body += ' <strong class="alert">Retraction notice in registry</strong>'
-        return '<li value="%d">%s<p class="meta">%s</p></li>' % (r["index"], body, esc(note))
+        return '<li value="%d">%s<p class="meta">%s</p>%s</li>' % (r["index"], body, esc(note), extra)
     note = esc(VOCAB["reference_reasons"][r["reason"]] + ".")
-    if r["status"] == "conflicting":
-        stated, cited = r["stated_identifier_is"], r.get("cited_work")
-        note += " The printed identifier leads to " + href(source_url(stated["identifier"]), stated["title"]) + "."
-        if cited:
-            note += " The cited work is " + href(cited["source"], cited["title"]) + "."
-    return '<li value="%d">%s<p class="meta">%s</p></li>' % (r["index"], esc(r["citation"] or "(unreadable entry)"), note)
+    if r.get("candidates"):
+        note += " Candidates: " + ", ".join(href(x["source"], x["identifier"]) for x in r["candidates"]) + "."
+    return '<li value="%d">%s<p class="meta">%s</p>%s</li>' % (
+        r["index"], esc(r["citation"] or "(unreadable entry)"), note, extra)
 
 def audit_section(r, verified_ids):
     a = r["audit"]
@@ -109,12 +136,14 @@ def audit_section(r, verified_ids):
         rows.append(("Reference coverage", "Unknown"))
     else:
         rows += [("Entries listed", str(c["entries"])),
-                 ("Resolved", str(c["resolved"])), ("Contradicted", str(c["conflicting"])), ("Not found", str(c["not_found"])),
+                 ("Resolved", str(c["resolved"])), ("Wrong identifier in the original", str(c["conflicting"])),
+                 ("Not found", str(c["not_found"])), ("Several equal matches", str(c["ambiguous"])),
                  ("Lookup did not finish", str(c["lookup_failed"])),
                  ("Identifier present but not confirmed",
-                  str(c["unresolved"] - c["not_found"] - c["lookup_failed"])),
+                  str(c["unresolved"] - c["not_found"] - c["ambiguous"] - c["lookup_failed"])),
                  ("Identifier stated by the source", str(c["with_source_identifier"])),
-                 ("Identifier added by the registry", str(c["with_registry_link"]))]
+                 ("Identifier added by the registry", str(c["with_registry_link"])),
+                 ("Registry matching errors", str(c["registry_link_errors"]))]
     rows += [("Publication type", esc(a["publication_type"])), ("Checked", esc(a["checked"][:10]))]
     out = '<h2>Verification</h2><dl class="facts">' + "".join(
         "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>" for k, v in rows if v) + "</dl>"
@@ -123,10 +152,7 @@ def audit_section(r, verified_ids):
         return out + "<h2>References</h2><p>No source bibliography is available, so coverage is unknown.</p>"
     done = [x for x in refs if x["status"] == "resolved"]
     left = [x for x in refs if x["status"] == "unresolved"]
-    wrong = [x for x in refs if x["status"] == "conflicting"]
     out += "<h2>References</h2>"
-    if wrong:
-        out += "<h3>Contradicted (%d)</h3><ol>" % len(wrong) + "".join(reference_item(x, verified_ids) for x in wrong) + "</ol>"
     out += "<details open><summary>Resolved (%d)</summary><ol>" % len(done)
     out += "".join(reference_item(x, verified_ids) for x in done) + "</ol></details>"
     if left:
@@ -144,12 +170,10 @@ def relations(records):
             target = paper_id(rel["identifier"])
             if target in papers and target != r["id"]:
                 incoming[target][(r["id"], rel["kind"])] = (r, rel["kind"], rel["reason"])
-        for ref in r["audit"]["references"] or []:
-            if ref["status"] == "resolved":
-                for value in [ref["identifier"], *ref.get("other_versions", [])]:
-                    target = paper_id(value)
-                    if target in papers and target != r["id"]:
-                        incoming[target].setdefault((r["id"], "citation"), (r, "citation", "Listed in its bibliography."))
+        for value in cited_identities(r["audit"]["references"]):
+            target = paper_id(value)
+            if target in papers and target != r["id"]:
+                incoming[target].setdefault((r["id"], "citation"), (r, "citation", "Listed in its bibliography."))
     return papers, incoming
 
 def paper_body(r, papers, incoming):
@@ -169,7 +193,7 @@ def paper_body(r, papers, incoming):
     if r.get("reason"):
         body += "<h2>Why it was not admitted</h2><p>" + esc(r["reason"]) + "</p><p>" + esc(STATES[r["state"]]["meaning"]) + "</p>"
     if r["state"] not in ADMITTED:
-        return body + (audit_section(r, papers) if r.get("audit") else "")
+        return body + source_errors(r) + (audit_section(r, papers) if r.get("audit") else "")
     kinds = VOCAB["relation_kinds"]
     links = ""
     for rel in r["related"]:
@@ -186,7 +210,7 @@ def paper_body(r, papers, incoming):
         body += '<h2>Linked from</h2><ul class="links">' + back + "</ul>"
     if links or back:
         body += '<p class="meta">A connection does not imply agreement or replication.</p>'
-    return body + audit_section(r, papers)
+    return body + source_errors(r) + audit_section(r, papers)
 
 def subject_tree(found, parent="", prefix=""):
     depth = parent.count("/") + 1 if parent else 0
@@ -218,6 +242,10 @@ def verification_page():
             + listing((esc(k.replace("-", " ").capitalize()), v) for k, v in VOCAB["reference_methods"].items())
             + "<h2>Why a reference stays unresolved</h2>"
             + listing((esc(k.replace("-", " ").capitalize()), v) for k, v in VOCAB["reference_reasons"].items())
+            + "<h2>Where an error came from</h2><p>A citation error in a real publication is evidence in its own right. "
+              "The paper is admitted, the error stays as printed, and the correct work is linked when it can be "
+              "established independently. Only an error introduced by a submission keeps that submission out.</p>"
+            + listing((esc(k.capitalize()), v) for k, v in VOCAB["error_origins"].items())
             + "<h2>Limits</h2><p>Reference lists deposited with a registry can omit items from the published paper, so "
               "their completeness is never assumed. Retraction notices are shown when registry metadata carries them, "
               "which is not a complete retraction service.</p>")

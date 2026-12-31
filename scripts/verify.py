@@ -1,7 +1,12 @@
 """L1 verification: compare a submission and its source's bibliography with registry records.
 
 Rules that decide outcomes:
-- Missing evidence leaves a reference `unresolved`; only contradicting evidence quarantines.
+- Missing evidence leaves a reference `unresolved`; it never counts as an error.
+- Every error keeps its origin. One printed in the source stays as printed, marked `conflicting`, and does
+  not exclude the paper. One added by the submission quarantines the submission. One added during
+  verification is recorded against neither.
+- Equally strong candidates are reported as ambiguous. None is chosen.
+- An unfinished lookup leaves the whole submission pending, because a receipt would be final.
 - A lookup proposes candidates. Title alone never resolves a reference without an identifier.
 - The record's lead author has to appear in the citation. Any shared author is not enough: two
   different papers can share a co-author, and a journal's review of a book carries the book's
@@ -14,11 +19,14 @@ import datetime as dt
 import html
 import re
 
-from domain import (SOURCES, Pending, Rejected, coverage, fold, identifier, identity_key, isbn13, norm,
+from domain import (SOURCES, Pending, Rejected, cited_identities, coverage, fold, identifier, identity_key, isbn13, norm,
                     scheme, source_url)
 from sources import Sources
 from transport import AccessRefused
 
+# A citation may give the identifier of the volume its work appeared in. That is not an error.
+CONTAINERS = frozenset(("book", "edited-book", "monograph", "reference-book", "book-set", "book-series", "proceedings",
+                        "proceedings-series", "journal", "journal-volume", "journal-issue", "report-series", "collection"))
 AGREES = ("exact", "partial", "similar")  # enough beside a known identifier; see acceptable_candidate
 DOI_TEXT = re.compile(r"\b10\.\d{4,9}/[^\s\"'\u201d]+")
 ARXIV_TEXT = re.compile(r"(?:arxiv\s*(?:preprint)?\s*(?:arxiv)?\s*[:.]?\s*|arxiv\.org/(?:abs|pdf|html)/|\babs/|corr,?\s*)"
@@ -52,13 +60,15 @@ def crossref_entry(ref):
         ", ".join(filter(None, [get("volume"), get("first-page")])), get("year")]))
     entry = {"text": text, "title": get("article-title"), "container": get("volume-title"),
              "author": get("author"), "year": get("year"), "source_ids": stated_ids(get("unstructured")),
-             "registry_ids": []}
+             "registry_ids": [], "deposited_ids": []}
     try:
         doi = identity_key(get("DOI"))
         by_registry = ref.get("doi-asserted-by") == "crossref" and doi not in entry["source_ids"]
         slot = entry["registry_ids" if by_registry else "source_ids"]
         if doi not in slot:
             slot.insert(0, doi)
+            if not by_registry:
+                entry["deposited_ids"].append(doi)
     except Rejected:
         pass
     return entry
@@ -67,7 +77,7 @@ def html_entry(item):
     # LaTeXML splits an entry into author, title and venue blocks. A hint, never proof.
     hint = item["blocks"][1] if len(item["blocks"]) >= 2 else ""
     return {"text": item["text"], "title": "", "container": hint, "author": "", "year": "",
-            "source_ids": stated_ids(item["text"], item["links"]), "registry_ids": []}
+            "source_ids": stated_ids(item["text"], item["links"]), "registry_ids": [], "deposited_ids": []}
 
 # --- comparing one entry with one record ----------------------------------------------------
 
@@ -129,15 +139,27 @@ def agreed(c, identifier_known=False):
             + (["author"] if c["author"] or c["lead"] else []) + (["year"] if c["year"] else []))
 
 def judge_identified(c):
-    """Does the record behind a known identifier agree with the citation that carries it?"""
-    if c["title"] in AGREES:
-        return "resolved"
+    """Does the record behind a known identifier agree with the citation that carries it?
+
+    Agreement on the title does not excuse a contradicting lead author or year.
+    """
     if c["title"] == "different":
         # A different title that nothing else supports is conclusive on its own.
         lone = c["lead"] is False or (c["lead"] is None and c["year"] is not True)
-        return "conflicting" if lone else "title-mismatch"
-    # The citation carries no comparable title, as in "Baldi P. (1991) Neural Computation 3, 526".
-    return "title-mismatch" if c["lead"] is False or (c["lead"] is None and c["year"] is False) else "resolved"
+        return "identifier-conflict" if lone else "title-mismatch"
+    if c["lead"] is False:
+        return "author-mismatch"
+    return "year-mismatch" if c["near"] is False else "resolved"
+
+def container(rec):
+    return rec["type"].lower() in CONTAINERS or scheme(rec["identifier"]) == "isbn"
+
+def leads_elsewhere(c):
+    """Would this identifier be wrong if the cited work were established under another one?
+
+    One differing field beside a matching title can be the registry's own typing error.
+    """
+    return c["lead"] is False and (c["title"] not in AGREES or c["near"] is False)
 
 def acceptable_candidate(c, rec):
     """A record found by searching must agree on full title, lead author and approximate year.
@@ -149,6 +171,22 @@ def acceptable_candidate(c, rec):
         return False
     return c["title"] == "exact" and (words >= 3 or bool(c["year"])) or (
         c["title"] == "partial" and words >= 3 and bool(c["year"]))
+
+def same_identity(a, b):
+    """Do registries declare these two records to be one publication?"""
+    keys = lambda r: {identity_key(x) for x in [r["identifier"], *r["aliases"]]}
+    return bool(keys(a) & keys(b))
+
+def strongest(options):
+    """Return (winner or None, candidates nothing beats). A tie has no winner."""
+    distinct = []
+    for o in options:
+        if not any(same_identity(o[1], d[1]) for d in distinct):
+            distinct.append(o)
+    score = lambda o: (o[2]["title"] == "exact", bool(o[2]["year"]))
+    beats = lambda a, b: a != b and all(x >= y for x, y in zip(a, b))
+    top = [o for o in distinct if not any(beats(score(d), score(o)) for d in distinct)]
+    return (top[0] if len(top) == 1 else None), top
 
 class Verifier:
     def __init__(self, fetch=None, sources=None):
@@ -231,10 +269,6 @@ class Verifier:
             if len(hits) != 1:
                 raise Rejected("Cannot match this reference to one entry in the source bibliography: "
                                + ref["title"], code="reference-not-in-source")
-            stated = [x for x in entries[hits[0]]["source_ids"] if scheme(x) == scheme(key)]
-            if stated and key not in stated:
-                raise Rejected("The source gives a different identifier (" + stated[0] + ") for: " + ref["title"],
-                               "contaminated-references", "reference-contradicted")
             rec = records[ref["identifier"]]
             if isinstance(rec, Pending):
                 raise rec
@@ -248,70 +282,104 @@ class Verifier:
         return claims
 
     def resolve(self, entries, claims):
-        wanted = [x for i, e in enumerate(entries) if e
-                  for x in e["source_ids"] + e["registry_ids"] + ([claims[i]] if i in claims else [])]
-        known = self.sources.lookup(wanted)
-        out = [self._from_identifiers(i, e, claims.get(i), known) for i, e in enumerate(entries)]
-        for attempt in range(2):  # the second pass gives failed lookups one more chance
-            again = [i for i, r in enumerate(out) if r["status"] == "unresolved" and entries[i]
-                     and (attempt == 0 or r["reason"] == "lookup-failed")]
-            if attempt and again:
-                known = self.sources.lookup(wanted)
+        def ids(i):
+            e = entries[i]
+            return e["source_ids"] + e["registry_ids"] + ([claims[i]] if i in claims else []) if e else []
+        known = self.sources.lookup([x for i in range(len(entries)) for x in ids(i)])
+        out = [self._reference(i, e, claims.get(i), known) for i, e in enumerate(entries)]
+        again = [i for i, r in enumerate(out) if r.get("reason") == "lookup-failed"]
+        if again:  # one more chance before the submission is left pending
+            known = self.sources.lookup([x for i in again for x in ids(i)])
             for i in again:
-                fresh = self._from_identifiers(i, entries[i], claims.get(i), known) if attempt else out[i]
-                out[i] = fresh if fresh["status"] != "unresolved" else self._search(entries[i], fresh)
+                out[i] = self._reference(i, entries[i], claims.get(i), known)
         return out
 
-    def _from_identifiers(self, i, entry, claim, known):
+    def _reference(self, i, entry, claim, known):
+        """Everything established about one bibliography entry. The citation is kept as printed."""
         if entry is None:
             return {"index": i + 1, "citation": "", "status": "unresolved", "reason": "malformed-entry",
                     "source_identifier": None, "registry_link": None}
         base = {"index": i + 1, "citation": entry["text"][:1000],
                 "source_identifier": next(iter(entry["source_ids"]), None),
                 "registry_link": next(iter(entry["registry_ids"]), None)}
-        reason, options, suspect = None, [], None
-        for method, ids in (("source-identifier", entry["source_ids"]),
-                            ("contributor-identifier", [claim] if claim else []),
-                            ("registry-link", entry["registry_ids"])):
+        unresolved = lambda reason, **more: {**base, "status": "unresolved", "reason": reason, **more}
+        options, errors, suspects, doubts, failed = [], [], [], [], False
+        for origin, method, ids in (("source", "source-identifier", entry["source_ids"]),
+                                    ("submission", "contributor-identifier", [claim] if claim else []),
+                                    ("verification", "registry-link", entry["registry_ids"])):
             for value in ids:
                 rec = known.get(value)
                 if isinstance(rec, Pending):
-                    reason = "lookup-failed"
-                elif rec is None:
-                    reason = reason or "identifier-not-registered"
+                    if origin != "verification":
+                        return unresolved("lookup-failed")  # an unchecked identifier may be the wrong one
+                    failed = True
+                    continue
+                if rec is None:
+                    doubts.append({"identifier": value, "reason": "identifier-not-registered"})
+                    continue
+                c = compare(entry, rec)
+                verdict = judge_identified(c)
+                if method == "contributor-identifier" and verdict == "resolved" and c["title"] not in AGREES:
+                    verdict = "title-mismatch"
+                if verdict == "identifier-conflict" and container(rec):
+                    verdict = "title-mismatch"
+                finding = {"origin": origin, "identifier": value,
+                           "belongs_to": {"identifier": rec["identifier"], "title": rec["title"]}}
+                if origin == "source":  # deposited metadata can be wrong where the printed page is right
+                    finding["stated_in"] = "publisher-deposit" if value in entry["deposited_ids"] else "citation"
+                if verdict == "resolved":
+                    options.append((method, rec, c))
+                elif verdict == "identifier-conflict":
+                    errors.append(finding)
                 else:
-                    c = compare(entry, rec)
-                    verdict = judge_identified(c)
-                    if method == "contributor-identifier" and c["title"] not in AGREES:
-                        verdict = "title-mismatch"
-                    if verdict == "resolved":
-                        options.append((len(agreed(c)), method, rec, c))
-                    elif verdict == "conflicting" and method == "source-identifier":
-                        return {**base, "status": "conflicting", "reason": "identifier-conflict",
-                                "stated_identifier_is": {"identifier": rec["identifier"], "title": rec["title"]}}
-                    else:
-                        reason = "title-mismatch"
-                        if method == "source-identifier" and c["lead"] is False:
-                            suspect = rec
+                    doubts.append({"identifier": value, "reason": verdict, "registered_title": rec["title"]})
+                    if leads_elsewhere(c) and not container(rec):
+                        suspects.append(finding)
+        work, tied = None, []
         if options:
-            return self._resolved(base, options, True)
-        out = {**base, "status": "unresolved", "reason": reason or "not-found"}
-        if suspect:
-            out["stated_identifier_is"] = {"identifier": suspect["identifier"], "title": suspect["title"]}
-        return out
+            # Several identifiers given for one entry are versions of it, not rivals. The source's own comes first.
+            work = self._work(options[0], True)
+            others = list(dict.fromkeys(o[1]["identifier"] for o in options
+                                        if o[1]["identifier"] != options[0][1]["identifier"]))
+            if others:
+                work["other_versions"] = others[:5]
+        else:
+            wrong = {identity_key(e["identifier"]) for e in errors + suspects}
+            found, missed = self._search(entry)
+            found = [o for o in found if identity_key(o[1]["identifier"]) not in wrong]
+            winner, tied = strongest(found)
+            if missed and not (winner and winner[2]["year"]):
+                return unresolved("lookup-failed")  # the unanswered source might hold a better match
+            if winner:
+                work, tied = self._work(winner, False), []
+                weaker = {o[1]["identifier"] for o in found if not same_identity(o[1], winner[1])}
+                if weaker:
+                    work["weaker_candidates"] = sorted(weaker)[:5]
+            elif failed:
+                return unresolved("lookup-failed")
+        if work:
+            # The cited work is established, so an identifier leading to someone else's work is wrong.
+            errors += suspects
+        extra = {"errors": errors} if errors else {}
+        settled = {e["identifier"] for e in errors}
+        left = [d for d in doubts if d["identifier"] not in settled]
+        if left:
+            extra["unconfirmed_identifiers"] = left
+        if tied:
+            extra["candidates"] = [{"identifier": r["identifier"], "title": r["title"], "source": source_url(r["identifier"]),
+                                    "provider": r["provider"], "years": r["years"]} for _, r, _ in tied]
+        if any(e["origin"] == "source" for e in errors):
+            return {**base, "status": "conflicting", "reason": "identifier-conflict", **({"cited_work": work} if work else {}), **extra}
+        if work:
+            return {**base, "status": "resolved", **work, **extra}
+        return unresolved("ambiguous" if tied else left[0]["reason"] if left else "not-found", **extra)
 
     @staticmethod
-    def _resolved(base, options, by_identifier):
-        _, method, rec, c = max(options, key=lambda o: o[0])
-        others = {o[2]["identifier"] for o in options} - {rec["identifier"]}
-        out = {**base, "status": "resolved", "method": method, "identifier": rec["identifier"],
-               "title": rec["title"], "source": source_url(rec["identifier"]), "provider": rec["provider"],
-               "agreed": agreed(c, by_identifier)}
-        if others:
-            out["other_versions"] = sorted(others)[:5]
-        if rec["retracted"]:
-            out["retraction_notice"] = True
-        return out
+    def _work(option, by_identifier):
+        method, rec, c = option
+        return {"method": method, "identifier": rec["identifier"], "title": rec["title"],
+                "source": source_url(rec["identifier"]), "provider": rec["provider"], "agreed": agreed(c, by_identifier),
+                **({"retraction_notice": True} if rec["retracted"] else {})}
 
     def _volumes(self, entry):
         """Published volumes whose index could list this citation."""
@@ -331,19 +399,19 @@ class Verifier:
                 found += [(provider, v) for v in volumes if v]
         return list(dict.fromkeys(found))
 
-    def _search(self, entry, base):
-        failed = base["reason"] == "lookup-failed"
-        options = []
+    def _search(self, entry):
+        """Acceptable candidates, and whether any source failed to answer."""
+        options, failed = [], False
         def consider(method, find):
             nonlocal failed
             try:
                 for rec in find():
                     c = compare(entry, rec)
                     if acceptable_candidate(c, rec):
-                        options.append((len(agreed(c)), method, rec, c))
+                        options.append((method, rec, c))
             except Pending:
                 failed = True
-        done = lambda: any(o[3]["year"] for o in options)
+        done = lambda: any(o[2]["year"] for o in options)
         hint = entry["title"] or entry["container"]
         first_author = (entry["author"] or entry["text"].split(",")[0])[:60]
         for provider, volume in self._volumes(entry):
@@ -357,20 +425,7 @@ class Verifier:
             words = [w for w in norm(first_author).split() if len(w) > 2]
             if words:
                 consider("registry-search", lambda: self.sources.search_books(hint, words[-1]))
-        if options:
-            keep = {k: v for k, v in base.items() if k not in ("status", "reason", "stated_identifier_is")}
-            found = self._resolved(keep, options, False)
-            stated = base.get("stated_identifier_is")
-            if stated:
-                # The printed identifier leads to another lead author's paper, and the cited paper
-                # exists elsewhere. Together that is conclusive: the identifier is wrong.
-                return {**keep, "status": "conflicting", "reason": "identifier-conflict",
-                        "stated_identifier_is": stated,
-                        "cited_work": {k: found[k] for k in ("identifier", "title", "source", "provider", "agreed")}}
-            return found
-        if failed:
-            return {**base, "reason": "lookup-failed"}
-        return base  # keeps the more specific finding when an identifier was present but disagreed
+        return options, failed
 
     # --- outcome ---
 
@@ -379,9 +434,10 @@ class Verifier:
         rec, deposit = self.identity(sub)
         access = self.access(sub["identifier"])
         entries, bibliography = self.bibliography(rec, deposit)
-        references = None
+        references, claims = None, {}
         if entries is not None:
-            references = self.resolve(entries, self.match_contributor(entries, sub["references"]))
+            claims = self.match_contributor(entries, sub["references"])
+            references = self.resolve(entries, claims)
         elif sub["references"]:
             self.match_unlisted(sub["references"])
         audit = {
@@ -392,24 +448,34 @@ class Verifier:
             "source": source_url(sub["identifier"]), "source_access": access, "bibliography": bibliography,
             "coverage": coverage(references) if references is not None else None, "references": references,
             "unlisted_contributor_references": sub["references"] if entries is None else []}
-        conflict = next((r for r in references or [] if r["status"] == "conflicting"), None)
-        if conflict:
-            raise Rejected("Reference %d prints an identifier (%s) that belongs to a different work: %s" % (
-                conflict["index"], conflict["stated_identifier_is"]["identifier"], conflict["stated_identifier_is"]["title"]),
-                "contaminated-references", "reference-contradicted", audit)
-        cited = {identity_key(x) for r in references or [] if r["status"] == "resolved"
-                 for x in [r["identifier"], *r.get("other_versions", [])]}
+        counts = audit["coverage"]
+        if counts and counts["lookup_failed"]:
+            raise Pending("%d of %d reference lookups did not finish" % (counts["lookup_failed"], counts["entries"]),
+                          "lookup-incomplete")
+        self.refuse_wrong_claims(entries or [], claims, references or [], audit)
+        cited = cited_identities(references)
         for relation in sub["related"]:
             if relation["kind"] == "citation" and identity_key(relation["identifier"]) not in cited:
                 raise Rejected("Proposed citation relationship is not in the resolved source bibliography",
                                code="citation-not-in-source")
-        counts = audit["coverage"]
         full = bibliography["completeness"] == "established" and access["status"] == "reached"
-        if full and counts["lookup_failed"] and counts["lookup_failed"] == counts["entries"] - counts["resolved"]:
-            raise Pending("%d reference lookup(s) failed; everything else resolved" % counts["lookup_failed"],
-                          "lookup-incomplete")
         state = "verified" if full and counts["entries"] and counts["resolved"] == counts["entries"] else "source-verified"
         return state, audit
+
+    def refuse_wrong_claims(self, entries, claims, references, audit):
+        """A contributor's identifier must not contradict the source, unless the source's own is the wrong one."""
+        for i, key in claims.items():
+            r = references[i]
+            stated = [x for x in entries[i]["source_ids"] if scheme(x) == scheme(key)]
+            wrong = next((e for e in r.get("errors", []) if e["origin"] == "submission"), None)
+            if wrong:
+                why = "Submitted identifier %s for reference %d belongs to a different work: %s" % (
+                    key, r["index"], wrong["belongs_to"]["title"])
+            elif stated and key not in stated and r["status"] != "conflicting":
+                why = "The source gives a different identifier (%s) for reference %d" % (stated[0], r["index"])
+            else:
+                continue
+            raise Rejected(why, "contaminated-references", "reference-contradicted", audit)
 
     def match_unlisted(self, submitted):
         """Without a source bibliography, contributor references can only be checked for truth."""

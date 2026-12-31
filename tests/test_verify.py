@@ -29,7 +29,7 @@ class Comparison(unittest.TestCase):
     def test_shared_coauthor_does_not_confirm_an_identifier(self):
         entry = crossref_entry({"unstructured": "Vinyals, O., Bengio, S. Show and tell. http://arxiv.org/abs/1502.03044 (2014)."})
         other = {"title": "Show, Attend and Tell", "authors": ["Kelvin Xu", "Yoshua Bengio"], "families": ["Xu", "Bengio"], "years": [2015]}
-        self.assertEqual(judge_identified(compare(entry, other)), "title-mismatch")
+        self.assertEqual(judge_identified(compare(entry, other)), "author-mismatch")
     def test_identifier_without_comparable_text_stands(self):
         self.assertEqual(judge_identified(compare(crossref_entry({"DOI": REF}), rec("Anything"))), "resolved")
     def test_swapped_registry_names_still_match(self):
@@ -110,23 +110,118 @@ class Outcomes(CabinetCase):
         self.web.works["10.1234/other"] = work("10.1234/other", "Reference paper")
         r = self.outcome(sample(references=[{"identifier": "10.1234/other", "title": "Reference paper"}]))
         self.assertEqual(r["state"], "contaminated-references")
-    def test_one_wrong_printed_identifier_quarantines_and_keeps_the_audit(self):
+    # --- where an error came from (D-007) ---
+
+    def misprint(self):
+        """The source prints an arXiv ID that belongs to someone else's paper."""
         self.web.arxiv["2001.00003"] = arxiv_paper("2001.00003", "Something else entirely", "Z Stranger", 2019)
         self.web.html["2001.00001v1"] = bib_html(["B. Writer.", "Cited preprint.", "arXiv:2001.00003, 2019."])
+    def test_source_error_is_admitted_kept_as_printed_and_linked_to_the_cited_work(self):
+        self.misprint()
         self.web.search = [work("10.1234/cited", "Cited preprint", "Writer", year=2019)]
         r = self.outcome(arxiv_sample())
-        self.assertEqual((r["state"], r["audit"]["coverage"]["conflicting"]), ("contaminated-references", 1))
-        self.assertEqual(r["audit"]["references"][0]["cited_work"]["identifier"], "10.1234/cited")
-    def test_suspect_identifier_without_the_cited_work_is_only_unresolved(self):
-        self.web.arxiv["2001.00003"] = arxiv_paper("2001.00003", "Something else entirely", "Z Stranger", 2019)
-        self.web.html["2001.00001v1"] = bib_html(["B. Writer.", "Cited preprint.", "arXiv:2001.00003, 2019."])
+        ref = r["audit"]["references"][0]
+        self.assertEqual((r["state"], r["audit"]["coverage"]["conflicting"]), ("source-verified", 1))
+        self.assertIn("arXiv:2001.00003", ref["citation"])
+        self.assertEqual((ref["status"], ref["source_identifier"]), ("conflicting", "arxiv:2001.00003"))
+        self.assertEqual([(e["origin"], e["belongs_to"]["title"]) for e in ref["errors"]], [("source", "Something else entirely")])
+        self.assertEqual(ref["cited_work"]["identifier"], "10.1234/cited")
+    def test_source_error_never_reaches_verified_even_when_the_cited_work_is_known(self):
+        self.misprint()
+        self.web.search = [work("10.1234/cited", "Cited preprint", "Writer", year=2019)]
         r = self.outcome(arxiv_sample())
-        self.assertEqual((r["state"], r["audit"]["references"][0]["reason"]), ("source-verified", "title-mismatch"))
-    def test_registry_matching_error_never_counts_against_the_paper(self):
+        self.assertEqual(r["audit"]["bibliography"]["completeness"], "established")
+        self.assertEqual(r["state"], "source-verified")
+    def test_misprinted_reference_still_supports_a_citation_to_the_cited_work(self):
+        self.misprint()
+        self.web.search = [work("10.1234/cited", "Cited preprint", "Writer", year=2019)]
+        r = self.outcome(arxiv_sample(related=[{"identifier": "10.1234/cited", "kind": "citation", "reason": "Cited."}]))
+        self.assertEqual(r["state"], "source-verified")
+    def test_contributor_may_point_out_a_misprint(self):
+        self.misprint()
+        r = self.outcome(arxiv_sample(references=[{"identifier": "arXiv:2001.00002", "title": "Cited preprint"}]))
+        ref = r["audit"]["references"][0]
+        self.assertEqual((r["state"], ref["status"], ref["cited_work"]["method"]),
+                         ("source-verified", "conflicting", "contributor-identifier"))
+    def test_suspect_identifier_without_the_cited_work_is_only_unresolved(self):
+        self.misprint()
+        r = self.outcome(arxiv_sample())
+        ref = r["audit"]["references"][0]
+        self.assertEqual((r["state"], ref["status"], ref["reason"]), ("source-verified", "unresolved", "author-mismatch"))
+        self.assertNotIn("errors", ref)
+    def test_identifier_of_the_containing_volume_is_not_an_error(self):
+        """Seen in a real bibliography: the ISBN of the proceedings printed beside a paper's title."""
+        self.web.works["10.1234/volume"] = work("10.1234/volume", "Proceedings of a Conference", "Editor", type="proceedings")
+        self.web.html["2001.00001v1"] = bib_html(["B. Writer.", "Cited preprint.", "In Proc. Conf., 2019. doi:10.1234/volume"])
+        self.web.search = [work("10.1234/cited", "Cited preprint", "Writer", year=2019)]
+        ref = self.outcome(arxiv_sample())["audit"]["references"][0]
+        self.assertEqual((ref["status"], ref["identifier"]), ("resolved", "10.1234/cited"))
+        self.assertNotIn("errors", ref)
+        self.assertEqual(ref["unconfirmed_identifiers"][0]["identifier"], "10.1234/volume")
+    def test_wrong_deposited_identifier_is_not_blamed_on_the_printed_page(self):
+        self.web.works[MAIN]["reference"][0].update({"article-title": "Completely unrelated words here", "author": "Nobody"})
+        r = self.outcome(sample(references=[]))
+        self.assertEqual(r["state"], "source-verified")
+        self.assertEqual(r["audit"]["references"][0]["errors"][0]["stated_in"], "publisher-deposit")
+    def test_submission_error_is_quarantined_with_its_origin_and_audit(self):
+        self.web.works[MAIN]["reference"] = [{"unstructured": "Writer, B. Reference paper. J. 1 (2010)."}]
+        self.web.search = [work("10.1234/cited", "Reference paper", "Writer", year=2010)]
+        r = self.outcome()  # the submitted identifier has the right title but another author and decade
+        self.assertEqual((r["state"], r["error_origin"], r["reason_code"]),
+                         ("contaminated-references", "submission", "reference-contradicted"))
+        self.assertEqual(r["audit"]["references"][0]["errors"][0]["origin"], "submission")
+    def test_registry_matching_error_is_recorded_against_neither(self):
         ref = self.web.works[MAIN]["reference"][0]
         ref.update({"doi-asserted-by": "crossref", "article-title": "Completely unrelated words here", "author": "Nobody"})
         r = self.outcome(sample(references=[]))
-        self.assertEqual((r["state"], r["audit"]["references"][0]["reason"]), ("source-verified", "title-mismatch"))
+        ref, c = r["audit"]["references"][0], r["audit"]["coverage"]
+        self.assertEqual((r["state"], ref["status"], ref["reason"]), ("source-verified", "unresolved", "not-found"))
+        self.assertEqual((ref["errors"][0]["origin"], c["registry_link_errors"], c["conflicting"]), ("verification", 1, 0))
+
+    # --- a matching title does not excuse other contradictions ---
+
+    def test_matching_title_does_not_override_author_or_year(self):
+        for family, year, reason in (("Stranger", 2020, "author-mismatch"), ("Example", 2010, "year-mismatch")):
+            with self.subTest(reason):
+                self.setUp()
+                self.web.works[REF] = work(REF, "Reference paper", family, "Q", year)
+                r = self.outcome(sample(references=[]))
+                ref = r["audit"]["references"][0]
+                self.assertEqual((ref["status"], ref["reason"]), ("unresolved", reason))
+                self.assertNotIn("errors", ref)  # one field can be the registry's own typing error
+    def test_adjacent_year_is_not_a_contradiction(self):
+        self.web.works[REF] = work(REF, "Reference paper", year=2021)
+        self.assertEqual(self.outcome(sample(references=[]))["audit"]["references"][0]["status"], "resolved")
+
+    # --- equally strong candidates ---
+
+    def ambiguous(self, *found):
+        self.web.works[MAIN]["reference"] = [{"unstructured": "Writer, B. A paper registered twice. J. 1 (2010)."}]
+        self.web.search = list(found)
+        r = self.outcome(sample(references=[]))
+        return r["audit"]["references"][0], r["audit"]["coverage"]
+    def test_equal_candidates_are_reported_not_chosen(self):
+        a, b = (work("10.1234/" + x, "A paper registered twice", "Writer", year=2010) for x in "ab")
+        ref, c = self.ambiguous(a, b)
+        self.assertEqual((ref["status"], ref["reason"], c["ambiguous"], c["not_found"]), ("unresolved", "ambiguous", 1, 0))
+        self.assertEqual([x["identifier"] for x in ref["candidates"]], ["10.1234/a", "10.1234/b"])
+        self.assertNotIn("identifier", ref)
+    def test_a_strictly_better_candidate_wins(self):
+        ref, _ = self.ambiguous(work("10.1234/a", "A paper registered twice", "Writer", year=2011),
+                                work("10.1234/b", "A paper registered twice", "Writer", year=2010))
+        self.assertEqual((ref["status"], ref["identifier"], ref["weaker_candidates"]), ("resolved", "10.1234/b", ["10.1234/a"]))
+    def test_mixed_strengths_have_no_winner(self):
+        from verify import strongest
+        def option(i, title, year):
+            return ("registry-search", {"identifier": "10.1234/" + i, "aliases": []}, {"title": title, "year": year})
+        winner, top = strongest([option("a", "exact", False), option("b", "partial", True)])
+        self.assertEqual((winner, len(top)), (None, 2))
+    def test_one_publication_under_declared_aliases_is_not_ambiguous(self):
+        from verify import strongest
+        c = {"title": "exact", "year": True}
+        winner, _ = strongest([("registry-search", {"identifier": "arxiv:2001.00001", "aliases": ["10.1234/a"]}, c),
+                               ("registry-search", {"identifier": "10.1234/a", "aliases": []}, c)])
+        self.assertEqual(winner[1]["identifier"], "arxiv:2001.00001")
     def test_contributor_can_supply_a_missing_identifier(self):
         self.web.works[MAIN]["reference"] = [{"unstructured": "Example, A. Reference paper. Journal 1 (2020)."}]
         r = self.outcome()
@@ -137,15 +232,6 @@ class Outcomes(CabinetCase):
     def test_retracted_paper(self):
         self.web.works[MAIN]["updated-by"] = [{"type": "retraction"}]
         self.assertEqual(self.outcome()["reason_code"], "retracted")
-    def test_failed_lookup_is_not_reported_as_not_found(self):
-        self.web.works[MAIN]["reference"] = [{"unstructured": "Writer, B. A paper nobody could look up. J. 1 (2020)."}]
-        def limited(url, landing):
-            if "query.bibliographic" in url:
-                raise Pending("slow down", "rate-limited")
-        self.web.override = limited
-        c = self.outcome(sample(references=[]))["audit"]["coverage"]
-        self.assertEqual((c["lookup_failed"], c["not_found"]), (1, 0))
-
 class Adapters(CabinetCase):
     def lookup(self, value):
         from sources import Sources

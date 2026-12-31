@@ -33,7 +33,9 @@ Two tiers are admitted and both are searchable. `verified` needs confirmed ident
 
 Keep these apart in code, data and prose:
 
-- Missing evidence is not contradictory evidence. One conclusive identifier mismatch quarantines a paper; an unresolved reference never does.
+- Missing evidence is not contradictory evidence. An unresolved reference is never reported as an error.
+- Keep the origin of every error: source, submission or verification. A genuine paper with its own citation error is admitted with that error shown as published. Never silently correct a source. Only an error introduced by a submission quarantines it.
+- Before reporting an error in a real paper, check that it is one. An ISBN of the containing volume, for example, is not.
 - "Has an identifier", "resolved", "not found" and "lookup failed" are four measurements. Never report one as another.
 - Unknown coverage stays unknown. Do not estimate it.
 - A temporary failure goes to `pending/` with its reason and never produces a receipt.

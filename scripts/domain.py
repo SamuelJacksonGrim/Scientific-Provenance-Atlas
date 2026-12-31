@@ -255,6 +255,15 @@ def scan(root=ROOT):
 def read_pending(root=ROOT):
     return [json.loads(p.read_text(encoding="utf-8")) for p in sorted((root / "pending").glob("*.json"))]
 
+def cited_identities(references):
+    """Works this bibliography demonstrably cites, including one cited under a misprinted identifier."""
+    out = set()
+    for r in references or []:
+        work = r if r["status"] == "resolved" else r.get("cited_work")
+        if work:
+            out.update(identity_key(x) for x in [work["identifier"], *work.get("other_versions", [])])
+    return out
+
 def coverage(references):
     """Separate counts. Entries carrying an identifier are not the same as entries resolved."""
     def count(test):
@@ -270,5 +279,7 @@ def coverage(references):
             "unresolved": count(lambda r: r["status"] == "unresolved"),
             "conflicting": count(lambda r: r["status"] == "conflicting"),
             "not_found": count(lambda r: r.get("reason") == "not-found"),
+            "ambiguous": count(lambda r: r.get("reason") == "ambiguous"),
             "lookup_failed": count(lambda r: r.get("reason") == "lookup-failed"),
+            "registry_link_errors": count(lambda r: any(e["origin"] == "verification" for e in r.get("errors", []))),
             "resolved_by_method": dict(sorted(methods.items()))}

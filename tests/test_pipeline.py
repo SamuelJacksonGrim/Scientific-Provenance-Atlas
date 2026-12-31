@@ -61,14 +61,37 @@ class Filing(CabinetCase):
             self.process()
         self.assertEqual(read_pending(self.root)[0]["attempts"][0]["reason_code"], "internal-error")
         self.assertEqual(self.only()["state"], "verified")
-    def test_only_failed_lookups_between_paper_and_verified_stays_pending(self):
-        self.submit(arxiv_sample())
+    def unfinished(self, data, blocked):
+        """Block some addresses, check nothing final is written, then let the retry finish."""
         def limited(url, landing):
-            if "2001.00002" in url or "query.bibliographic" in url or "search" in url:
+            if any(b in url for b in blocked):
                 raise Pending("slow down", "rate-limited")
+        self.submit(data)
         self.web.override = limited
         self.process()
+        self.assertEqual((self.receipts(), self.records()), ([], []))
         self.assertEqual(read_pending(self.root)[0]["attempts"][0]["reason_code"], "lookup-incomplete")
+        self.web.override = None
+        self.process()
+        self.assertEqual((len(self.receipts()), read_pending(self.root)), (1, []))
+        return self.only()
+    def test_unfinished_lookup_never_produces_a_receipt(self):
+        from support import bib_html
+        gone = ["C. Unknown.", "A lost thesis about things.", "1974."]
+        self.web.html["2001.00001v1"] = bib_html(["B. Writer.", "Cited preprint.", "arXiv:2001.00002, 2019."], gone)
+        r = self.unfinished(arxiv_sample(), ["2001.00002"])  # another entry is genuinely unresolvable
+        self.assertEqual((r["state"], r["audit"]["coverage"]["not_found"]), ("source-verified", 1))
+    def test_unfinished_search_in_a_registry_deposit_stays_pending(self):
+        self.web.works[MAIN]["reference"] = [{"unstructured": "Writer, B. A paper nobody could look up. J. 1 (2020)."}]
+        r = self.unfinished(sample(references=[]), ["query.bibliographic"])
+        self.assertEqual(r["audit"]["coverage"]["not_found"], 1)
+    def test_a_mismatch_does_not_hide_an_unfinished_lookup(self):
+        """The printed identifier could not be checked, though another one for the same entry disagreed."""
+        from support import work
+        self.web.works["10.1234/other"] = work("10.1234/other", "Reference paper", "Stranger")
+        self.web.works[MAIN]["reference"] = [{"DOI": "10.1234/other", "doi-asserted-by": "crossref",
+                                              "unstructured": "Example, A. Reference paper (2020). arXiv:2001.00002"}]
+        self.unfinished(sample(references=[]), ["export.arxiv.org"])
     def test_submitted_text_is_inert_in_markdown(self):
         self.submit(sample(contribution="line\n\n# Heading <script>x</script> [a](javascript:1)"))
         self.process()
@@ -107,6 +130,25 @@ class Integrity(CabinetCase):
     def test_unknown_coverage_cannot_become_a_number(self):
         with self.assertRaisesRegex(ValueError, "stay unknown"):
             self.tampered(lambda r: r["audit"].update(references=None))
+    def test_source_error_cannot_be_silently_corrected(self):
+        from support import arxiv_paper, bib_html, work
+        self.web.arxiv["2001.00003"] = arxiv_paper("2001.00003", "Something else entirely", "Z Stranger", 2019)
+        self.web.html["2001.00001v1"] = bib_html(["B. Writer.", "Cited preprint.", "arXiv:2001.00003, 2019."])
+        self.web.search = [work("10.1234/cited", "Cited preprint", "Writer", year=2019)]
+        def correct(r):
+            ref = r["audit"]["references"][0]
+            ref.update(ref.pop("cited_work"), status="resolved")
+            r["audit"]["coverage"].update(conflicting=0, resolved=1, resolved_by_method={"registry-search": 1})
+        with self.assertRaisesRegex(ValueError, "Source error and reference status disagree"):
+            self.tampered(correct, arxiv_sample())
+    def test_unfinished_lookup_cannot_be_admitted(self):
+        def fail(r):
+            r["audit"]["references"][0] = {"index": 1, "citation": "x", "status": "unresolved", "reason": "lookup-failed",
+                                           "source_identifier": None, "registry_link": None}
+            from domain import coverage
+            r["audit"]["coverage"] = coverage(r["audit"]["references"])
+        with self.assertRaisesRegex(ValueError, "unfinished reference lookup"):
+            self.tampered(fail)
     def test_edited_contribution(self):
         with self.assertRaisesRegex(ValueError, "differs from its audited submission"):
             self.tampered(lambda r: r.update(contribution="Changed later"))

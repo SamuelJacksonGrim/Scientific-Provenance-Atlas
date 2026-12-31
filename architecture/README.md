@@ -5,7 +5,7 @@ order: 10
 fills: "architecture front door"
 depends_on: [Architecture, Flows, Contracts]
 filled_by: both
-last_decision: D-006
+last_decision: D-007
 ---
 
 # Atlas architecture

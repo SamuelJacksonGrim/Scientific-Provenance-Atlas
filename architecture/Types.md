@@ -5,7 +5,7 @@ order: 5
 fills: "domain vocabulary and closed sets"
 depends_on: [Contracts]
 filled_by: both
-last_decision: D-006
+last_decision: D-007
 ---
 
 # Types — shared language
@@ -23,7 +23,7 @@ last_decision: D-006
 | ExceptionRecord | Preserved non-admitted candidate and reason; not evidence of fabrication |
 | VerificationEvidence | Identity, provider, source access, bibliography basis and completeness, coverage, per-reference results |
 | Reference | One entry in a publication's bibliography, with its status, method or reason, and the fields that agreed |
-| Coverage | Separate counts over a bibliography: entries, printed identifiers, registry links, resolved, conflicting, not found, lookup failed. Null when no bibliography is available |
+| Coverage | Separate counts over a bibliography: entries, printed identifiers, registry links, resolved, conflicting, ambiguous, not found, lookup failed, registry matching errors. Null when no bibliography is available |
 | PendingNote | Attempts and reasons for a submission with no final outcome |
 | SourceHealth | Per-provider field rates from healthy runs, plus recent drift alerts |
 | Relation | Target identifier, RelationKind and explanation; provenance/evidence of assertion kept explicit |
@@ -40,7 +40,8 @@ last_decision: D-006
 - ReceiptOutcome: ProvenanceState plus `duplicate`; duplicate is not a provenance state. Pending is not an outcome.
 - ReferenceStatus: `resolved`, `unresolved`, `conflicting`.
 - ReferenceMethod: `source-identifier` (printed by the source), `registry-link` (added by the registry's own matching), `contributor-identifier`, `publisher-index`, `registry-search`.
-- ReferenceReason: `not-found`, `lookup-failed`, `title-mismatch`, `identifier-not-registered`, `identifier-conflict`, `malformed-entry`.
+- ReferenceReason: `not-found`, `lookup-failed`, `ambiguous`, `title-mismatch`, `author-mismatch`, `year-mismatch`, `identifier-not-registered`, `identifier-conflict`, `malformed-entry`.
+- ErrorOrigin: `source` (inherited from the publication), `submission`, `verification` (registry matching or the Atlas). ErrorLocation, for source errors: `citation`, `publisher-deposit`.
 - Completeness: `established`, `unestablished`, `unavailable`. SourceAccess: `reached`, `access-refused`.
 - RejectionReason and PendingReason: listed in the registry; unregistered codes raise an error.
 - RelationKind: `citation`, `shared-method`, `related-finding`, `contradiction`, `proposed-analogy`.

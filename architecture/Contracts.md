@@ -5,7 +5,7 @@ order: 4
 fills: "guarantees and authority"
 depends_on: [Architecture, Flows]
 filled_by: both
-last_decision: D-006
+last_decision: D-007
 ---
 
 # Contracts — constitution
@@ -17,8 +17,10 @@ Normative design constraints. Existing gaps are tracked in TODO; documenting a r
 | C-01 | One canonical record per established publication identity; ID independent of drawer. Similar titles, terms, or graph links do not prove identity. Prevent false merges. |
 | C-02 | Only verifier evidence may admit a paper, in one of two tiers. `verified`: identity confirmed, source page reached, every entry of a full-text bibliography resolved. `source-verified`: identity and source confirmed, unresolved references listed. Identity evidence that is missing or ambiguous fails closed. Provenance is not scientific validity. |
 | C-02a | A bibliography cannot prove its own completeness. Only full text establishes it; a registry deposit is `unestablished` however many entries resolve. Unknown coverage is stored as null and shown as unknown, never estimated. |
-| C-02b | Missing evidence is not contradictory evidence. Inaccessible source, insufficient evidence and contradicted reference are separate states. One conclusive identifier mismatch is enough to quarantine; a registry's own linking error never is. |
-| C-02c | A temporary failure decides nothing. It is recorded with its reason and never produces a receipt. |
+| C-02b | Missing evidence is not contradictory evidence. Inaccessible source, insufficient evidence and contradicted reference are separate states. Every error records where it entered: the source, the submission or the verification system. |
+| C-02e | An error in a genuine paper's own bibliography is evidence, not a reason to exclude the paper. It is kept as stated, named, and linked to the correct work only when that work is independently established. The paper can be `source-verified`, never `verified`, and the source is never silently corrected. One conclusive identifier error introduced by a submission quarantines that submission. An error introduced during verification counts against neither. |
+| C-02f | A matching title does not excuse a contradicting lead author or a year more than one apart. The identifier of a containing volume is not an error. Candidates with equally strong evidence are listed and none is chosen. |
+| C-02c | A temporary failure decides nothing. It is recorded with its reason and never produces a receipt. This includes any single reference lookup that did not finish. |
 | C-02d | A reference found by searching needs the full title, the lead author and a year within one. A subtitle may be missing if the year matches exactly. A similar title, title alone, or a shared co-author never resolves a reference. |
 | C-03 | Original submissions and audit outcomes are immutable. Correct by explicit revisions/supersession, preserve prior evidence. A derived repair may never invent content or promote a record. |
 | C-04 | One primary subject drawer; other subject/mechanism memberships are links. Controlled canonical labels and aliases have one authority. Unknown or ambiguous labels require explicit resolution; no silent taxonomy mutation. |

@@ -5,7 +5,7 @@ order: 99
 fills: "consequential architectural decisions"
 depends_on: []
 filled_by: both
-last_decision: D-006
+last_decision: D-007
 ---
 
 # DecisionLog
@@ -65,3 +65,12 @@ Append-only reasons, not a task journal. Supersede rather than rewrite. Dates be
 - **Alternatives:** Match on title and any author; treat every identifier in a deposit as the publisher's own.
 - **Reason:** The first live trial accepted journal reviews in place of the books they reviewed, and accepted a wrong arXiv ID because two papers shared an author named Bengio. All 37 DOIs in the *Deep learning* deposit were added by Crossref, not by the publisher.
 - **Affects:** C-01, C-02b, C-02d, C-09, C-10, source adapters, SPA-024.
+
+### D-007 — What happens to a genuine paper that contains a citation error?
+- **Date:** 2026-12-31
+- **Decided by:** owner
+- **Status:** active; replaces the quarantine clause of D-005 for errors found in the source
+- **Decision:** Admit the paper as `source-verified`. Keep the original error, identify it, and link the correct reference when it is independently established. Record whether an error came from the source, the submission or the verification system. Never silently correct the source. Quarantine applies only to errors a submission introduces.
+- **Alternatives:** Quarantine every paper with a conclusive mismatch, as D-005 did.
+- **Reason:** This is a provenance library, not a collection of flawless publications. Reference 102 of *Deep learning* (2015) prints the arXiv ID of reference 86, and the error is itself useful evidence. A first implementation also blamed a paper for printing the ISBN of the proceedings its cited work appeared in, so identifiers of containing volumes are never treated as errors.
+- **Affects:** C-02b, C-02e, C-02f, vocabulary, reference results, coverage counts, validation, site.

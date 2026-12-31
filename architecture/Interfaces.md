@@ -5,7 +5,7 @@ order: 7
 fills: "module contracts and plug points"
 depends_on: [Types, Contracts]
 filled_by: both
-last_decision: D-006
+last_decision: D-007
 ---
 
 # Interfaces — plug points

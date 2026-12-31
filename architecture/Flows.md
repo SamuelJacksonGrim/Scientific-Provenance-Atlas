@@ -5,7 +5,7 @@ order: 3
 fills: "behavioral and failure flows"
 depends_on: [Architecture]
 filled_by: both
-last_decision: D-006
+last_decision: D-007
 ---
 
 # Flows
@@ -25,22 +25,25 @@ last_decision: D-006
 flowchart TD
     E[Bibliography entry] --> I{Identifier known?}
     I -->|Printed, contributed or registry-linked| R[Registry record]
-    R -->|Agrees with the citation| OK[resolved]
-    R -->|Different title, nothing else agrees| C[conflicting]
-    R -->|Disagrees| S
-    I -->|No| S[Publisher index, then registry search]
-    S -->|Full title, lead author and year within one| F{Did a printed identifier point elsewhere?}
+    R -->|Title, lead author and year do not contradict| OK[resolved]
+    R -->|Contradicts the citation| S[Publisher index, then registry search]
+    I -->|No| S
+    S -->|One strongest match: full title, lead author, year within one| F{Did a known identifier lead to someone else's work?}
     F -->|No| OK
-    F -->|Yes| C
+    F -->|Yes| O{Who introduced it?}
+    S -->|Several equally strong| A[unresolved: ambiguous, candidates listed]
     S -->|Nothing agrees| U[unresolved, with reason]
-    S -->|Lookup failed twice| L[unresolved: lookup-failed]
+    S -->|A lookup failed twice| P[submission stays pending]
+    O -->|Source| C[conflicting: error kept, correct work linked]
+    O -->|Registry matching| OK2[resolved, matching error noted]
+    O -->|Submission| Q[submission quarantined]
 ```
 
-One `conflicting` reference quarantines the paper and keeps the whole audit. An identifier attached by the registry's own matching never causes a conflict. Exact-year matches win over adjacent years, so a preprint or later edition is not chosen over the cited version when both are found.
+A `conflicting` reference does not exclude the paper; it limits it to `source-verified`. A structured title that differs with nothing else agreeing is also conclusive, even when the cited work is not found; the correct reference is then shown as not established. Contributed identifiers may point out a source's misprint. A search stops at the first source that gives a full title, lead author and exact year, so "strongest" means among the candidates examined.
 
 ## Error flow
 - Temporary failure (rate limit, outage, unrecognised response, spent budget): note the reason in `pending/`, write no receipt, retry on the next ordinary run. The final receipt carries the earlier attempts.
-- Source page missing: broken-links. Source refuses automated readers: admitted as source-verified if the DOI system confirms its location. Contradiction: contaminated-references. Too little evidence: unverified. Do not call an access failure fabrication.
+- Source page missing: broken-links. Source refuses automated readers: admitted as source-verified if the DOI system confirms its location. Error introduced by the submission: contaminated-references. Error in the source: admitted with the error shown. Too little evidence: unverified. Do not call an access failure fabrication.
 - Malformed submission: preserve input and reason, quarantine, continue with the queue. An unexpected error in one submission becomes a pending note and a workflow error annotation. A broken invariant in stored records fails the run.
 - Provider drift: a response missing a required field is refused at once. After each run, field rates are compared with earlier healthy runs before the run is recorded; a drifted run raises an alert and is not recorded.
 - Generated corruption: clean regenerate once, validate again; failure stops publication. Source corruption: do not infer a repair.

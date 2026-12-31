@@ -49,7 +49,7 @@ Scientific-Provenance-Atlas/
 ├── receipts/                 # Content-hash processing ledger
 ├── pending/                  # Temporary failures awaiting retry, with reasons
 ├── diagnostics/              # Source health: detects changes in provider responses
-├── contaminated-references/  # Demonstrable citation/metadata mismatches
+├── contaminated-references/  # Submissions that introduced a wrong reference
 ├── unverified/               # Not enough evidence of identity or provenance
 ├── broken-links/             # Papers whose original source cannot be found
 ├── history/                  # Dated corrections, withdrawals and superseded records
@@ -137,7 +137,7 @@ Each paper is one Markdown file: front matter for programs, then a readable page
     "checked": "<time>",
     "source_access": {"status": "reached"},
     "bibliography": {"completeness": "unestablished", "basis": "<where the list came from>"},
-    "coverage": {"entries": 103, "resolved": 86, "unresolved": 16, "conflicting": 1},
+    "coverage": {"entries": 103, "resolved": 85, "unresolved": 17, "conflicting": 1},
     "references": ["<one result per entry: status, method, identifier, what agreed, or the reason>"]
   }
 }
@@ -158,9 +158,9 @@ flowchart TD
     D -->|Page not found| L[broken-links]
     D -->|Reached| R[Read the bibliography and resolve each entry]
     D -->|Refuses automated readers, DOI location confirmed| R
-    R --> X{Any identifier that contradicts its citation?}
+    R --> X{Did the submission add a wrong identifier?}
     X -->|Yes| K[contaminated-references]
-    X -->|No| G{Full text, source reached, every entry resolved?}
+    X -->|No| G{Full text, source reached, every entry resolved, no error in the source?}
     G -->|Yes| V[verified]
     G -->|No| S[source-verified]
     C -.->|Temporary failure at any step| P[pending: retried on the next run]
@@ -175,11 +175,13 @@ Two tiers are admitted. Both can be browsed and searched, each with its own labe
 
 How the evidence is read:
 
-1. **Missing evidence is not contradictory evidence.** An unresolved reference is listed with its reason and never counts as an error. One identifier that conclusively belongs to a different work moves the paper to `contaminated-references`, with the full audit kept.
+1. **Missing evidence is not contradictory evidence.** An unresolved reference is listed with its reason and never counts as an error. Several equally good matches are listed, and none is chosen.
 2. **A bibliography cannot prove its own completeness.** A list deposited with a registry may leave entries out, so it supports `source-verified` at most. When no list is available, coverage is shown as unknown.
 3. **Separate measurements stay separate.** Having an identifier, being resolved, not being found and a failed lookup are four different counts.
-4. **References without an identifier are looked up** in publisher indexes and registries. A match needs the full title, the lead author and a year within one.
-5. **A quarantined paper may still be real and important.** The label describes a problem in its citations, not its science. A broken link, an access restriction or a missing DOI does not prove fabrication.
+4. **References without an identifier are looked up** in publisher indexes and registries. A match needs the full title, the lead author and a year within one. A known identifier is rejected if its lead author or year contradicts the citation, even when the title agrees.
+5. **A citation error in a real paper is evidence, not a reason to exclude it.** The error stays as published, is named on the paper's page, and is linked to the correct work when that can be established independently. The Atlas never silently corrects a source.
+6. **Every error records where it came from:** the original publication, the submission, or the verification process. Only a wrong identifier introduced by a submission is quarantined.
+7. **A failure to check is not a finding.** If any lookup does not finish, the submission waits in `pending/`. A broken link, an access restriction or a missing DOI does not prove fabrication.
 
 Supported sources: Crossref, DataCite, arXiv, PubMed, Open Library, Internet Archive, and paper pages from NeurIPS, PMLR, JMLR and ACL Anthology.
 

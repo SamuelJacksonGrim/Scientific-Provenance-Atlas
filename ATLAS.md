@@ -3,7 +3,7 @@
 Generated from canonical records; not manually maintained.
 
 - **Verified:** 0 — Identity confirmed, source page reached, and every entry of a full-text bibliography resolved.
-- **Source verified:** 0 — Title, authors, year and original source confirmed. The bibliography is unresolved in part, or its completeness is not established.
+- **Source verified:** 0 — Title, authors, year and original source confirmed. The bibliography is unresolved in part, contains an error of its own, or its completeness is not established.
 
 ## Subjects
 
@@ -38,5 +38,5 @@ Generated from canonical records; not manually maintained.
 
 - [Unverified](unverified/) — 0
 - [Source inaccessible](broken-links/) — 0
-- [Contradicted reference](contaminated-references/) — 0
+- [Contradicted submission](contaminated-references/) — 0
 - [Awaiting retry](pending/) — 0

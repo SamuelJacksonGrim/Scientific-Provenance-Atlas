@@ -36,6 +36,23 @@ class Pages(CabinetCase):
         self.assertIn('href="../subjects/biology.html"', paper)
         self.assertIn("Yes, read from the full text", paper)
         self.assertIn("Not established", (out / "papers" / (paper_id("10.1234/example") + ".html")).read_text())
+    def test_source_error_is_shown_as_printed_beside_the_cited_work(self):
+        from support import arxiv_paper, bib_html, work
+        self.web.arxiv["2001.00003"] = arxiv_paper("2001.00003", "Something else entirely", "Z Stranger", 2019)
+        self.web.html["2001.00001v1"] = bib_html(["B. Writer.", "Cited preprint.", "arXiv:2001.00003, 2019."])
+        self.web.search = [work("10.1234/cited", "Cited preprint", "Writer", year=2019)]
+        self.submit(arxiv_sample())
+        self.process()
+        out, pid = self.build(), paper_id("arXiv:2001.00001")
+        page = (out / "papers" / (pid + ".html")).read_text(encoding="utf-8")
+        for text in ("Errors in the original publication", "arXiv:2001.00003, 2019.", "Something else entirely",
+                     'href="https://doi.org/10.1234/cited"', "has not corrected the source"):
+            self.assertIn(text, page)
+        found = json.loads((out / "search-index.json").read_text())["papers"]
+        self.assertEqual([p["id"] for p in found], [pid])
+        self.assertIn("1 error in the original", found[0]["coverage"])
+        record = (self.root / self.only()["path"]).read_text(encoding="utf-8")
+        self.assertIn("## Errors in the original publication", record)
     def test_exceptions_stay_out_of_search(self):
         self.submit(sample(title="Invented title"))
         self.process()

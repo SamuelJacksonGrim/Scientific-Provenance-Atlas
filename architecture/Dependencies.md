@@ -5,7 +5,7 @@ order: 9
 fills: "dependency hierarchy and import rules"
 depends_on: [Modules, Interfaces]
 filled_by: both
-last_decision: D-006
+last_decision: D-007
 ---
 
 # Dependencies

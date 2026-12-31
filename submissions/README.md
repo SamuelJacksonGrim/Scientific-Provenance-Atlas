@@ -21,13 +21,13 @@ A file merged to main starts the pipeline. The outcome is one of:
 | Outcome | Meaning |
 |---|---|
 | `verified` | Identity confirmed, source page reached, full-text bibliography completely resolved |
-| `source-verified` | Identity and source confirmed. Unresolved references are listed |
+| `source-verified` | Identity and source confirmed. Unresolved references and errors in the original are shown |
 | `unverified` | Not enough evidence. The reason is recorded |
 | `broken-links` | The original source could not be found |
-| `contaminated-references` | Evidence contradicts a stated reference |
+| `contaminated-references` | A reference you supplied contradicts the evidence |
 | `duplicate` | The paper is already in the library |
 | pending | A temporary failure, such as a rate limit. Nothing is decided, and the next run tries again |
 
 Submissions are permanent: never edit or remove one. To correct a submission that was not admitted, add a new file. Changing a paper that was already admitted, including raising it to `verified`, is not automated yet (SPA-021).
 
-`references` entries must match the source. An identifier that contradicts the source or its own registered title quarantines the submission.
+`references` entries must match the source. An identifier that contradicts the source or its own registered title quarantines the submission. The exception is a misprint in the source itself: supplying the correct identifier for that entry is welcome.
