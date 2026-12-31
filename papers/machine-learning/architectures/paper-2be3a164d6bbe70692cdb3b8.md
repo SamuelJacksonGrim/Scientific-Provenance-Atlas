@@ -723,7 +723,7 @@
   "id": "paper-2be3a164d6bbe70692cdb3b8",
   "identifier": "arxiv:2401.04088",
   "mechanisms": [
-    "sparse-computation",
+    "mixture-of-experts",
     "training-efficiency"
   ],
   "reason": "",
@@ -736,6 +736,16 @@
       "reason": "Mixtral uses the Mistral 7B architecture and replaces each feed-forward block with eight routed experts."
     }
   ],
+  "revises": {
+    "kind": "correction",
+    "reason": "Files the paper under mixture of experts, now its own concept within sparse computation.",
+    "submission_sha256": "bd72e9fb013ff3fd80981da2a3e210102907f636a3334ec347538f35079d6c1f"
+  },
+  "revision": {
+    "at": "2026-12-31T22:23:38+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "e21b6a8891b6142d11c6842a96eca96fe98e3a7b13b458002c5fb9c55dd09e5d"
+  },
   "schema_version": 2,
   "source": "https://arxiv.org/abs/2401.04088",
   "state": "verified",
@@ -743,8 +753,8 @@
     "machine-learning/architectures",
     "machine-learning/training-and-optimization"
   ],
-  "submission": "2024-jiang-mixtral.json",
-  "submission_sha256": "bd72e9fb013ff3fd80981da2a3e210102907f636a3334ec347538f35079d6c1f",
+  "submission": "2024-jiang-mixtral-v2.json",
+  "submission_sha256": "007ef2d0969b3c7038c351d6f2097dc20a4c0a125af47b3e84eabb2e10df2bd9",
   "title": "Mixtral of Experts",
   "year": 2024
 }
@@ -805,6 +815,12 @@ Introduces Mixtral 8x7B, a sparse mixture-of-experts language model. At each lay
 33. [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685) — arXiv, identifier stated in the source bibliography
 34. [AGIEval: A Human-Centric Benchmark for Evaluating Foundation Models](https://arxiv.org/abs/2304.06364) — arXiv, identifier stated in the source bibliography
 35. [Mixture-of-Experts with Expert Choice Routing](https://proceedings.neurips.cc/paper/2022/hash/2f00ecd787b432c1d36f3de9800728eb-Abstract-Conference.html) — NeurIPS proceedings, found in the publisher's index by title, lead author and year
+
+## Version 2
+
+- Correction: a contributor's text, tags or links changed; the evidence is unchanged
+- Reason: Files the paper under mixture of experts, now its own concept within sparse computation.
+- Replaces `history/paper-2be3a164d6bbe70692cdb3b8/bd72e9fb013ff3fd80981da2a3e210102907f636a3334ec347538f35079d6c1f.md`, kept unchanged
 
 ## Submitted related research
 

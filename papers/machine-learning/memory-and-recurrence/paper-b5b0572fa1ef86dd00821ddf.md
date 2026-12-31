@@ -375,6 +375,7 @@
   "id": "paper-b5b0572fa1ef86dd00821ddf",
   "identifier": "10.1162/neco.1997.9.8.1735",
   "mechanisms": [
+    "long-short-term-memory",
     "recurrence",
     "gradient-based-learning"
   ],
@@ -382,6 +383,16 @@
   "reason_code": "",
   "references": [],
   "related": [],
+  "revises": {
+    "kind": "correction",
+    "reason": "Adds long short-term memory as its own concept, which the vocabulary did not have when this paper was filed.",
+    "submission_sha256": "2c5ebadfa8a582d628eb090e250673489cb4c48d8470b8bd994da0c94c481a69"
+  },
+  "revision": {
+    "at": "2026-12-31T22:00:22+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "a0ffb7ecdcf192db27db6e8cf1568da234048bf0ab327cd558e1b219de9dcac4"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1162/neco.1997.9.8.1735",
   "state": "source-verified",
@@ -389,8 +400,8 @@
     "machine-learning/memory-and-recurrence",
     "machine-learning/architectures"
   ],
-  "submission": "1997-hochreiter-lstm.json",
-  "submission_sha256": "2c5ebadfa8a582d628eb090e250673489cb4c48d8470b8bd994da0c94c481a69",
+  "submission": "1997-hochreiter-lstm-v2.json",
+  "submission_sha256": "d7aa5ab579f654132ac99996361219c0921aaa150eb780b934db6bc8d2fa43ba",
   "title": "Long Short-Term Memory",
   "year": 1997
 }
@@ -430,9 +441,15 @@ Introduces long short-term memory, a gradient-based recurrent method that holds 
 12. [Dynamics and architecture for neural computation](https://doi.org/10.1016/0885-064x%2888%2990021-0) — Crossref, identifier added by the registry's own matching
 13. [Neurocontrol of nonlinear dynamical systems with Kalman filter trained recurrent networks](https://doi.org/10.1109/72.279191) — Crossref, identifier added by the registry's own matching
 14. [A Local Learning Algorithm for Dynamic Feedforward and Recurrent Networks](https://doi.org/10.1080/09540098908915650) — Crossref, identifier added by the registry's own matching
-15. [A Fixed Size Storage \<i\>O\</i\>(\<i\>n\</i\>\<sup\>3\</sup\>) Time Complexity Learning Algorithm for Fully Recurrent Continually Running Networks](https://doi.org/10.1162/neco.1992.4.2.243) — Crossref, identifier added by the registry's own matching
+15. [A Fixed Size Storage O(n^3) Time Complexity Learning Algorithm for Fully Recurrent Continually Running Networks](https://doi.org/10.1162/neco.1992.4.2.243) — Crossref, identifier added by the registry's own matching
 16. [Learning Complex, Extended Sequences Using the Principle of History Compression](https://doi.org/10.1162/neco.1992.4.2.234) — Crossref, identifier added by the registry's own matching
 17. [LEARNING SEQUENTIAL STRUCTURE WITH THE REAL-TIME RECURRENT LEARNING ALGORITHM](https://doi.org/10.1142/s0129065789000037) — Crossref, identifier added by the registry's own matching
 18. [Induction of Finite-State Languages Using Second-Order Recurrent Networks](https://doi.org/10.1162/neco.1992.4.3.406) — Crossref, identifier added by the registry's own matching
 19. [Generalization of backpropagation with application to a recurrent gas market model](https://doi.org/10.1016/0893-6080%2888%2990007-x) — Crossref, identifier added by the registry's own matching
 20. Williams R. J.. Neural Computation. 4, 491. 1990 — *unresolved: looked up; no agreeing record found*
+
+## Version 2
+
+- Correction: a contributor's text, tags or links changed; the evidence is unchanged
+- Reason: Adds long short-term memory as its own concept, which the vocabulary did not have when this paper was filed.
+- Replaces `history/paper-b5b0572fa1ef86dd00821ddf/2c5ebadfa8a582d628eb090e250673489cb4c48d8470b8bd994da0c94c481a69.md`, kept unchanged

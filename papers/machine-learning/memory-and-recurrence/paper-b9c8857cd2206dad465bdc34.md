@@ -788,6 +788,7 @@
   "id": "paper-b9c8857cd2206dad465bdc34",
   "identifier": "arxiv:1612.00796",
   "mechanisms": [
+    "catastrophic-forgetting",
     "continual-learning",
     "memory-consolidation"
   ],
@@ -795,6 +796,16 @@
   "reason_code": "",
   "references": [],
   "related": [],
+  "revises": {
+    "kind": "correction",
+    "reason": "Adds catastrophic forgetting, the problem this paper is about, as its own concept.",
+    "submission_sha256": "6a6c4e89ba1e0d7063ff3afba448ae9dcb247218411cb9681034cc7e20680326"
+  },
+  "revision": {
+    "at": "2026-12-31T22:08:34+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "3e66d201e4b395720acb0969dd7b43e08493f3fc66e725ee46bc2ce0e7bfc657"
+  },
   "schema_version": 2,
   "source": "https://arxiv.org/abs/1612.00796",
   "state": "source-verified",
@@ -802,8 +813,8 @@
     "machine-learning/memory-and-recurrence",
     "neuroscience"
   ],
-  "submission": "2016-kirkpatrick-catastrophic-forgetting.json",
-  "submission_sha256": "6a6c4e89ba1e0d7063ff3afba448ae9dcb247218411cb9681034cc7e20680326",
+  "submission": "2016-kirkpatrick-catastrophic-forgetting-v2.json",
+  "submission_sha256": "bf70e94e6e5ff293f6b4f141b22df8de2228ee082741b778d54d8b6514fea7c9",
   "title": "Overcoming catastrophic forgetting in neural networks",
   "year": 2016
 }
@@ -871,3 +882,9 @@ Shows that a neural network can keep expertise on earlier tasks while learning n
 40. [Context Tree Switching](https://doi.org/10.1109/dcc.2012.39) — Crossref, found by registry search, then checked by title, lead author and year
 41. [Stably maintained dendritic spines are associated with lifelong memories](https://doi.org/10.1038/nature08577) — Crossref, found by registry search, then checked by title, lead author and year
 42. [Sleep promotes branch-specific formation of dendritic spines after learning](https://doi.org/10.1126/science.1249098) — Crossref, found by registry search, then checked by title, lead author and year
+
+## Version 2
+
+- Correction: a contributor's text, tags or links changed; the evidence is unchanged
+- Reason: Adds catastrophic forgetting, the problem this paper is about, as its own concept.
+- Replaces `history/paper-b9c8857cd2206dad465bdc34/6a6c4e89ba1e0d7063ff3afba448ae9dcb247218411cb9681034cc7e20680326.md`, kept unchanged

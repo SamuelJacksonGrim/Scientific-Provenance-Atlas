@@ -1736,6 +1736,7 @@
   "identifier": "10.1038/nature14539",
   "mechanisms": [
     "representation-learning",
+    "backpropagation",
     "gradient-based-learning"
   ],
   "reason": "",
@@ -1748,6 +1749,16 @@
       "reason": "The review cites long short-term memory in its discussion of recurrent networks."
     }
   ],
+  "revises": {
+    "kind": "correction",
+    "reason": "Adds backpropagation, now its own concept within gradient-based learning.",
+    "submission_sha256": "7dfdb50871782617dd145ba192f717f7fc6ec736ea6c6a449838af5983f2e8ab"
+  },
+  "revision": {
+    "at": "2026-12-31T22:07:29+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "f597152d367ac31271c6761c075a557b450c789fd2b89e600d9874697c395b6c"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1038/nature14539",
   "state": "source-verified",
@@ -1756,8 +1767,8 @@
     "machine-learning/representations-and-tokenization",
     "computer-science"
   ],
-  "submission": "2015-lecun-deep-learning.json",
-  "submission_sha256": "7dfdb50871782617dd145ba192f717f7fc6ec736ea6c6a449838af5983f2e8ab",
+  "submission": "2015-lecun-deep-learning-v2.json",
+  "submission_sha256": "174a13b5465bf7a5bd9e6cb8a885ed729fb071d65cabc1ad3b9a3183a76b3502",
   "title": "Deep learning",
   "year": 2015
 }
@@ -1894,6 +1905,12 @@ Kept as stated in the source. The Atlas has not corrected the source.
 101. [From machine learning to machine reasoning](https://doi.org/10.1007/s10994-013-5335-x) — Crossref, identifier added by the registry's own matching
 102. Vinyals, O., Toshev, A., Bengio, S. & Erhan, D. Show and tell: a neural image caption generator. In Proc. International Conference on Machine Learning http://arxiv.org/abs/1502.03044 (2014). — *conflicting: identifier belongs to a different work*
 103. [Visualizing Data using t-SNE](https://www.jmlr.org/papers/v9/vandermaaten08a.html) — JMLR, found in the publisher's index by title, lead author and year
+
+## Version 2
+
+- Correction: a contributor's text, tags or links changed; the evidence is unchanged
+- Reason: Adds backpropagation, now its own concept within gradient-based learning.
+- Replaces `history/paper-2fbc9ecc14f74b962cbe7563/7dfdb50871782617dd145ba192f717f7fc6ec736ea6c6a449838af5983f2e8ab.md`, kept unchanged
 
 ## Submitted related research
 

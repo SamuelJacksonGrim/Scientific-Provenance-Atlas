@@ -3,42 +3,34 @@
   "providers": {
     "arxiv": {
       "fields": {
-        "author": 96,
-        "id": 96,
-        "title": 96,
-        "year": 96
+        "author": 546,
+        "id": 546,
+        "title": 546,
+        "year": 546
       },
       "parser_version": 1,
-      "samples": 96
+      "samples": 546
     },
     "arxiv-html": {
       "fields": {
-        "entries": 5,
-        "entry_text": 5
+        "entries": 25,
+        "entry_text": 25
       },
       "parser_version": 1,
-      "samples": 5
+      "samples": 25
     },
     "crossref": {
       "fields": {
-        "DOI": 1140,
-        "author": 1039,
-        "title": 1133,
-        "type": 1140,
-        "year": 1094
+        "DOI": 4831,
+        "author": 4296,
+        "title": 4794,
+        "type": 4830,
+        "year": 4655
       },
       "parser_version": 1,
-      "samples": 1140
+      "samples": 4831
     },
     "jmlr-index": {
-      "fields": {
-        "author": 10,
-        "rows": 10
-      },
-      "parser_version": 1,
-      "samples": 10
-    },
-    "neurips-index": {
       "fields": {
         "author": 21,
         "rows": 21
@@ -46,31 +38,39 @@
       "parser_version": 1,
       "samples": 21
     },
-    "openlibrary": {
+    "neurips-index": {
       "fields": {
-        "author": 1,
-        "title": 1,
-        "year": 1
+        "author": 48,
+        "rows": 48
       },
       "parser_version": 1,
-      "samples": 1
+      "samples": 48
+    },
+    "openlibrary": {
+      "fields": {
+        "author": 9,
+        "title": 9,
+        "year": 9
+      },
+      "parser_version": 1,
+      "samples": 9
     },
     "pmlr-index": {
       "fields": {
-        "author": 7,
-        "rows": 7
+        "author": 17,
+        "rows": 17
       },
       "parser_version": 1,
-      "samples": 7
+      "samples": 17
     },
     "publisher-page": {
       "fields": {
-        "author": 1,
-        "title": 1,
-        "year": 1
+        "author": 5,
+        "title": 5,
+        "year": 5
       },
       "parser_version": 1,
-      "samples": 1
+      "samples": 5
     }
   },
   "schema_version": 1
