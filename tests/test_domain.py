@@ -4,7 +4,7 @@ from unittest import mock
 
 from support import SOURCE, sample
 from domain import (MECHANISM_ALIASES, MECHANISMS, SUBJECTS, Rejected, concept_names, coverage, identifier, identity_key, isbn13, load_json,
-                    norm, paper_id, parse_submission, source_url)
+                    norm, paper_id, plain, parse_submission, source_url)
 
 class Identifiers(unittest.TestCase):
     def test_equivalent_forms_share_one_identity(self):
@@ -75,6 +75,12 @@ class Vocabulary(unittest.TestCase):
         self.assertEqual(MECHANISM_ALIASES["content-addressable-memory"], "associative-memory")
         self.assertEqual(MECHANISM_ALIASES["long-term-potentiation"], "synaptic-plasticity")  # a kind is filed under its concept
         self.assertNotIn("long term potentiation", concept_names("synaptic-plasticity"))      # but is not another name for it
+    def test_registry_markup_is_cleaned_for_display_only(self):
+        self.assertEqual(plain("<i>Prom week</i>"), "Prom week")
+        self.assertEqual(plain("<i>O</i>(<i>n</i><sup>3</sup>) Time"), "O(n^3) Time")
+        self.assertEqual(plain('Flicker (<mml:math display="inline"><mml:mfrac><mml:mrow><mml:mn>1</mml:mn></mml:mrow>'
+                               "<mml:mrow><mml:mi>f</mml:mi></mml:mrow></mml:mfrac></mml:math>) noise"), "Flicker (1/f) noise")
+        self.assertEqual(plain("When a < b and c > d, <script>x"), "When a < b and c > d, <script>x")  # not markup we know: left for escaping
     def test_coverage_keeps_measurements_apart(self):
         base = {"source_identifier": None, "registry_link": None}
         c = coverage([{**base, "registry_link": "10.1/x", "status": "unresolved", "reason": "lookup-failed"},

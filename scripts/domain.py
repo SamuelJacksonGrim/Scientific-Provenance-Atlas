@@ -178,6 +178,14 @@ def fold(value):
     value = unicodedata.normalize("NFKD", value.replace("\u200b", "")).casefold().translate(_LETTERS)
     return "".join(c for c in value if not unicodedata.combining(c))
 
+MARKUP = re.compile(r"</?(?:i|em|b|strong|u|tt|sc|scp|sub|sup|inf|span|(?:mml|jats):[a-z]+)(?:\s[^<>]*)?/?>", re.I)
+
+def plain(value):
+    """A registry title as a reader should see it. Records keep the title exactly as the registry gave it."""
+    value = re.sub(r"<mml:mfrac>.*?</mml:mfrac>", lambda m: re.sub(r"</mml:mrow>\s*<mml:mrow>", "/", m[0]), str(value), flags=re.S)
+    value = re.sub(r"<sup>\s*(?=\d)", "^", value, flags=re.I)
+    return " ".join(MARKUP.sub("", value).split())
+
 def norm(value):
     return " ".join("".join(c if c.isalnum() else " " for c in fold(value)).split())
 

@@ -38,20 +38,11 @@ held-out                52  0.75   0.73      0.71     0.74
 
 ```text
                          n  first  recall@5  nDCG@10  precision
-development             51  0.94   0.93      0.93     0.93
-held-out                52  0.94   0.96      0.94     0.92
+development             51  0.94   0.93      0.93     0.94
+held-out                52  0.94   0.96      0.94     0.91
   identifier             6  1.00   1.00      1.00     1.00
-  title                 10  1.00   1.00      0.99     0.95
+  title                 10  1.00   1.00      0.99     0.90
   author                10  0.90   1.00      0.96     0.97
-  typo                  10  1.00   1.00      0.98     0.90
-  partial                8  0.75   0.91      0.90     0.99
-  number                 6  1.00   1.00      0.91     1.00
-  topic                 19  1.00   0.97      0.96     0.96
-  question               8  0.75   0.62      0.65     0.75
-  homonym                6  1.00   1.00      0.97     0.81
-  synonym                8  0.88   0.88      0.86     0.77
-  opposing               4  1.00   0.88      0.90     0.88
-  none                   8  1.00   1.00      1.00     1.00
 ```
 
 nDCG@10 by step, development / held-out: baseline 0.67 / 0.71, ranked search 0.87 / 0.90, concepts and word endings 0.93 / 0.94. The coverage thresholds were compared over 30 settings on the development half; the score barely moved, so the original values stayed.
@@ -62,27 +53,29 @@ Still missed: everyday paraphrases whose words no record contains. "How do birds
 
 `measure_discovery.py` compares Elegant Einstein's suggestions with links the library already knows but did not use to make them.
 
-Interim, on the 50 papers filed so far in a live trial, 2026-12-31:
+All 61 papers, live trial, 2026-12-31:
 
 ```text
 All known links
-  papers             50
-  linked pairs       47
-  found              0.52
-  found by chance    0.09
-  suggestions        188
-  already linked     0.24
-  papers with none   1
-  most repeated      10
-  by                 BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
+  papers             61
+  linked pairs       68
+  found              0.53
+  found by chance    0.07
+  suggestions        242
+  already linked     0.26
+  papers with none   2
+  most repeated      11
+  by                 Hopfield Networks is All You Need
 Citations only
-  papers             50
-  linked pairs       39
-  found              0.44
-  found by chance    0.08
-  suggestions        188
-  already linked     0.17
-  papers with none   1
-  most repeated      10
-  by                 BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
+  papers             61
+  linked pairs       60
+  found              0.49
+  found by chance    0.07
+  suggestions        242
+  already linked     0.21
+  papers with none   2
+  most repeated      11
+  by                 Hopfield Networks is All You Need
 ```
+
+Citations only is the fairer figure. Showing up to 8 or 10 suggestions was tried on 58 papers and did not raise it. The misses are mostly citations of general tools, such as an optimizer, between papers that share no concept.

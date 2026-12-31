@@ -171,6 +171,7 @@
     "scaling-laws": {"label": "Scaling laws", "aliases": [], "names": ["scaling law"], "kinds": ["allometric-scaling"]},
     "selective-attention": {"label": "Selective attention (perception)", "aliases": [], "names": ["selective attention"], "kinds": ["visual-attention"], "related": ["working-memory"]},
     "self-organization": {"label": "Self-organization", "aliases": [], "kinds": ["self-assembly"]},
+    "short-term-memory": {"label": "Short-term memory", "aliases": ["immediate-memory"], "kinds": ["chunking"], "related": ["working-memory", "selective-attention"]},
     "sparse-coding": {"label": "Sparse coding", "aliases": ["sparse-representation"], "broader": ["representation-learning"], "related": ["sparse-computation"]},
     "sparse-computation": {"label": "Sparse computation", "aliases": ["conditional-computation"], "broader": ["training-efficiency"]},
     "step-by-step-reasoning": {"label": "Step-by-step reasoning", "aliases": [], "names": ["CoT"], "kinds": ["chain-of-thought"]},
@@ -178,6 +179,6 @@
     "tokenization": {"label": "Tokenization", "aliases": [], "names": ["tokenizer"], "kinds": ["subword-segmentation", "byte-pair-encoding"], "related": ["representation-learning"]},
     "training-efficiency": {"label": "Training efficiency", "aliases": ["compute-efficiency"], "related": ["scaling-laws"]},
     "word-embeddings": {"label": "Word embeddings", "aliases": ["word-vectors"], "kinds": ["word2vec"], "broader": ["representation-learning"]},
-    "working-memory": {"label": "Working memory", "aliases": [], "kinds": ["short-term-memory", "chunking"]}
+    "working-memory": {"label": "Working memory", "aliases": []}
   }
 }

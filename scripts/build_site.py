@@ -4,7 +4,7 @@ import json
 import shutil
 
 from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, SUBJECTS, VOCAB, concept_names,
-                    paper_id, read_pending, source_url)
+                    paper_id, plain, read_pending, source_url)
 from discovery import connections, reason_label
 from index import concepts, groups, search_text, slug
 
@@ -79,7 +79,7 @@ def subject_crumbs(tag):
 
 def wrong_identifier(e):
     at = e["belongs_to"]
-    return esc(e["identifier"]) + " belongs to " + href(source_url(at["identifier"]), at["title"])
+    return esc(e["identifier"]) + " belongs to " + href(source_url(at["identifier"]), plain(at["title"]))
 
 def source_errors(r):
     """What the publication got wrong, shown as printed beside what was independently established."""
@@ -91,7 +91,7 @@ def source_errors(r):
         out += '<h3>Reference %d</h3><dl class="facts">' % ref["index"]
         rows = [("Original citation", esc(ref["citation"]))]
         rows += [("Wrong identifier", wrong_identifier(e) + ". " + esc(VOCAB["error_locations"][e["stated_in"]] + ".")) for e in ref["errors"] if e["origin"] == "source"]
-        rows += [("Correct reference", href(work["source"], work["title"]) + ". " + esc(
+        rows += [("Correct reference", href(work["source"], plain(work["title"])) + ". " + esc(
             "%s. %s." % (work["provider"], VOCAB["reference_methods"][work["method"]])) if work else "Not established")]
         out += "".join("<div><dt>" + k + "</dt><dd>" + v + "</dd></div>" for k, v in rows) + "</dl>"
     return out and ('<section class="notice"><h2>Errors in the original publication</h2><p>These were inherited from the source, not introduced by the Atlas. '
@@ -108,7 +108,7 @@ def reference_item(r, verified_ids):
             for d in r.get("unconfirmed_identifiers", []))
     if r["status"] == "resolved":
         target = paper_id(r["identifier"])
-        body = href(r["source"], r["title"])
+        body = href(r["source"], plain(r["title"]))
         if target in verified_ids:
             body += " · " + href(target + ".html", "Atlas record")
         if "title" not in r["agreed"] and r["citation"]:

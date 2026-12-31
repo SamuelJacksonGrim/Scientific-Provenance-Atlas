@@ -203,7 +203,7 @@ function whyConnected(link, labels) {
   const from = "“" + link.from.title + "”", kind = link.reason.kind;
   if (kind === "cites") return "Cited by " + from + ".";
   if (kind === "cited-by") return "Cites " + from + ".";
-  return labels[kind] + " with " + from + ": " + link.reason.text;
+  return (kind === "citation" ? "Citation link" : labels[kind]) + " with " + from + ": " + link.reason.text;
 }
 if (typeof module !== "undefined") module.exports = { fold, terms, edits, exactIdentifier, search, connected, whyConnected };
 

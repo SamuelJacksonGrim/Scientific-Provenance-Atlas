@@ -43,6 +43,7 @@ Generated from canonical records; not manually maintained.
 - [Entropy](_indexes/mechanisms/entropy.md) — 2
 - [Gradient-based learning](_indexes/mechanisms/gradient-based-learning.md) — 2
 - [Information processing](_indexes/mechanisms/information-processing.md) — 2
+- [Learning](_indexes/mechanisms/learning.md) — 4
 - [Memory consolidation](_indexes/mechanisms/memory-consolidation.md) — 1
 - [Pattern formation](_indexes/mechanisms/pattern-formation.md) — 1
 - [Predictive processing](_indexes/mechanisms/predictive-processing.md) — 1

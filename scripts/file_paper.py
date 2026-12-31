@@ -9,7 +9,7 @@ import re
 import traceback
 
 from domain import (RECORD_SCHEMA, ROOT, VOCAB, Pending, Rejected, digest, json_write, load_json,
-                    paper_id, parse_submission, record_read, source_url)
+                    paper_id, plain, parse_submission, record_read, source_url)
 from verify import Verifier
 
 MAX_SUBMISSION = 1_000_000
@@ -38,11 +38,11 @@ def source_error_lines(references):
                 continue
             out += ["- Reference %d, original citation: %s" % (r["index"], md(r["citation"])),
                     "  - Identifier `%s` belongs to: %s (%s)" % (
-                        e["identifier"].replace("`", ""), md(e["belongs_to"]["title"]),
+                        e["identifier"].replace("`", ""), md(plain(e["belongs_to"]["title"])),
                         VOCAB["error_locations"][e["stated_in"]].lower())]
             work = r.get("cited_work")
             out.append("  - Correct reference: [%s](%s), established by %s" % (
-                md(work["title"]), work["source"], work["provider"]) if work
+                md(plain(work["title"])), work["source"], work["provider"]) if work
                 else "  - The correct reference has not been established")
     if out:
         out = ["## Errors in the original publication", "",
@@ -74,7 +74,7 @@ def record_write(path, data):
             for r in audit["references"]:
                 if r["status"] == "resolved":
                     lines.append("%d. [%s](%s) — %s, %s" % (
-                        r["index"], md(r["title"]), r["source"], r["provider"],
+                        r["index"], md(plain(r["title"])), r["source"], r["provider"],
                         VOCAB["reference_methods"][r["method"]].lower()))
                 else:
                     lines.append("%d. %s — *%s: %s*" % (
