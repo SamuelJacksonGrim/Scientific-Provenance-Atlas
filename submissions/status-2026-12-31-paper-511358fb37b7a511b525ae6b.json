@@ -1,0 +1,30 @@
+{
+  "authors": [
+    "Craig W. Reynolds"
+  ],
+  "contribution": "Animates flocks, herds and schools by simulating each animal as an independent actor that responds to what it perceives nearby. The motion of the whole flock results from many simple individual behaviors.",
+  "identifier": "10.1145/37402.37406",
+  "mechanisms": [
+    "collective-motion"
+  ],
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1103/physrevlett.75.1226",
+      "kind": "shared-method",
+      "reason": "Both simulate group motion through individuals that respond to nearby neighbors."
+    }
+  ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "a67528b6da9831005674c83c757185172892b35a1e2502ed84d18c2fc9822866"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "biology/collective-behavior",
+    "computer-science"
+  ],
+  "title": "Flocks, herds and schools: A distributed behavioral model",
+  "year": 1987
+}

@@ -1,0 +1,29 @@
+{
+  "authors": [
+    "J. S. Bell"
+  ],
+  "contribution": "Shows that no theory which adds local hidden variables to quantum mechanics can reproduce all of its statistical predictions for separated, correlated particles, which turns the Einstein-Podolsky-Rosen argument into a testable inequality.",
+  "identifier": "10.1103/physicsphysiquefizika.1.195",
+  "mechanisms": [
+    "quantum-entanglement"
+  ],
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1103/physrev.47.777",
+      "kind": "related-finding",
+      "reason": "Bell examines the situation described by Einstein, Podolsky and Rosen and derives what completing the theory with local variables would require."
+    }
+  ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "f8eb08c54939ae8fa7cafad1db4dd1627a45f58791bab72b09faa189601eb050"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "physics/quantum-mechanics"
+  ],
+  "title": "On the Einstein Podolsky Rosen paradox",
+  "year": 1964
+}

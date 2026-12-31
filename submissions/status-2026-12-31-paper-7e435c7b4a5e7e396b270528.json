@@ -1,0 +1,35 @@
+{
+  "authors": [
+    "IAIN D. COUZIN",
+    "JENS KRAUSE",
+    "RICHARD JAMES",
+    "GRAEME D. RUXTON",
+    "NIGEL R. FRANKS"
+  ],
+  "contribution": "Presents a self-organizing model of animal groups moving in three dimensions. Small changes in individual interactions produce sharp changes in group behavior, and the previous shape of the group affects what it does next.",
+  "identifier": "10.1006/jtbi.2002.3065",
+  "mechanisms": [
+    "collective-motion",
+    "self-organization"
+  ],
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1098/rstb.1952.0012",
+      "kind": "proposed-analogy",
+      "reason": "In both models, structure at the level of the whole arises from local interactions. The mechanisms differ: moving animals here, reacting and diffusing chemicals in Turing."
+    }
+  ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "08601e445766fc5a25028024e6c5d9f491448d1c396731a7b9802bc745ab0ead"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "biology/collective-behavior",
+    "biology/self-organization"
+  ],
+  "title": "Collective Memory and Spatial Sorting in Animal Groups",
+  "year": 2002
+}

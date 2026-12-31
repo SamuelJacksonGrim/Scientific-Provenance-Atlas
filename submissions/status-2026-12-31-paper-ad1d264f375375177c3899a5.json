@@ -1,0 +1,27 @@
+{
+  "authors": [
+    "Geoffrey B. West",
+    "James H. Brown",
+    "Brian J. Enquist"
+  ],
+  "contribution": "Derives the three-quarter power law that relates metabolic rate to body size. The model describes transport through branching, space-filling networks that minimize dissipated energy and end in tubes of a fixed size.",
+  "identifier": "10.1126/science.276.5309.122",
+  "mechanisms": [
+    "network-topology",
+    "energy-minimization"
+  ],
+  "references": [],
+  "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "b7036f23169f771f8d60f5135a6685b3f962792c9d7917cc7f6f8fca21829bed"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "biology",
+    "physics"
+  ],
+  "title": "A General Model for the Origin of Allometric Scaling Laws in Biology",
+  "year": 1997
+}

@@ -1,0 +1,24 @@
+{
+  "authors": [
+    "Jeffrey L. Elman"
+  ],
+  "contribution": "Represents time through its effect on processing. A network feeds its hidden state back to itself, which gives it a dynamic memory, and its internal representations come to reflect the structure of the sequences it learns, including word classes.",
+  "identifier": "10.1207/s15516709cog1402_1",
+  "mechanisms": [
+    "recurrence"
+  ],
+  "references": [],
+  "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "41efa4d01cd21a9363275ae1a11c85f9c83c21e451b5eab3859c854d21e41e78"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "cognitive-science",
+    "machine-learning/memory-and-recurrence"
+  ],
+  "title": "Finding Structure in Time",
+  "year": 1990
+}

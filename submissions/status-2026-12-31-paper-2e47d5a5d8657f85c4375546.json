@@ -1,0 +1,25 @@
+{
+  "authors": [
+    "A. Einstein",
+    "B. Podolsky",
+    "N. Rosen"
+  ],
+  "contribution": "Argues that the wave function does not give a complete description of physical reality. Uses two systems that have interacted, where measuring one allows a quantity of the other to be predicted without disturbing it.",
+  "identifier": "10.1103/physrev.47.777",
+  "mechanisms": [
+    "quantum-entanglement"
+  ],
+  "references": [],
+  "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "3180781121e27571cd023f0e706f51ef36b05d9b41479610ad5ba37d26176c88"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "physics/quantum-mechanics"
+  ],
+  "title": "Can Quantum-Mechanical Description of Physical Reality Be Considered Complete?",
+  "year": 1935
+}

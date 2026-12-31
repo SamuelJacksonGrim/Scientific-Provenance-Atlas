@@ -1,0 +1,26 @@
+{
+  "authors": [
+    "Karl Friston"
+  ],
+  "contribution": "Reviews several theories of brain function from the perspective of a proposed free-energy principle, and suggests that optimizing one quantity, value or its complement surprise, runs through each of them.",
+  "identifier": "10.1038/nrn2787",
+  "mechanisms": [
+    "predictive-processing",
+    "energy-minimization"
+  ],
+  "references": [],
+  "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "f3f3cf589cc877c8e6c6679babc0905a3a486e1899e94be7b241cf93c32cff67"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "neuroscience",
+    "cognitive-science",
+    "information-theory"
+  ],
+  "title": "The free-energy principle: a unified brain theory?",
+  "year": 2010
+}

@@ -1,0 +1,34 @@
+{
+  "authors": [
+    "James L. McClelland",
+    "Bruce L. McNaughton",
+    "Randall C. O'Reilly"
+  ],
+  "contribution": "Proposes that the hippocampus stores new memories quickly and replays them, while the neocortex changes slowly to find structure across experiences. Interleaved learning protects existing knowledge from disruption.",
+  "identifier": "10.1037/0033-295x.102.3.419",
+  "mechanisms": [
+    "memory-consolidation",
+    "catastrophic-forgetting",
+    "synaptic-plasticity"
+  ],
+  "references": [],
+  "related": [
+    {
+      "identifier": "arxiv:1612.00796",
+      "kind": "proposed-analogy",
+      "reason": "Both address how learning something new can avoid destroying earlier knowledge: through two interacting brain systems here, and by protecting important weights in Kirkpatrick et al."
+    }
+  ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "2750af0db283d6b068e1e3804abaf746b6114c40cc238782691276c534fd7818"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "neuroscience",
+    "cognitive-science"
+  ],
+  "title": "Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory.",
+  "year": 1995
+}

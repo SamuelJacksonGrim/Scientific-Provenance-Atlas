@@ -1,0 +1,30 @@
+{
+  "authors": [
+    "Rajesh P. N. Rao",
+    "Dana H. Ballard"
+  ],
+  "contribution": "Models visual processing as a hierarchy in which feedback carries predictions of lower-level activity and feedforward connections carry the remaining errors. Trained on natural images, the model shows simple-cell-like receptive fields and extra-classical surround effects.",
+  "identifier": "10.1038/4580",
+  "mechanisms": [
+    "predictive-processing"
+  ],
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1038/nrn2787",
+      "kind": "related-finding",
+      "reason": "Both describe perception as a hierarchy that reduces prediction error."
+    }
+  ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "7502976e4e83795fa9865527ad5442186bb5bf630cc75f29832f975c7dc53617"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "neuroscience"
+  ],
+  "title": "Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects",
+  "year": 1999
+}

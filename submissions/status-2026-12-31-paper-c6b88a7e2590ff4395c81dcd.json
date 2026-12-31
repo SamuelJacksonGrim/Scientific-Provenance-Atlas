@@ -1,0 +1,24 @@
+{
+  "authors": [
+    "E. W. Dijkstra"
+  ],
+  "contribution": "Gives constructions for two problems on graphs: the tree of minimum total length that connects all nodes, and the path of minimum total length between two given nodes.",
+  "identifier": "10.1007/bf01386390",
+  "mechanisms": [
+    "graph-search"
+  ],
+  "references": [],
+  "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "aa462bf953c37a1a8685a5972ef6d2dd28110dd23e9129a7cfc68efb6606cd76"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "computer-science/algorithms",
+    "mathematics"
+  ],
+  "title": "A note on two problems in connexion with graphs",
+  "year": 1959
+}

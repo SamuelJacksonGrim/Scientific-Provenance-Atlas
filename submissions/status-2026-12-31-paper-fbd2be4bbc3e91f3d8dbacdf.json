@@ -1,0 +1,25 @@
+{
+  "authors": [
+    "C. E. Shannon"
+  ],
+  "contribution": "Develops a mathematical theory of communication: defines the entropy of an information source and the capacity of a channel, and relates the two to the limits of reliable transmission.",
+  "identifier": "10.1002/j.1538-7305.1948.tb01338.x",
+  "mechanisms": [
+    "entropy",
+    "information-processing"
+  ],
+  "references": [],
+  "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "29305c8615b63cf324440dcffc40099c4386537663880ed563d2f18e2065807b"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "information-theory",
+    "mathematics"
+  ],
+  "title": "A Mathematical Theory of Communication",
+  "year": 1948
+}

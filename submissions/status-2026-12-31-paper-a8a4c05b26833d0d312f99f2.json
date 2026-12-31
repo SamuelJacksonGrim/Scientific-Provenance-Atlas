@@ -1,0 +1,24 @@
+{
+  "authors": [
+    "Anne M. Treisman",
+    "Garry Gelade"
+  ],
+  "contribution": "Proposes that people register separate visual features, such as color and orientation, early and in parallel, and that focused attention is needed to combine them into one perceived object.",
+  "identifier": "10.1016/0010-0285(80)90005-5",
+  "mechanisms": [
+    "selective-attention"
+  ],
+  "references": [],
+  "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "93d2b83991fde716dc463223fa1ab226f415075200286c1e37e962f258b9a6c7"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "cognitive-science"
+  ],
+  "title": "A feature-integration theory of attention",
+  "year": 1980
+}

@@ -1,0 +1,25 @@
+{
+  "authors": [
+    "Alan Mathison Turing"
+  ],
+  "contribution": "Suggests that chemical substances reacting together and diffusing through tissue can account for the main phenomena of morphogenesis. Random disturbances to an unstable uniform state grow into pattern.",
+  "identifier": "10.1098/rstb.1952.0012",
+  "mechanisms": [
+    "pattern-formation",
+    "self-organization"
+  ],
+  "references": [],
+  "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "9a6c0672fbde4f6f5e920ecb444f57b28a4d3acfdb4736caee331ed92caff890"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "biology/self-organization",
+    "mathematics"
+  ],
+  "title": "The chemical basis of morphogenesis",
+  "year": 1952
+}

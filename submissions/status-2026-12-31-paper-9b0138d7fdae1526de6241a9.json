@@ -1,0 +1,30 @@
+{
+  "authors": [
+    "George A. Miller"
+  ],
+  "contribution": "Reviews limits on how much information people can receive, process and remember in tasks of absolute judgment and immediate memory. Describes how recoding input into chunks stretches the limit.",
+  "identifier": "10.1037/h0043158",
+  "mechanisms": [
+    "short-term-memory",
+    "information-processing"
+  ],
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1002/j.1538-7305.1948.tb01338.x",
+      "kind": "shared-method",
+      "reason": "Uses information measured in bits to describe the capacity of human judgment."
+    }
+  ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "77fd17f1a79e316ca49de7400bd566321c03de27f0052c0eee18fce1840d457f"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "cognitive-science"
+  ],
+  "title": "The magical number seven, plus or minus two: Some limits on our capacity for processing information.",
+  "year": 1956
+}

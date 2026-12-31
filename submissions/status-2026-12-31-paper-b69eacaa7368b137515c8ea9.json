@@ -1,0 +1,24 @@
+{
+  "authors": [
+    "Richard P. Feynman"
+  ],
+  "contribution": "Asks whether computers can simulate physics exactly. Feynman argues that a classical computer cannot efficiently imitate quantum systems in general, and proposes computing elements that are themselves quantum mechanical. This is an argument, not a proven complexity bound.",
+  "identifier": "10.1007/bf02650179",
+  "mechanisms": [
+    "information-processing"
+  ],
+  "references": [],
+  "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "a12565922a3d4be28e7e9e4ec2b66bdf39688fb4e12aa49e7f093b1d2e1113dd"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "physics/quantum-mechanics",
+    "computer-science"
+  ],
+  "title": "Simulating physics with computers",
+  "year": 1982
+}

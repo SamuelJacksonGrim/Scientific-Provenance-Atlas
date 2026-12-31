@@ -1,0 +1,26 @@
+{
+  "authors": [
+    "Bruno A. Olshausen",
+    "David J. Field"
+  ],
+  "contribution": "Shows that a learning algorithm seeking sparse codes for natural images develops localized, oriented, bandpass receptive fields like those of simple cells in the primary visual cortex.",
+  "identifier": "10.1038/381607a0",
+  "mechanisms": [
+    "sparse-coding",
+    "representation-learning"
+  ],
+  "references": [],
+  "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "39397fdd7d5cfb73f0863d0a339558b13604e6a9e9796310d3e5c8789072692f"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "neuroscience",
+    "information-theory"
+  ],
+  "title": "Emergence of simple-cell receptive field properties by learning a sparse code for natural images",
+  "year": 1996
+}

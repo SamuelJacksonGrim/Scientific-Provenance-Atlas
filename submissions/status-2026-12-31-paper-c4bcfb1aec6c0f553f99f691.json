@@ -1,0 +1,29 @@
+{
+  "authors": [
+    "N. Bohr"
+  ],
+  "contribution": "Replies to Einstein, Podolsky and Rosen under the same title. Argues that their criterion of physical reality is ambiguous when applied to quantum phenomena, and that complementarity lets the quantum description meet every reasonable demand of completeness.",
+  "identifier": "10.1103/physrev.48.696",
+  "mechanisms": [
+    "quantum-entanglement"
+  ],
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1103/physrev.47.777",
+      "kind": "contradiction",
+      "reason": "Bohr rejects the conclusion of Einstein, Podolsky and Rosen that the quantum-mechanical description is incomplete."
+    }
+  ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "7552022908bbf0a02a0d43dd30d849e91661f70c7712067f65163f8d6aea0bba"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "physics/quantum-mechanics"
+  ],
+  "title": "Can Quantum-Mechanical Description of Physical Reality be Considered Complete?",
+  "year": 1935
+}

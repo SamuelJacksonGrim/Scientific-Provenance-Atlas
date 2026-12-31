@@ -1,0 +1,26 @@
+{
+  "authors": [
+    "J J Hopfield"
+  ],
+  "contribution": "Describes a network of many simple, equivalent units whose collective dynamics act as a content-addressable memory: a complete stored pattern is recovered from a large enough part of it.",
+  "identifier": "10.1073/pnas.79.8.2554",
+  "mechanisms": [
+    "associative-memory",
+    "energy-minimization"
+  ],
+  "references": [],
+  "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "58b6a14dec9b948483a0ccd35c90d47603543c38d41794b75063755961dc13b7"
+  },
+  "schema_version": 3,
+  "subjects": [
+    "neuroscience",
+    "machine-learning/memory-and-recurrence",
+    "physics"
+  ],
+  "title": "Neural networks and physical systems with emergent collective computational abilities.",
+  "year": 1982
+}
