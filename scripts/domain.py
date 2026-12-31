@@ -13,7 +13,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD_SCHEMA = 2
-SUBMISSION_SCHEMAS = (1, 2)
+SUBMISSION_SCHEMAS = (1, 2, 3)  # 3 adds `revises`
 
 def _registry(name):
     data = json.loads((ROOT / "registry" / name).read_text(encoding="utf-8"))
@@ -76,7 +76,7 @@ class Rejected(Exception):
     """A final outcome for this submission. `code` is a registered rejection reason."""
     def __init__(self, reason, state="unverified", code="invalid-submission", audit=None):
         super().__init__(reason)
-        if state not in EXCEPTIONS or code not in VOCAB["rejection_reasons"]:
+        if state not in EXCEPTIONS or code not in (*VOCAB["rejection_reasons"], *VOCAB["revision_refusals"]):
             raise ValueError("Unregistered rejection: " + state + "/" + code)
         self.state, self.code, self.audit = state, code, audit
 
@@ -210,7 +210,9 @@ def json_write(path, data):
 # --- submissions -----------------------------------------------------------------------------
 
 FIELDS = {"schema_version", "identifier", "title", "authors", "year", "subjects", "mechanisms",
-          "contribution", "references", "related"}
+          "contribution", "references", "related", "revises"}
+# What a contributor states about a paper, in the order a reader sees it.
+HISTORY_FIELDS = ("identifier", "title", "authors", "year", "subjects", "mechanisms", "contribution", "references", "related")
 
 def _string(data, field, limit=500):
     value = data.get(field)
@@ -267,7 +269,22 @@ def parse_submission(raw):
             raise Rejected("Invalid related-paper entry or relationship kind")
         result["related"].append({"identifier": identifier(_string(rel, "identifier")),
                                   "kind": rel["kind"], "reason": _string(rel, "reason", 2000)})
+    if "revises" in s:
+        result["revises"] = _revises(s["revises"], version)
     return result
+
+def _revises(change, version):
+    if version < 3 or not isinstance(change, dict) or set(change) - {"submission_sha256", "kind", "reason", "lowers_tier"}:
+        raise Rejected("Invalid revision: `revises` needs schema version 3, and submission_sha256, kind and reason")
+    out = {"submission_sha256": _string(change, "submission_sha256"), "kind": _string(change, "kind"),
+           "reason": _string(change, "reason", 2000)}
+    if not re.fullmatch(r"[0-9a-f]{64}", out["submission_sha256"]) or out["kind"] not in VOCAB["revision_kinds"]:
+        raise Rejected("Invalid revision: unknown version ID or kind")
+    if "lowers_tier" in change:
+        if change["lowers_tier"] is not True or out["kind"] != "reverification":
+            raise Rejected("Invalid revision: lowers_tier may only be true, on a reverification")
+        out["lowers_tier"] = True
+    return out
 
 # --- canonical records -----------------------------------------------------------------------
 
@@ -291,6 +308,20 @@ def scan(root=ROOT):
             item["path"] = path.relative_to(root).as_posix()
             records.append(item)
     return records
+
+def read_history(root=ROOT):
+    """Paper ID -> its superseded versions, oldest first, and the revisions that were refused."""
+    out = {}
+    for folder in sorted(p for p in (root / "history").glob("*") if p.is_dir()):
+        versions = [{**record_read(p), "path": p.relative_to(root).as_posix()} for p in folder.glob("*.md")]
+        refused = [{**json.loads(p.read_text(encoding="utf-8")), "path": p.relative_to(root).as_posix()}
+                   for p in folder.glob("refused-*.json")]
+        out[folder.name] = {"versions": sorted(versions, key=version_number),
+                            "refused": sorted(refused, key=lambda r: (r["at"], r["submission_sha256"]))}
+    return out
+
+def version_number(record):
+    return record.get("revision", {}).get("number", 1)
 
 def read_pending(root=ROOT):
     return [json.loads(p.read_text(encoding="utf-8")) for p in sorted((root / "pending").glob("*.json"))]

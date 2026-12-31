@@ -17,6 +17,7 @@ Python standard library only; Node is needed only for the browser-search tests, 
 | A provider, host, limit or venue volume | `registry/sources.json` |
 | Identifier or title comparison rules | `scripts/domain.py`, and `site/assets/search.js` for the browser copy |
 | What counts as evidence | `scripts/verify.py` |
+| What a revision may change | `scripts/revise.py` |
 | Search ranking | `site/assets/search.js`; run `python tests/measure_retrieval.py` before and after |
 | Links between papers | `scripts/discovery.py`; run `python tests/measure_discovery.py` before and after |
 | A parser for one provider | `scripts/sources.py`; raise its `parser_version` in the registry |
@@ -27,7 +28,7 @@ Read README.md and ATLAS.md before adding research. For automation changes, star
 
 Submit a new JSON file using submissions/template.json.example. Supply the real title, author list and year as the registry gives them, the identifier, a contribution and explained relationships. The verifier reads the bibliography from the source, so `references` is optional: use it to supply an identifier the source omits. Do not guess, substitute a plausible citation, or label speculation as a demonstrated mechanism. Use relationship kinds citation, shared-method, related-finding, contradiction, or proposed-analogy. Citation relationships should actually occur in the bibliography; use other kinds otherwise.
 
-Do not manually manufacture records, receipts, pending notes, `diagnostics/`, cabinet.tsv or generated indexes. Keep submissions immutable and retain failed evidence. Never elevate a rejected paper by editing its state. Correct by resubmitting; substantive changes to accepted records require a reviewed correction mechanism (not automated in v0.1).
+Do not manually manufacture records, receipts, pending notes, `history/`, `diagnostics/`, cabinet.tsv or generated indexes. Keep submissions immutable and retain failed evidence. Never elevate a rejected paper by editing its state. To correct, reverify or retry anything already processed, add a new submission with `revises` ([how](submissions/README.md#correcting-a-paper)); never edit a record, a submission or `history/`.
 
 A source audit checks metadata, accessibility and available bibliography, not truth, replication or novelty. Crossref deposited references can omit items from the published text; label that limitation. arXiv verification uses versioned HTML where available. An idea may still be worth investigating when its source cannot be confirmed.
 

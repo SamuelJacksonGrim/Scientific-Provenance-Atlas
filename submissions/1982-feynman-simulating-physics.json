@@ -13,7 +13,7 @@
   "mechanisms": [
     "information-processing"
   ],
-  "contribution": "Asks whether computers can simulate physics exactly. Argues that a classical computer cannot efficiently imitate quantum systems in general, and proposes computing elements that are themselves quantum mechanical.",
+  "contribution": "Asks whether computers can simulate physics exactly. Feynman argues that a classical computer cannot efficiently imitate quantum systems in general, and proposes computing elements that are themselves quantum mechanical. This is an argument, not a proven complexity bound.",
   "references": [],
   "related": []
 }

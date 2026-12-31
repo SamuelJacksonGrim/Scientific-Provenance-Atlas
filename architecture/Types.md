@@ -5,7 +5,7 @@ order: 5
 fills: "domain vocabulary and closed sets"
 depends_on: [Contracts]
 filled_by: both
-last_decision: D-009
+last_decision: D-010
 ---
 
 # Types — shared language
@@ -24,6 +24,8 @@ last_decision: D-009
 | VerificationEvidence | Identity, provider, source access, bibliography basis and completeness, coverage, per-reference results |
 | Reference | One entry in a publication's bibliography, with its status, method or reason, and the fields that agreed |
 | Coverage | Separate counts over a bibliography: entries, printed identifiers, registry links, resolved, conflicting, ambiguous, not found, lookup failed, registry matching errors. Null when no bibliography is available |
+| Revision | A submission with `revises`: the version ID it replaces, a RevisionKind and a reason |
+| VersionId | SHA-256 of the submission a version was filed from. Shown on the paper's page |
 | PendingNote | Attempts and reasons for a submission with no final outcome |
 | SourceHealth | Per-provider field rates from healthy runs, plus recent drift alerts |
 | Relation | Target identifier, RelationKind and explanation; provenance/evidence of assertion kept explicit |
@@ -40,7 +42,8 @@ last_decision: D-009
 ## Closed vocabularies
 
 - ProvenanceState: `verified`, `source-verified` (admitted); `unverified`, `broken-links`, `contaminated-references` (exceptions).
-- ReceiptOutcome: ProvenanceState plus `duplicate`; duplicate is not a provenance state. Pending is not an outcome.
+- ReceiptOutcome: ProvenanceState plus `duplicate` and `revision-refused`, which are not provenance states. Pending is not an outcome.
+- RevisionKind: `correction`, `reverification`, `resubmission`. RevisionRefusal: listed in the registry.
 - ReferenceStatus: `resolved`, `unresolved`, `conflicting`.
 - ReferenceMethod: `source-identifier` (printed by the source), `registry-link` (added by the registry's own matching), `contributor-identifier`, `publisher-index`, `registry-search`.
 - ReferenceReason: `not-found`, `lookup-failed`, `ambiguous`, `title-mismatch`, `author-mismatch`, `year-mismatch`, `identifier-not-registered`, `identifier-conflict`, `malformed-entry`.

@@ -5,7 +5,7 @@ order: 8
 fills: "ownership and implementation map"
 depends_on: [Interfaces]
 filled_by: both
-last_decision: D-009
+last_decision: D-010
 ---
 
 # Modules
@@ -17,7 +17,8 @@ last_decision: D-009
 | Source adapters | scripts/sources.py | one parser per provider, producing one record shape; no admission decisions |
 | Drift diagnostics | scripts/drift.py, diagnostics/ | required fields, field-rate baseline, alerts |
 | Verification | scripts/verify.py | comparison rules, per-reference results, tier decision |
-| Filing | scripts/file_paper.py | deduplication, canonical records, receipts, pending notes; atomic staging still open |
+| Revision | scripts/revise.py | order of revisions, stale checks, what a correction may change, tier rule; writes nothing |
+| Filing | scripts/file_paper.py | deduplication, canonical records, superseded versions, receipts, pending notes; atomic staging still open |
 | Projection | scripts/index.py | scan canonical records, cabinet and index cards, search documents, concept export |
 | Elegant Einstein: discovery | scripts/discovery.py | observed, declared and suggested links between admitted papers; read-only |
 | Integrity | scripts/validate.py and build_site.check_site | independent validation, input/output invariants, link checks |

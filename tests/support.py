@@ -16,7 +16,7 @@ from transport import AccessRefused, NotFound  # noqa: E402
 
 MAIN, REF = "10.1234/example", "10.1234/reference"
 DRAWERS = ("papers", "submissions", "receipts", "pending", "diagnostics", "unverified", "broken-links",
-           "contaminated-references", "site/assets", "assets")
+           "contaminated-references", "history", "site/assets", "assets")
 
 def work(doi, title="Example paper", family="Example", given="A", year=2020, **extra):
     return {"DOI": doi, "title": [title], "author": [{"given": given, "family": family}],

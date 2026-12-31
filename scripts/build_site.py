@@ -3,10 +3,10 @@ import html
 import json
 import shutil
 
-from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, SUBJECTS, VOCAB, concept_names,
-                    paper_id, plain, read_pending, source_url)
+from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, Rejected, SUBJECTS, VOCAB, concept_names,
+                    paper_id, plain, read_history, read_pending, source_url)
 from discovery import connections, reason_label
-from index import concepts, groups, search_text, slug
+from index import changes, concepts, groups, search_text, slug
 
 STATES = VOCAB["provenance_states"]
 # No inline script or style is generated, so none is allowed.
@@ -26,6 +26,10 @@ def plural(n, word):
     return "%d %s%s" % (n, word, "" if n == 1 else "s")
 
 def coverage_text(r):
+    text = reference_text(r)
+    return "Retraction notice found · " + text if r.get("retraction_notice_found") else text
+
+def reference_text(r):
     """Reader-facing coverage. Unknown stays unknown; the list's own completeness is stated."""
     audit = r.get("audit")
     if not audit:
@@ -187,9 +191,35 @@ def connections_section(r, papers, links):
                 "references. A prompt to look, not an established link.</p>" + connection_list(guesses, papers))
     return out
 
-def paper_body(r, papers, links):
+def version_history(r, kept):
+    """Every version, newest first, with what changed and why. Nothing here is searchable."""
+    chain = [*kept["versions"], r]
+    out = "<h2>Version history</h2>"
+    for i in range(len(chain) - 1, 0, -1):
+        new, old = chain[i], chain[i - 1]
+        out += "<h3>Version %d · %s</h3><p><strong>%s.</strong> %s</p>" % (
+            i + 1, esc(new["revision"]["at"][:10]), esc(VOCAB["revision_kinds"][new["revises"]["kind"]].split(":")[0]), esc(new["revises"]["reason"]))
+        rows = "".join("<div><dt>%s</dt><dd><p>Before: %s</p><p>After: %s</p></dd></div>" % tuple(map(esc, c)) for c in changes(old, new))
+        out += '<dl class="facts">' + rows + "</dl>" if rows else '<p class="meta">Checked again with the same result.</p>'
+    out += "<h3>Version 1 · %s</h3><p>First filed.</p>" % esc(chain[0]["audit"]["checked"][:10]) if len(chain) > 1 else "<p>Not revised since it was filed.</p>"
+    out += '<p class="meta">Current version ID, needed to propose a correction: <code>%s</code></p>' % esc(r["submission_sha256"])
+    if kept["refused"]:
+        out += "<h3>Proposed changes that were not accepted</h3><ul class=\"links\">" + "".join(
+            "<li>%s: %s<p>%s</p><p>Its stated reason: %s</p></li>" % (
+                esc(x["at"][:10]), esc(VOCAB["revision_refusals"].get(x["reason_code"], x["reason_code"].replace("-", " ").capitalize()) + "."),
+                esc(x["reason"]), esc(x["revises"]["reason"])) for x in reversed(kept["refused"])) + "</ul>"
+    return out
+
+def retraction_found(r, kept):
+    """Date of a retraction notice found after this record's evidence was gathered, else None."""
+    return max((x["at"][:10] for x in kept["refused"] if x["reason_code"] == "retracted" and x["at"] >= r["audit"]["checked"]), default=None)
+
+def paper_body(r, papers, links, kept):
     body = '<p class="lede">' + esc(", ".join(r.get("authors", []))) + (" · " + esc(r["year"]) if r.get("year") else "") + "</p>"
     body += '<p class="meta">' + badge(r["state"]) + " " + esc(coverage_text(r)) + "</p>"
+    if r.get("retraction_notice_found"):
+        body += ('<section class="notice"><h2>Retraction notice found</h2><p>A check on %s found a retraction or withdrawal notice '
+                 "in the registry. The record and its history are kept.</p></section>" % esc(r["retraction_notice_found"]))
     if r.get("source"):
         body += "<p>" + href(r["source"], "Open original source", "button") + "</p>"
     if r.get("subjects"):
@@ -206,7 +236,7 @@ def paper_body(r, papers, links):
     if r["state"] not in ADMITTED:
         return body + source_errors(r) + (audit_section(r, papers) if r.get("audit") else "")
     body += connections_section(r, papers, links.get(r["id"], []))
-    return body + source_errors(r) + audit_section(r, papers)
+    return body + source_errors(r) + audit_section(r, papers) + version_history(r, kept)
 
 def concept_facts(tag, by_mechanism):
     """Exact names, kinds, broader, narrower and related concepts are different relations and are labelled apart."""
@@ -218,6 +248,14 @@ def concept_facts(tag, by_mechanism):
             ("Related", go(RELATED[tag]))]
     rows = "".join("<div><dt>" + k + "</dt><dd>" + v + "</dd></div>" for k, v in rows if v)
     return '<dl class="facts">' + rows + "</dl>" if rows else ""
+
+def since_admitted(r, papers):
+    """An old refusal stays on record, but a reader should know the paper got in later."""
+    try:
+        now = papers.get(paper_id(r["identifier"])) if r.get("identifier") else None
+    except Rejected:
+        now = None
+    return "<p>Admitted since: " + href("papers/" + now["id"] + ".html", now["title"]) + "</p>" if now else ""
 
 def subject_tree(found, parent="", prefix=""):
     depth = parent.count("/") + 1 if parent else 0
@@ -258,20 +296,25 @@ def verification_page():
               "which is not a complete retraction service.</p>")
 
 def build(root, records, out):
+    records = list(records)
     out.mkdir(parents=True)
     for d in ("papers", "subjects", "mechanisms"):
         (out / d).mkdir()
     for name in ("site/assets/style.css", "site/assets/search.js", "assets/interdisciplinary-map.svg",
                  "assets/associative-discovery.svg"):
         shutil.copyfile(root / name, out / name.rsplit("/", 1)[1])
+    pending, history = read_pending(root), read_history(root)
+    for i, r in enumerate(records):  # derived for display and the catalog; the stored record is not changed
+        found = retraction_found(r, history[r["id"]]) if r["state"] in ADMITTED and r["id"] in history else None
+        if found:
+            records[i] = {**r, "retraction_notice_found": found}
     papers, links = connections(records)
-    pending = read_pending(root)
     def write(name, title, body, **kw):
         (out / name).write_text(page(title, body, "../" if "/" in name else "", **kw), encoding="utf-8")
 
     for r in records:
         crumbs = subject_crumbs(r["subjects"][0]) if r["state"] in ADMITTED else [("exceptions.html", "Exceptions")]
-        write("papers/" + r["id"] + ".html", r["title"], paper_body(r, papers, links), crumbs=crumbs)
+        write("papers/" + r["id"] + ".html", r["title"], paper_body(r, papers, links, history.get(r["id"], {"versions": [], "refused": []})), crumbs=crumbs)
 
     by_subject, by_mechanism = groups(records, "subjects"), groups(records, "mechanisms")
     write("subjects.html", "Subjects", "<p>A paper is filed once and can appear under several subjects.</p>"
@@ -301,7 +344,7 @@ def build(root, records, out):
     body = "<p>Not admitted to the library. Submissions and evidence are preserved.</p>"
     for state in EXCEPTIONS:
         body += "<h2>" + esc(STATES[state]["label"]) + "</h2><p>" + esc(STATES[state]["meaning"]) + "</p>"
-        body += "".join(card(r) for r in records if r["state"] == state) or '<p class="meta">None.</p>'
+        body += "".join(card(r) + since_admitted(r, papers) for r in records if r["state"] == state) or '<p class="meta">None.</p>'
     body += ("<h2>Awaiting retry</h2><p>A temporary failure stopped the check. These are not rejections, and they are "
              "tried again on the next run.</p>")
     body += "".join('<article class="card"><h3>%s</h3><p>%s</p><p class="meta">%s, last on %s</p></article>' % (

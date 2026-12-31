@@ -5,7 +5,7 @@ order: 99
 fills: "consequential architectural decisions"
 depends_on: []
 filled_by: both
-last_decision: D-009
+last_decision: D-010
 ---
 
 # DecisionLog
@@ -92,3 +92,13 @@ Append-only reasons, not a task journal. Supersede rather than rewrite. Dates be
 - **Alternatives:** One flat alias list, as before. It treated a mixture of experts as another name for sparse computation.
 - **Reason:** Relationships between concepts cannot be weighed until each concept is defined. All tags accepted earlier are still accepted, except that narrower ones may now have their own entry.
 - **Affects:** registry/vocabulary.json, domain, index, search.js, discovery, tests/retrieval.
+
+### D-010 — How is a filed record corrected, upgraded or retried?
+- **Date:** 2026-12-31
+- **Decided by:** owner required a correction mechanism before the collection grows; the rules below were chosen by the implementer within SPA-021 and C-03
+- **Status:** active
+- **Decision:** A revision is a new submission naming the version it replaces by content hash. Corrections carry evidence over; reverifications gather it again; resubmissions retry a refused entry. Superseded versions are kept unchanged in `history/`, linked by hash. Refused revisions stay visible. Review happens where every other change is reviewed: in Git, before the submission reaches main.
+- **Alternatives:** Edit records in place and rely on Git history (readers and the validator would not see it). Let the newest check always win (one blocked page would strip a tier that was properly earned). Store only differences (an old version could not be read or checked on its own).
+- **Reason:** Provenance must not change silently in either direction, and an earlier finding is evidence too.
+- **Affects:** C-03 to C-03c, submission schema 3, history/, receipts, validation, paper pages.
+- **Not decided:** withdrawing a paper from the library, for example after a retraction. Until then a retraction notice is shown and the paper stays (SPA-060).

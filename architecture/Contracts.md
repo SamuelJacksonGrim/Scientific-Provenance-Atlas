@@ -5,7 +5,7 @@ order: 4
 fills: "guarantees and authority"
 depends_on: [Architecture, Flows]
 filled_by: both
-last_decision: D-009
+last_decision: D-010
 ---
 
 # Contracts — constitution
@@ -23,6 +23,9 @@ Normative design constraints. Existing gaps are tracked in TODO; documenting a r
 | C-02c | A temporary failure decides nothing. It is recorded with its reason and never produces a receipt. This includes any reference left without a result because a lookup did not finish. A failed alternative lookup is tolerated only where stronger evidence already establishes the reference; Flows lists the two cases. |
 | C-02d | A reference found by searching needs the full title, the lead author and a year within one. A subtitle may be missing if the year matches exactly. A similar title, title alone, or a shared co-author never resolves a reference. |
 | C-03 | Original submissions and audit outcomes are immutable. Correct by explicit revisions/supersession, preserve prior evidence. A derived repair may never invent content or promote a record. |
+| C-03a | A revision is a new submission that names the exact version it revises by content hash. One based on a version that is no longer current is refused. The replaced version is kept byte for byte, and the new one stores its hash. Paper IDs and receipts never change. |
+| C-03b | A `correction` changes only what a contributor wrote and carries the stored evidence over untouched, so it cannot change provenance. Anything that depends on evidence needs a `reverification`, a complete fresh check. It may raise the tier on evidence; it lowers the tier only when the revision says so. |
+| C-03c | A refused revision leaves the record as it is and stays visible on the paper's page with its reason and evidence. A retraction notice found by a later check is shown wherever the paper appears. |
 | C-04 | One primary subject drawer; other subject/mechanism memberships are links. Controlled canonical labels and aliases have one authority. Unknown or ambiguous labels require explicit resolution; no silent taxonomy mutation. |
 | C-05 | Relations are typed, directional where appropriate, explained and traceable. Citation requires bibliography evidence; analogy, shared method, related finding and contradiction are not citation or agreement. |
 | C-06 | Derived maps, indexes, graph, catalog and HTML are rebuildable and read-only to consumers. Verified search excludes exceptions, history and work ledger. Do not treat projection as authority. |

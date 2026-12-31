@@ -61,8 +61,9 @@ All known links
   linked pairs       68
   found              0.53
   found by chance    0.07
-  suggestions        242
-  already linked     0.26
+  recall@5           0.46
+  suggestions        243
+  precision@5        0.26
   papers with none   2
   most repeated      11
   by                 Hopfield Networks is All You Need
@@ -71,11 +72,12 @@ Citations only
   linked pairs       60
   found              0.49
   found by chance    0.07
-  suggestions        242
-  already linked     0.21
+  recall@5           0.42
+  suggestions        243
+  precision@5        0.21
   papers with none   2
   most repeated      11
   by                 Hopfield Networks is All You Need
 ```
 
-Citations only is the fairer figure. Showing up to 8 or 10 suggestions was tried on 58 papers and did not raise it. The misses are mostly citations of general tools, such as an optimizer, between papers that share no concept.
+"Found" divides by at most five links per paper, because a list holds five. It is not conventional recall, which is reported below it (owner audit). Citations only is the fairer half. Showing up to 8 or 10 suggestions was tried on 58 papers and did not raise it. The misses are mostly citations of general tools, such as an optimizer, between papers that share no concept.

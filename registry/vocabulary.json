@@ -32,7 +32,18 @@
       "meaning": "A reference supplied with the submission contradicts the available evidence. This is an error in the submission, not in the paper."
     }
   },
-  "receipt_only_outcomes": ["duplicate"],
+  "receipt_only_outcomes": ["duplicate", "revision-refused"],
+  "revision_kinds": {
+    "correction": "Correction: a contributor's text, tags or links changed; the evidence is unchanged",
+    "reverification": "Reverification: checked again against the sources",
+    "resubmission": "Resubmission of an entry that was not admitted"
+  },
+  "revision_refusals": {
+    "stale-revision": "It was based on an earlier version of the record",
+    "nothing-changed": "It changed nothing",
+    "needs-reverification": "It changed facts that need a fresh check against the sources",
+    "tier-would-lower": "The fresh check found less support than the current record has"
+  },
   "relation_kinds": {
     "citation": "Citation",
     "shared-method": "Shared method",
@@ -93,7 +104,7 @@
     "identity-not-found", "identity-incomplete", "title-mismatch", "author-mismatch", "year-mismatch",
     "retracted", "source-inaccessible", "unsafe-destination", "source-response-invalid",
     "reference-not-in-source", "reference-not-registered", "reference-contradicted",
-    "citation-not-in-source"
+    "citation-not-in-source", "nothing-to-revise"
   ],
   "pending_reasons": {
     "rate-limited": "The provider asked us to slow down",

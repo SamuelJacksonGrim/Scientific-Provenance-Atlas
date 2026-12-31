@@ -33,6 +33,22 @@ def search_text(r):
             "mechanisms": list(dict.fromkeys(t for m in mechanisms for t in [m, *BROADER[m]])),  # for the filter
             "concept_names": [n for m in mechanisms for n in concept_names(m)]}
 
+def changes(old, new):
+    """What a reader would notice between two versions: [(field, before, after)]. Derived, never stored."""
+    listed = lambda names: lambda values: ", ".join(names[v] for v in values) or "none"
+    show = {"subjects": ("Subjects", listed(SUBJECTS)),
+            "mechanisms": ("Mechanisms", listed({k: MECHANISMS[v]["label"] for k, v in MECHANISM_ALIASES.items()})),
+            "contribution": ("Contribution", str), "title": ("Title", str), "authors": ("Authors", ", ".join),
+            "year": ("Year", str), "identifier": ("Identifier", str),
+            "references": ("Supplied references", lambda v: str(len(v))),
+            "related": ("Stated relations", lambda v: "; ".join("%s: %s" % (VOCAB["relation_kinds"][r["kind"]], r["identifier"]) for r in v) or "none"),
+            "state": ("Provenance", lambda v: VOCAB["provenance_states"][v]["label"])}
+    out = [(label, text(old[f]), text(new[f])) for f, (label, text) in show.items() if old[f] != new[f]]
+    found = lambda r: r["audit"]["coverage"] and "%d of %d" % (r["audit"]["coverage"]["resolved"], r["audit"]["coverage"]["entries"]) or "unknown"
+    if found(old) != found(new):
+        out.append(("References resolved", found(old), found(new)))
+    return out
+
 def concepts():
     """The concept vocabulary as search needs it."""
     return [{"tag": t, "label": e["label"], "names": concept_names(t), "kinds": [k.replace("-", " ") for k in e.get("kinds", [])],

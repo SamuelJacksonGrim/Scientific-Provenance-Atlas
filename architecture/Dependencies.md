@@ -5,7 +5,7 @@ order: 9
 fills: "dependency hierarchy and import rules"
 depends_on: [Modules, Interfaces]
 filled_by: both
-last_decision: D-009
+last_decision: D-010
 ---
 
 # Dependencies
@@ -26,7 +26,8 @@ last_decision: D-009
 | transport, drift | domain |
 | sources | domain, transport, drift |
 | verify | domain, sources, transport |
-| file_paper | domain, verify |
+| revise | domain |
+| file_paper | domain, revise, verify |
 | index, validate | domain |
 | discovery | domain, index |
 | build_site | domain, discovery, index |

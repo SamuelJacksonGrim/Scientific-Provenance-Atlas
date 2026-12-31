@@ -6,7 +6,7 @@ state it wrote. Shares only the domain language with the modules it checks.
 import json
 
 from domain import (ADMITTED, RECORD_SCHEMA, ROOT, SUBJECTS, VOCAB, cited_identities, coverage, digest, identity_key, norm,
-                    paper_id, parse_submission, read_pending, scan, source_url)
+                    paper_id, parse_submission, read_history, read_pending, scan, source_url)
 
 def fail(message, where):
     raise ValueError(message + ": " + where)
@@ -72,6 +72,49 @@ def check_admitted(r, path):
     if not path.startswith("papers/" + r["subjects"][0] + "/") or r["subjects"][0] not in SUBJECTS:
         fail("Paper is not in its primary subject drawer", path)
 
+def drawer_path(r):
+    return "papers/%s/%s.md" % (r["subjects"][0], r["id"])
+
+def check_history(root, live):
+    """Every version of a paper is present, unedited and in order. Returns superseded versions and refusals by hash."""
+    past, refusals = {}, {}
+    for pid, kept in read_history(root).items():
+        if pid not in live:
+            fail("History belongs to no paper in the library", pid)
+        older = {v["submission_sha256"]: v for v in kept["versions"]}
+        newer = live[pid]
+        while newer.get("revision"):
+            change, link = newer["revises"], newer["revision"]
+            old = older.pop(change["submission_sha256"], None)
+            if old is None:
+                fail("A superseded version is missing", newer["path"])
+            raw = (root / old["path"]).read_bytes()
+            if digest(raw) != link["supersedes_record_sha256"] or old["path"] != "history/%s/%s.md" % (pid, change["submission_sha256"]):
+                fail("A superseded version was changed", old["path"])
+            if old["id"] != pid or link["number"] != old.get("revision", {}).get("number", 1) + 1:
+                fail("Version numbers are not in order", newer["path"])
+            carried = ("audit", "state", "references", "identifier")
+            if change["kind"] == "correction" and any(newer[f] != old[f] for f in carried):
+                fail("A correction changed evidence or provenance", newer["path"])
+            if ADMITTED.index(newer["state"]) > ADMITTED.index(old["state"]) and not change.get("lowers_tier"):
+                fail("A revision lowered the tier without saying so", newer["path"])
+            check_admitted(old, drawer_path(old))
+            past[old["submission_sha256"]] = newer = old
+        if older:
+            fail("A version in history is not linked from the paper", pid)
+        for r in kept["refused"]:
+            if r["path"] != "history/%s/refused-%s.json" % (pid, r["submission_sha256"]) or r["paper_id"] != pid:
+                fail("Invalid refused revision", r["path"])
+            if r["reason_code"] not in {*VOCAB["rejection_reasons"], *VOCAB["revision_refusals"]}:
+                fail("Refused revision lacks a registered reason", r["path"])
+            refusals[r["submission_sha256"]] = r
+    for r in live.values():
+        if bool(r.get("revision")) != (r.get("revises", {}).get("kind") in ("correction", "reverification")):
+            fail("Revision link and version number disagree", r["path"])
+        if r.get("revision") and r["revises"]["submission_sha256"] not in past:
+            fail("A superseded version is missing", r["path"])
+    return past, refusals
+
 def validate(root=ROOT, generated=True):
     records = scan(root)
     ids, identities, by_path = set(), set(), {}
@@ -102,16 +145,24 @@ def validate(root=ROOT, generated=True):
                 check_reference(ref, path)
             if r["audit"]["coverage"] != coverage(r["audit"]["references"]):
                 fail("Exception audit does not follow from its references", path)
+    live = {r["id"]: r for r in records if r["state"] in ADMITTED}
+    past, refusals = check_history(root, live)
+    versions = {**past, **{r["submission_sha256"]: r for r in live.values()}}
     finished = set()
     for p in (root / "receipts").glob("*.json"):
         receipt = json.loads(p.read_text(encoding="utf-8"))
         token, name = receipt["submission_sha256"], receipt["submission"]
         if receipt.get("schema_version") != RECORD_SCHEMA:
             fail("Unsupported receipt schema version", p.name)
-        if p.stem != token or receipt["record"] not in by_path:
+        # A receipt is never rewritten, so it still names where a paper was when it was filed.
+        outcome = receipt["state"]
+        r = (versions.get(token) if outcome in ADMITTED else live.get(receipt["paper_id"]) if outcome == "duplicate"
+             else refusals.get(token) if outcome == "revision-refused" else by_path.get(receipt["record"]))
+        if p.stem != token or r is None:
             fail("Invalid receipt", p.name)
+        if outcome in ADMITTED and (r["state"] != outcome or receipt["record"] != drawer_path(r)):
+            fail("Record/receipt mismatch", p.name)
         finished.add(token)
-        r = by_path[receipt["record"]]
         raw = submission_bytes(root, name)
         # Submissions are immutable. Keep them permanently, including duplicates.
         if raw is None or digest(raw) != token:
@@ -120,8 +171,10 @@ def validate(root=ROOT, generated=True):
             for key, value in parse_submission(raw).items():
                 if r.get(key) != value:
                     fail("Record differs from its audited submission: " + key, name)
-        if receipt["state"] == "duplicate" and r["state"] not in ADMITTED:
-            fail("Duplicate receipt points outside the library", name)
+        if outcome == "revision-refused" and parse_submission(raw).get("revises") != r["revises"]:
+            fail("Refused revision differs from its submission", name)
+    if set(past) | set(refusals) != {t for t in finished if t in past or t in refusals}:
+        fail("History has an entry without a receipt", "history")
     for note in read_pending(root):
         raw = submission_bytes(root, note["submission"])
         if note["submission_sha256"] in finished or raw is None or digest(raw) != note["submission_sha256"]:

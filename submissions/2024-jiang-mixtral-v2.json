@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "identifier": "arXiv:2401.04088",
+  "title": "Mixtral of Experts",
+  "authors": [
+    "Albert Q. Jiang",
+    "Alexandre Sablayrolles",
+    "Antoine Roux",
+    "Arthur Mensch",
+    "Blanche Savary",
+    "Chris Bamford",
+    "Devendra Singh Chaplot",
+    "Diego de las Casas",
+    "Emma Bou Hanna",
+    "Florian Bressand",
+    "Gianna Lengyel",
+    "Guillaume Bour",
+    "Guillaume Lample",
+    "Lélio Renard Lavaud",
+    "Lucile Saulnier",
+    "Marie-Anne Lachaux",
+    "Pierre Stock",
+    "Sandeep Subramanian",
+    "Sophia Yang",
+    "Szymon Antoniak",
+    "Teven Le Scao",
+    "Théophile Gervet",
+    "Thibaut Lavril",
+    "Thomas Wang",
+    "Timothée Lacroix",
+    "William El Sayed"
+  ],
+  "year": 2024,
+  "subjects": [
+    "machine-learning/architectures",
+    "machine-learning/training-and-optimization"
+  ],
+  "mechanisms": [
+    "mixture-of-experts",
+    "training-efficiency"
+  ],
+  "contribution": "Introduces Mixtral 8x7B, a sparse mixture-of-experts language model. At each layer a router sends every token to two of eight feed-forward experts, so a token has access to 47B parameters while using 13B during inference.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "arXiv:2310.06825",
+      "kind": "shared-method",
+      "reason": "Mixtral uses the Mistral 7B architecture and replaces each feed-forward block with eight routed experts."
+    }
+  ],
+  "revises": {
+    "submission_sha256": "bd72e9fb013ff3fd80981da2a3e210102907f636a3334ec347538f35079d6c1f",
+    "kind": "correction",
+    "reason": "Files the paper under mixture of experts, now its own concept within sparse computation."
+  }
+}

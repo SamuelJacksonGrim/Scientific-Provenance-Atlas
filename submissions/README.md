@@ -28,6 +28,26 @@ A file merged to main starts the pipeline. The outcome is one of:
 | `duplicate` | The paper is already in the library |
 | pending | A temporary failure, such as a rate limit. Nothing is decided, and the next run tries again |
 
-Submissions are permanent: never edit or remove one. To correct a submission that was not admitted, add a new file. Changing a paper that was already admitted, including raising it to `verified`, is not automated yet (SPA-021).
+Submissions are permanent: never edit or remove one. To change something already processed, add a new file as described below.
 
 `references` entries must match the source. An identifier that contradicts the source or its own registered title quarantines the submission. The exception is a misprint in the source itself: supplying the correct identifier for that entry is welcome.
+
+## Correcting a paper
+
+Copy the paper's current submission to a new file, make your changes, set `schema_version` to 3 and add `revises`:
+
+```json
+"revises": {
+  "submission_sha256": "<current version ID, shown at the end of the paper's page>",
+  "kind": "correction",
+  "reason": "<what was wrong or missing>"
+}
+```
+
+| Kind | Use it to | What happens |
+|---|---|---|
+| `correction` | Change the contribution, subjects, mechanisms or related papers | The evidence and tier carry over. No source is contacted |
+| `reverification` | Check the paper again, supply references, or raise it to `verified` | A complete fresh check. If it finds less support, the record stands, unless you add `"lowers_tier": true` |
+| `resubmission` | Retry an entry that was not admitted. Use the version ID of the refused submission | Ordinary admission. The old entry stays on record |
+
+The replaced version is kept in `history/`. If someone revised the paper first, yours is refused as stale: start again from the new current version. A refused proposal does not change the paper, and it is shown on the paper's page with its reason.

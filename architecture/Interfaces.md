@@ -5,7 +5,7 @@ order: 7
 fills: "module contracts and plug points"
 depends_on: [Types, Contracts]
 filled_by: both
-last_decision: D-009
+last_decision: D-010
 ---
 
 # Interfaces — plug points
@@ -21,6 +21,7 @@ Names below identify boundaries, not yet necessarily formal Python Protocols. Ex
 | Observe | response fields → accepted or Pending; run → alerts | drift.Monitor → adapters, filing | C-02c, C-09 |
 | Audit | candidate → (state, audit), Rejected or Pending | Verifier.verify → filing | C-02–C-02d, C-05 |
 | Classify | tags + registry → validated labels or refusal | domain.parse_submission; aliases applied by index.groups | C-04 |
+| Revise | current record + revision → (state, audit) or Rejected | revise.revise → filing | C-03a–C-03c |
 | File | candidate + outcome → record and receipt, or pending note | file_paper.process → repository | C-01–C-04 |
 | Validate | repository/artifact → pass or nonzero failure | validate.validate/build_site.check_site → pipeline | C-06, C-07 |
 | Project | validated canonical records → cabinet/index/catalog/graph | index.generate/build_site.build → site | C-05, C-06 |

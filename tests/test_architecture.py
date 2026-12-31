@@ -12,7 +12,8 @@ ALLOWED = {
     "drift": {"domain"},
     "sources": {"domain", "transport", "drift"},
     "verify": {"domain", "sources", "transport"},
-    "file_paper": {"domain", "verify"},
+    "revise": {"domain"},
+    "file_paper": {"domain", "revise", "verify"},
     "index": {"domain"},
     "discovery": {"domain", "index"},
     "build_site": {"domain", "discovery", "index"},
@@ -64,7 +65,7 @@ class Workflows(unittest.TestCase):
         text = (SOURCE / ".github/workflows/atlas.yml").read_text(encoding="utf-8")
         add = re.search(r"git add -- (.*)", text).group(1).split()
         self.assertLessEqual({"papers", "receipts", "pending", "diagnostics", "unverified", "broken-links",
-                              "contaminated-references", "_indexes", "cabinet.tsv", "ATLAS.md"}, set(add))
+                              "contaminated-references", "history", "_indexes", "cabinet.tsv", "ATLAS.md"}, set(add))
     def test_branch_checks_cannot_write(self):
         text = (SOURCE / ".github/workflows/check.yml").read_text(encoding="utf-8")
         self.assertNotIn("write", text)

@@ -45,7 +45,7 @@ class Submissions(unittest.TestCase):
         del short["references"], short["related"]
         self.assertEqual(parse_submission(json.dumps(short).encode())["references"], [])
     def test_unknown_version_and_labels_fail_closed(self):
-        for change, code in ((dict(schema_version=3), "invalid-submission"), (dict(subjects=["astrology"]), "unknown-subject"),
+        for change, code in ((dict(schema_version=99), "invalid-submission"), (dict(subjects=["astrology"]), "unknown-subject"),
                              (dict(mechanisms=["vibes"]), "unknown-mechanism"), (dict(extra=1), "invalid-submission"),
                              (dict(related=[{"identifier": "10.1234/x", "kind": [], "reason": "r"}]), "invalid-submission")):
             with self.assertRaises(Rejected) as caught:

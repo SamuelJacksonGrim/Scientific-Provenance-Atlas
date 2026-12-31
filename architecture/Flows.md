@@ -5,7 +5,7 @@ order: 3
 fills: "behavioral and failure flows"
 depends_on: [Architecture]
 filled_by: both
-last_decision: D-009
+last_decision: D-010
 ---
 
 # Flows
@@ -55,7 +55,30 @@ An identifier stated by the source or the contributor is never skipped: if it ca
 - Provider drift: a response missing a required field is refused at once. After each run, field rates are compared with earlier healthy runs before the run is recorded; a drifted run raises an alert and is not recorded.
 - Generated corruption: clean regenerate once, validate again; failure stops publication. Source corruption: do not infer a repair.
 - Concurrent main changes: retry bounded against current main, never force-push. Stale publication refusal and crash-consistent record/receipt staging are still planned (SPA-016, SPA-034).
-- Corrections: new immutable evidence and explicit revision/supersession path (planned). Do not overwrite accepted content ad hoc.
+- Corrections: see [Revision flow](#revision-flow). Never edit a record, a submission or a file in `history/`.
+
+## Revision flow
+
+```mermaid
+flowchart TD
+    S[New submission with revises] --> K{Kind?}
+    K -->|resubmission| N[Names a refused entry, then ordinary admission]
+    K -->|correction or reverification| C{Names the current version?}
+    C -->|No| X[Refused as stale]
+    C -->|Yes, correction| T{Only contributor text, tags or links changed?}
+    T -->|No| X2[Refused, with the reason]
+    T -->|Yes| A[New version, same evidence and tier]
+    C -->|Yes, reverification| V[Complete fresh check]
+    V -->|Same or more support| B[New version, new evidence]
+    V -->|Less support, not declared| X2
+    V -->|Temporary failure| P[Pending; the record stands]
+    A --> H[Old version moved to history, linked by hash]
+    B --> H
+    X --> D[Record stands; refusal kept and shown]
+    X2 --> D
+```
+
+Revisions of one paper submitted together are applied in the order they name each other, whatever their file names.
 
 ## Triggers
 Research/build-input paths and manual dispatch only. TODO/AGENTS/root README/architecture documents do not trigger publication unless changed alongside actual build inputs. No recurring audit.

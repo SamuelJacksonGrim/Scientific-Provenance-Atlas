@@ -52,7 +52,7 @@ Scientific-Provenance-Atlas/
 ├── contaminated-references/  # Submissions that introduced a wrong reference
 ├── unverified/               # Not enough evidence of identity or provenance
 ├── broken-links/             # Papers whose original source cannot be found
-├── history/                  # Dated corrections, withdrawals and superseded records
+├── history/                  # Superseded versions and refused revisions, by paper ID
 ├── scripts/                  # Verification, filing, indexing, validation, site build
 ├── tests/                    # Offline deterministic tests and recorded fixtures
 ├── .github/workflows/        # Submission and Pages workflow; branch checks
@@ -124,7 +124,7 @@ flowchart TD
 - **Drawers:** Store each paper once. Cross-list it through indexes, never by copying the record into multiple folders.
 - **Index cards:** A short description and link per paper, grouped by subject or mechanism. Generate these from records, not by maintaining multiple competing catalogs.
 - **Filing map:** `cabinet.tsv` maps stable unique IDs to repository-relative paths. IDs survive a move or rename.
-- **History:** Correct the live record and preserve what changed, when and why. Do not silently erase a failed verification or a withdrawn source.
+- **History:** A correction replaces the live record and keeps the old one unchanged in `history/`. Each paper's page shows what changed, when and why, and which proposals were refused.
 
 Before any filing or bulk change, check for duplicates, preview moves, and refuse overwrites. Validate paths, IDs and internal links after changes. Git history provides an additional audit trail.
 
