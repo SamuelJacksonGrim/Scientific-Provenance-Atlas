@@ -3,6 +3,25 @@ name: Atlas — verify, build and publish
 on:
   push:
     branches: [main]
+    # Only research, generated-state integrity, tests, and site/pipeline inputs.
+    # Repository-only documentation (TODO.md, AGENTS.md, README.md) is not a site input.
+    paths:
+      - 'submissions/*.json'
+      - 'papers/**'
+      - 'unverified/**/*.md'
+      - 'broken-links/**/*.md'
+      - 'contaminated-references/**/*.md'
+      - 'receipts/*.json'
+      - 'history/**'
+      - 'cabinet.tsv'
+      - 'ATLAS.md'
+      - '_indexes/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'site/assets/**'
+      - 'site/templates/**'
+      - 'assets/**'
+      - '.github/workflows/atlas.yml'
   workflow_dispatch:
 
 permissions:
