@@ -314,17 +314,35 @@ def event_evidence(title, event):
 
     That the paper and the notice point at each other proves nothing: Crossref derives one link from the other.
     """
+    mark = MARKED.match(title)
     if any(said["by"] == "retraction-watch" for said in event["reported"]):
         return "confirmed", "retraction-watch"
     about, own = event.get("notice_title") or "", norm(MARKED.sub("", title))
     if event["kind"] in ENDED and MARKED.match(about) and norm(MARKED.sub("", about)) != own:
         return "contradicted", "other-work"
-    mark = MARKED.match(title)
     if mark and TITLE_MARKS[mark[1].lower()] == event["kind"]:  # "WITHDRAWN:" does not confirm a retraction
         return "confirmed", "own-title"
     if event["kind"] in NAMES and own and (" " + own + " ") in (" " + norm(about) + " ") and re.search(NAMES[event["kind"]], about, re.I):
         return "confirmed", "notice-title"
     return "reported", "registry-only"
+
+def judged(title, events):
+    """Each notice with its evidence, plus the event the paper's own title states when no notice establishes it.
+
+    A title such as "WITHDRAWN: ..." is the publisher's statement about this paper. It carries no notice, date or reason.
+    """
+    out = [{**e, **dict(zip(("evidence", "basis"), event_evidence(title, e)))} for e in events or []]
+    mark = MARKED.match(title)
+    kind = mark and TITLE_MARKS[mark[1].lower()]
+    if kind and not any(e["kind"] == kind and e["evidence"] == "confirmed" for e in out):
+        out.append({"kind": kind, "notice": None, "notice_title": None, "issued_by": None, "reason": None, "evidence": "confirmed",
+                    "basis": "own-title", "reported": [{"by": "own-title", "date": None, "registered_type": "title"}]})
+    return in_time(out) if out or events is not None else None
+
+def status_at(record):
+    """When this record's publication status was last looked up."""
+    audit = record.get("audit") or {}
+    return audit.get("status_check", audit).get("at") or audit.get("checked", "")
 
 def standing(events):
     """What is established about a paper now, or None. Independent of its provenance tier.
@@ -367,7 +385,7 @@ def in_time(events):
 def known_events(record, kept):
     """Notices from every check of this paper, in order, whether or not the revision that made the check was accepted."""
     audit = record.get("audit") or {}
-    checks = [(audit.get("checked", ""), audit.get("publication_events"))]
+    checks = [(status_at(record), audit.get("publication_events"))]
     checks += [(r["at"], r["publication_events"]) for r in (kept or {}).get("refused", []) if r.get("publication_events")]
     checks.sort(key=lambda c: c[0])
     at, events = checks[0]

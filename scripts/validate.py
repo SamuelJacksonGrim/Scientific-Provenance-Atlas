@@ -5,8 +5,8 @@ state it wrote. Shares only the domain language with the modules it checks.
 """
 import json
 
-from domain import (ADMITTED, EVENT_KINDS, RECORD_SCHEMA, ROOT, SUBJECTS, VOCAB, cited_identities, coverage, digest, event_evidence, identity_key, norm,
-                    paper_id, parse_submission, read_history, read_pending, scan, source_url)
+from domain import (ADMITTED, EVENT_KINDS, HISTORY_FIELDS, RECORD_SCHEMA, ROOT, SUBJECTS, VOCAB, cited_identities, coverage, digest, event_evidence, identity_key, norm,
+                    paper_id, parse_submission, read_history, read_pending, scan, source_url, status_at)
 
 def fail(message, where):
     raise ValueError(message + ": " + where)
@@ -43,7 +43,9 @@ def check_reference(r, path):
 def check_events(title, events, path):
     """Notices are registry evidence: registered kinds, a named reporter, and nothing filled in that was not found."""
     for e in events or []:
-        if any(e["kind"] != EVENT_KINDS.get(said["registered_type"], "other") or not said["by"] for said in e["reported"]) or not e["reported"]:
+        # What a title states is judged with the title itself, below.
+        kinds = {e["kind"] if said["by"] == "own-title" else EVENT_KINDS.get(said["registered_type"], "other") for said in e["reported"]}
+        if kinds != {e["kind"]} or not all(said["by"] for said in e["reported"]):
             fail("Publication notice does not follow from what was reported", path)
         if e["issued_by"] and not e["notice"]:
             fail("Publication notice names an issuer without a notice", path)
@@ -73,7 +75,7 @@ def check_admitted(r, path):
         fail("Unknown audit vocabulary", path)
     if (refs is None) != (book["completeness"] == "unavailable") or (refs is None) != (a["coverage"] is None):
         fail("Unknown coverage must stay unknown", path)
-    check_events(a["identity"]["title"], a.get("publication_events"), path)
+    check_events(a.get("status_check", {}).get("registered_title") or a["identity"]["title"], a.get("publication_events"), path)
     for ref in refs or []:
         check_reference(ref, path)
         if any(e["origin"] == "submission" for e in ref.get("errors", [])):
@@ -116,13 +118,17 @@ def check_history(root, live):
             carried = ("audit", "state", "references", "identifier")
             if change["kind"] == "correction" and any(newer[f] != old[f] for f in carried):
                 fail("A correction changed evidence or provenance", newer["path"])
+            if change["kind"] == "status-check":
+                rest = lambda r: {k: v for k, v in r["audit"].items() if k not in ("publication_events", "status_check")}
+                if any(newer[f] != old[f] for f in ("state", *HISTORY_FIELDS)) or rest(newer) != rest(old) or "status_check" not in newer["audit"]:
+                    fail("A status check changed something else", newer["path"])
             if ADMITTED.index(newer["state"]) > ADMITTED.index(old["state"]) and not change.get("lowers_tier"):
                 fail("A revision lowered the tier without saying so", newer["path"])
             # A correction carries the old check over. Any newer check must keep what earlier ones confirmed, refused or not.
-            fresh, found = newer["audit"]["checked"] != old["audit"]["checked"], confirmed_notices(old)
+            fresh, found = status_at(newer) != status_at(old), confirmed_notices(old)
             for r in kept["refused"]:
                 seen = confirmed_notices({"audit": r})
-                if fresh and old["audit"]["checked"] <= r["at"] < newer["audit"]["checked"] and not seen <= confirmed_notices(newer):
+                if fresh and status_at(old) <= r["at"] < status_at(newer) and not seen <= confirmed_notices(newer):
                     fail("A revision dropped a confirmed publication notice", newer["path"])
                 found = found | seen
             if not confirmed_notices(old) <= confirmed_notices(newer):
@@ -141,7 +147,7 @@ def check_history(root, live):
             check_events(r.get("registered_title") or "", r.get("publication_events"), r["path"])
             refusals[r["submission_sha256"]] = r
     for r in live.values():
-        if bool(r.get("revision")) != (r.get("revises", {}).get("kind") in ("correction", "reverification")):
+        if bool(r.get("revision")) != (r.get("revises", {}).get("kind") in ("correction", "reverification", "status-check")):
             fail("Revision link and version number disagree", r["path"])
         if r.get("revision") and r["revises"]["submission_sha256"] not in past:
             fail("A superseded version is missing", r["path"])

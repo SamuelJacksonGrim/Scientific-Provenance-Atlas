@@ -14,6 +14,7 @@ ALLOWED = {
     "verify": {"domain", "sources", "transport"},
     "revise": {"domain"},
     "file_paper": {"domain", "revise", "verify"},
+    "request_status_check": {"domain"},
     "index": {"domain"},
     "discovery": {"domain", "index"},
     "build_site": {"domain", "discovery", "index"},

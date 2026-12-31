@@ -36,12 +36,14 @@
   "revision_kinds": {
     "correction": "Correction: a contributor's text, tags or links changed; the evidence is unchanged",
     "reverification": "Reverification: checked again against the sources",
+    "status-check": "Status check: the registry was asked again for retractions and other notices; nothing else was checked",
     "resubmission": "Resubmission of an entry that was not admitted"
   },
   "revision_refusals": {
     "stale-revision": "It was based on an earlier version of the record",
     "nothing-changed": "It changed nothing",
     "needs-reverification": "It changed facts that need a fresh check against the sources",
+    "status-check-only": "A status check cannot change anything else",
     "tier-would-lower": "The fresh check found less support than the current record has"
   },
   "relation_kinds": {
@@ -131,6 +133,7 @@
   },
   "event_sources": {
     "publisher": "the publisher",
+    "own-title": "the paper's own registered title",
     "retraction-watch": "Retraction Watch"
   },
   "rejection_reasons": [

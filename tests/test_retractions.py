@@ -7,18 +7,15 @@ import shutil
 import unittest
 
 from support import MAIN, CabinetCase, arxiv_sample, sample, work
-from domain import Rejected, event_evidence, paper_id, parse_submission, standing, stands
+import domain
+from domain import Rejected, paper_id, parse_submission, standing, stands
 from pipeline import run
 from sources import publication_events
 import test_retrieval
 from validate import validate
 
 def judged(updates, title="Example paper", notices={}):
-    out = []
-    for e in publication_events(updates):
-        e = {**e, "notice_title": notices.get(e["notice"])}
-        out.append({**e, **dict(zip(("evidence", "basis"), event_evidence(title, e)))})
-    return out
+    return domain.judged(title, [{**e, "notice_title": notices.get(e["notice"])} for e in publication_events(updates)])
 
 def said(kind, doi, date, by="retraction-watch"):
     return {"DOI": doi, "type": kind, "label": kind, "source": by, "updated": {"date-parts": [[int(x) for x in date.split("-")]]}}
@@ -71,13 +68,22 @@ class Events(unittest.TestCase):
                 ("WITHDRAWN: A study of cells", "WITHDRAWN: A study of cells", ("reported", "registry-only")),
                 ("REMOVED: A study of cells", None, ("reported", "registry-only")),
                 ("Retracted memories in mice", None, ("reported", "registry-only"))):
-            event, = judged(alone, title, {NOTICE: notice})
+            event = next(e for e in judged(alone, title, {NOTICE: notice}) if e["notice"])
             self.assertEqual((event["evidence"], event["basis"]), expected, (title, notice))
     def test_a_title_confirms_only_the_event_it_names(self):
         for mark, own in (("RETRACTED", "retraction"), ("WITHDRAWN", "withdrawal"), ("REMOVED", "removal")):
             for kind in ("retraction", "withdrawal", "removal", "expression_of_concern", "reinstatement"):
-                event, = judged([said(kind, NOTICE, "2020-01-01", "publisher")], mark + ": A study of cells")
+                event = next(e for e in judged([said(kind, NOTICE, "2020-01-01", "publisher")], mark + ": A study of cells") if e["notice"])
                 self.assertEqual(event["evidence"], "confirmed" if kind == own else "reported", (mark, kind))
+    def test_a_title_establishes_its_own_event_beside_a_different_report(self):
+        events = judged([said("retraction", NOTICE, "2020-01-01", "publisher")], "WITHDRAWN: A study of cells")
+        self.assertEqual([(e["kind"], e["evidence"], e["notice"]) for e in events], [("retraction", "reported", NOTICE), ("withdrawal", "confirmed", None)])
+        self.assertEqual((standing(events), stands(events)), ("withdrawn", False))
+        title = events[1]
+        self.assertEqual((title["reported"][0]["date"], title["issued_by"], title["reason"]), (None, None, None))  # nothing invented
+        self.assertEqual(standing(judged([], "RETRACTED: A study of cells")), "retracted")
+        self.assertEqual(len(judged(RETRACTED, "RETRACTED: A study of cells")), 1)  # a confirmed notice already says it
+        self.assertEqual(judged([], "Withdrawn behaviour in mice"), [])
     def test_another_retracted_article_is_not_a_notice(self):
         """The Lancet's metadata for 10.1016/s0140-6736(20)31180-6 lists a different retracted article as its notice."""
         wrong = "10.1016/s0140-6736(20)31174-0"
@@ -218,6 +224,78 @@ class Library(CabinetCase):
             path.write_bytes(("---\n" + json.dumps(data) + "\n---\n" + body).encode())
             with self.assertRaisesRegex(ValueError, "dropped a confirmed|from nowhere"):
                 validate(self.root, generated=False)
+    def test_a_withdrawn_title_is_shown_with_the_unconfirmed_report(self):
+        name = "WITHDRAWN: Example paper"
+        self.web.works[MAIN].update({"title": [name], "updated-by": [said("retraction", NOTICE, "2020-06-04", "publisher")]})
+        self.file(sample(title=name))
+        run(self.root, audit=False)
+        page = self.site("papers/" + paper_id(MAIN) + ".html")
+        for text in ("<h2>Withdrawn</h2>", "Reported, not confirmed", "None linked", "<dd>Unknown</dd>"):
+            self.assertIn(text, page)
+    def check(self, name="s.json", **changes):
+        r = self.only()
+        data = {"schema_version": 3, **{f: r[f] for f in domain.HISTORY_FIELDS}, "revises": {
+            "submission_sha256": r["submission_sha256"], "kind": "status-check", "reason": "Look."}, **changes}
+        return self.file(data, name)
+    def test_a_status_check_changes_only_the_status(self):
+        before = self.file()
+        self.retract()
+        self.web.works[MAIN]["title"] = ["RETRACTED: Example paper"]  # publishers rename retracted papers
+        self.web.calls.clear()
+        after = self.check()
+        self.assertEqual(standing(after["audit"]["publication_events"]), "retracted")
+        self.assertEqual({f: after[f] for f in ("state", *domain.HISTORY_FIELDS)}, {f: before[f] for f in ("state", *domain.HISTORY_FIELDS)})
+        same = lambda r: {k: v for k, v in r["audit"].items() if k not in ("publication_events", "status_check")}
+        self.assertEqual(same(after), same(before))
+        self.assertEqual(len(self.web.calls), 2)  # the paper's entry and the notice: no source page, no reference
+        run(self.root, audit=False)
+        self.assertIn("Status check", self.site("papers/" + paper_id(MAIN) + ".html"))
+    def test_a_status_check_cannot_carry_another_change(self):
+        self.file()
+        for i, change in enumerate((dict(contribution="Better."), dict(subjects=["biology"]), dict(mechanisms=["entropy"]))):
+            self.check("s%d.json" % i, **change)
+            self.assertNotIn("revision", self.only())
+        kept = domain.read_history(self.root)[paper_id(MAIN)]["refused"]
+        self.assertEqual({r["reason_code"] for r in kept}, {"status-check-only"})
+    def test_a_status_check_refuses_a_different_paper_but_keeps_what_it_found(self):
+        self.file()
+        self.retract()
+        self.web.works[MAIN]["title"] = ["Something else entirely"]
+        self.assertNotIn("revision", self.check())
+        kept, = domain.read_history(self.root)[paper_id(MAIN)]["refused"]
+        self.assertEqual((kept["reason_code"], standing(kept["publication_events"])), ("needs-reverification", "retracted"))
+    def test_a_status_check_never_clears_a_warning_and_a_correction_keeps_it(self):
+        self.retract()
+        self.file()
+        self.web.works[MAIN]["updated-by"] = []
+        self.assertEqual(standing(self.check()["audit"]["publication_events"]), "retracted")
+        r = self.file(self.again(contribution="Clearer.", revises={"submission_sha256": self.only()["submission_sha256"], "kind": "correction", "reason": "Wording."}), "c.json")
+        self.assertEqual((standing(r["audit"]["publication_events"]), "status_check" in r["audit"]), ("retracted", True))
+        self.assertNotIn("status_check", self.file(self.again(), "d.json")["audit"])  # a full check replaces it
+    def test_an_unfinished_status_check_waits(self):
+        before = self.file()
+        from domain import Pending
+        def down(url, landing):
+            raise Pending("Provider returned HTTP 503", "provider-unavailable")
+        self.web.override = down
+        self.assertEqual(self.check()["submission_sha256"], before["submission_sha256"])
+        self.assertEqual(len(domain.read_pending(self.root)), 1)
+    def test_the_validator_refuses_a_status_check_that_touched_the_evidence(self):
+        self.file()
+        path = self.root / self.check()["path"]
+        front, body = path.read_text(encoding="utf-8").split("\n---\n", 1)
+        data = json.loads(front[4:])
+        data["audit"]["publication_type"] = "something-else"
+        path.write_bytes(("---\n" + json.dumps(data) + "\n---\n" + body).encode())
+        with self.assertRaisesRegex(ValueError, "status check changed something else"):
+            validate(self.root, generated=False)
+    def test_the_request_tool_writes_what_the_filing_step_accepts(self):
+        import request_status_check
+        r = self.file()
+        self.assertFalse(request_status_check.unrecorded(r))
+        request_status_check.main([r["id"]], self.root)
+        self.process()
+        self.assertEqual(self.only()["revises"]["kind"], "status-check")
     def test_a_contributor_cannot_declare_a_retraction(self):
         for field in ("publication_events", "retracted", "standing", "audit"):
             with self.assertRaises(Rejected):
@@ -225,7 +303,7 @@ class Library(CabinetCase):
     def test_a_registry_that_reports_no_notices_leaves_the_question_open(self):
         self.assertIsNone(self.file(arxiv_sample())["audit"]["publication_events"])
         run(self.root, audit=False)
-        self.assertIn("This registry does not report them", self.site("papers/" + paper_id("arXiv:2001.00001") + ".html"))
+        self.assertIn("Publication status not assessed by this source", self.site("papers/" + paper_id("arXiv:2001.00001") + ".html"))
     def test_an_unregistered_notice_is_unknown_and_an_unreachable_one_waits(self):
         self.web.works[MAIN]["updated-by"] = RETRACTED
         from domain import Pending

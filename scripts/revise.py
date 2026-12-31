@@ -3,9 +3,10 @@
 A revision is a new submission that names, by content hash, the exact version it revises. It never
 edits that version. Refusing one leaves the library as it was and keeps the refusal on record.
 """
+import datetime as dt
 import json
 
-from domain import (ADMITTED, HISTORY_FIELDS, Rejected, VOCAB, cited_identities, digest, identity_key, in_order, known_events, merge_events, norm)
+from domain import (ADMITTED, HISTORY_FIELDS, MARKED, Rejected, VOCAB, cited_identities, digest, identity_key, in_order, known_events, merge_events, norm, status_at)
 
 def queue(paths):
     """Submissions in name order, except that a revision waits for the version it revises."""
@@ -37,14 +38,26 @@ def revise(current, candidate, verifier, kept=None):
                        + current["submission_sha256"], code="stale-revision")
     if change["kind"] == "correction":
         return current["state"], corrected(current, candidate)
-    state, audit = verifier.verify(candidate)
+    state, audit = checked(current, candidate, verifier) if change["kind"] == "status-check" else verifier.verify(candidate)
     # Everything found before counts, including by a check whose revision was refused.
-    before = max([current["audit"]["checked"], *(r["at"] for r in (kept or {}).get("refused", []) if r.get("publication_events"))])
+    before = max([status_at(current), *(r["at"] for r in (kept or {}).get("refused", []) if r.get("publication_events"))])
     audit["publication_events"] = merge_events(known_events(current, kept), before, audit["publication_events"])
     if ADMITTED.index(state) > ADMITTED.index(current["state"]) and not change.get("lowers_tier"):
         raise Rejected("A fresh check supports only \u201c%s\u201d. The earlier evidence stands unless the revision states "
                        "that it lowers the tier" % VOCAB["provenance_states"][state]["label"], code="tier-would-lower", audit=audit)
     return state, audit
+
+def checked(current, candidate, verifier):
+    """A status check looks up publication notices and carries everything else over untouched."""
+    changed = [f for f in HISTORY_FIELDS if candidate[f] != current[f]]
+    if changed:
+        raise Rejected("A status check must repeat the current submission exactly. Different: " + ", ".join(changed), code="status-check-only")
+    found, bare = verifier.status(current["identifier"]), lambda title: norm(MARKED.sub("", title))
+    if bare(found["registered_title"]) != bare(current["audit"]["identity"]["title"]):
+        raise Rejected("The registered title is now \u201c%s\u201d, which needs a full check" % found["registered_title"], code="needs-reverification")
+    at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    return current["state"], {**current["audit"], "publication_events": found["publication_events"],
+                              "status_check": {"at": at, "registered_title": found["registered_title"]}}
 
 def corrected(current, candidate):
     """A correction changes only what a contributor wrote, so the stored evidence is carried over untouched."""

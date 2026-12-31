@@ -5,7 +5,7 @@ order: 99
 fills: "consequential architectural decisions"
 depends_on: []
 filled_by: both
-last_decision: D-013
+last_decision: D-014
 ---
 
 # DecisionLog
@@ -132,3 +132,12 @@ Append-only reasons, not a task journal. Supersede rather than rewrite. Dates be
 - **Reason:** The Lancet's metadata for 10.1016/s0140-6736(20)31180-6 lists a different retracted article as its notice. A false retraction warning is a serious provenance error.
 - **Known limit:** titles are compared as registered, so a notice that shortens or rewords the paper's title leaves the retraction reported and not confirmed.
 - **Affects:** C-03f, C-03g, vocabulary, domain, verify, revise, filing, validation, site.
+
+### D-014 — How is publication status refreshed, and which word wins?
+- **Date:** 2026-12-31
+- **Decided by:** owner and auditor
+- **Status:** active
+- **Decision:** A status-only revision, by explicit submission (C-03h). "Retracted" and "withdrawn" stay separate events: a title marked "WITHDRAWN:" establishes a withdrawal, and a registry entry calling it a retraction is kept beside it as unconfirmed.
+- **Alternatives:** Scheduled rechecks (AGENTS.md rules them out). Full reverification of every paper (contacts every reference to answer one question). Treating both words as one status (hides what each publisher said).
+- **Reason:** The Atlas records what was stated and by whom. Status can change long after a bibliography was checked.
+- **Affects:** C-03f, C-03h, vocabulary, domain, verify, revise, validation, site, `scripts/request_status_check.py`.

@@ -48,6 +48,7 @@ Copy the paper's current submission to a new file, make your changes, set `schem
 |---|---|---|
 | `correction` | Change the contribution, subjects, mechanisms or related papers | The evidence and tier carry over. No source is contacted |
 | `reverification` | Check the paper again, supply references, or raise it to `verified` | A complete fresh check. If it finds less support, the record stands, unless you add `"lowers_tier": true` |
+| `status-check` | Look for a retraction or another notice, and nothing else. `python scripts/request_status_check.py PAPER_ID` writes the file | Only the publication status is refreshed. Everything else must repeat the current submission |
 | `resubmission` | Retry an entry that was not admitted. Use the version ID of the refused submission | Ordinary admission. The old entry stays on record |
 
 The replaced version is kept in `history/`. If someone revised the paper first, yours is refused as stale: start again from the new current version. A refused proposal does not change the paper, and it is shown on the paper's page with its reason.

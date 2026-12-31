@@ -3,8 +3,8 @@ import html
 import json
 import shutil
 
-from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, Rejected, SUBJECTS, VOCAB, concept_names,
-                    paper_id, plain, notices, read_history, read_pending, source_url, standing, stands, text_write, with_notices)
+from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, Rejected, SOURCES, SUBJECTS, VOCAB, concept_names,
+                    paper_id, plain, notices, read_history, read_pending, source_url, standing, stands, status_at, text_write, with_notices)
 from discovery import connections, reason_label
 from index import changes, concepts, groups, search_text, slug, standing_label
 
@@ -150,9 +150,9 @@ def audit_section(r, verified_ids):
                  ("Identifier stated by the source", str(c["with_source_identifier"])),
                  ("Identifier added by the registry", str(c["with_registry_link"])),
                  ("Registry matching errors", str(c["registry_link_errors"]))]
-    seen = a.get("publication_events", "unrecorded")
-    rows += [("Publication notices", "Not recorded in this check" if seen == "unrecorded" else "This registry does not report them" if seen is None
-              else str(len(seen)) if seen else "None reported by the registry"),
+    seen = a.get("publication_events", "unrecorded" if a["provider"] == SOURCES["providers"]["crossref"]["label"] else None)
+    rows += [("Publication notices", "Not recorded in this check" if seen == "unrecorded" else "Publication status not assessed by this source" if seen is None
+              else "%s, as of %s" % (len(seen) or "None reported by the registry", status_at(r)[:10])),
              ("Publication type", esc(a["publication_type"])), ("Checked", esc(a["checked"][:10]))]
     out = '<h2>Verification</h2><dl class="facts">' + "".join(
         "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>" for k, v in rows if v) + "</dl>"
@@ -223,8 +223,8 @@ def notices_section(events):
         by_date = {}
         for said in e["reported"]:
             by_date.setdefault(said["date"], []).append(VOCAB["event_sources"].get(said["by"], said["by"]))
-        dates = "; ".join("%s, according to %s" % (d or "Unknown", " and ".join(dict.fromkeys(by))) for d, by in sorted(by_date.items(), key=lambda x: x[0] or "9999"))
-        rows = [("Date", esc(dates)), ("Notice", href(source_url(e["notice"]), plain(e["notice_title"] or e["notice"])) if e["notice"] else "Unknown")]
+        dates = "; ".join("%s, according to %s" % (d, " and ".join(dict.fromkeys(by))) for d, by in sorted((d, by) for d, by in by_date.items() if d)) or "Unknown"
+        rows = [("Date", esc(dates)), ("Notice", href(source_url(e["notice"]), plain(e["notice_title"] or e["notice"])) if e["notice"] else "None linked")]
         if "standing" in VOCAB["publication_events"][e["kind"]]:
             rows.append(("Evidence", esc(VOCAB["event_evidence"][e["evidence"]] + ": " + VOCAB["event_bases"][e["basis"]] + (
                 ". Last confirmed %s; the latest check did not repeat it" % e["last_confirmed"][:10] if e.get("last_confirmed") else "")) + "."))

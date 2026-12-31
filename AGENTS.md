@@ -7,6 +7,7 @@ python -m unittest discover -s tests          # offline tests, about a second
 python scripts/pipeline.py --build-only       # offline build into _site/, no network
 python scripts/pipeline.py                    # verifies pending submissions over the network
 python -m http.server -d _site                # view the built site
+python scripts/request_status_check.py ID     # ask for a fresh retraction check of one paper; never on a schedule
 ```
 
 Python standard library only; Node is needed only for the browser-search tests, which skip without it. The full pipeline contacts public registries at a limited pace and normally runs in the main-branch workflow. Do not commit records or receipts from a local run. Write files only through `domain.text_write` or `json_write`: identity is the hash of exact bytes (C-03d). A Windows checkout made before `.gitattributes` existed can still hold converted files, which the validator refuses: make a fresh clone.

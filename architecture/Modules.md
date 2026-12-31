@@ -19,6 +19,7 @@ last_decision: D-010
 | Verification | scripts/verify.py | comparison rules, per-reference results, tier decision |
 | Revision | scripts/revise.py | order of revisions, stale checks, what a correction may change, tier rule; writes nothing |
 | Filing | scripts/file_paper.py | deduplication, canonical records, superseded versions, receipts, pending notes; atomic staging still open |
+| Status requests | scripts/request_status_check.py | contributor tool: writes status-check submissions from current records; contacts nothing |
 | Projection | scripts/index.py | scan canonical records, cabinet and index cards, search documents, concept export |
 | Elegant Einstein: discovery | scripts/discovery.py | observed, declared and suggested links between admitted papers; read-only |
 | Integrity | scripts/validate.py and build_site.check_site | independent validation, input/output invariants, link checks |

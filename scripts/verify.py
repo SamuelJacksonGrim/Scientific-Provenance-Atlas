@@ -19,7 +19,7 @@ import datetime as dt
 import html
 import re
 
-from domain import (SOURCES, VOCAB, event_evidence, standing,
+from domain import (SOURCES, VOCAB, judged, standing,
                     Pending, Rejected, cited_identities, coverage, fold, identifier, identity_key, isbn13, norm,
                     scheme, source_url)
 from sources import Sources
@@ -191,8 +191,7 @@ def strongest(options):
 
 def cited_standing(rec):
     """A cited work's status from its own registration. The notice is not fetched, so doubt stays doubt."""
-    judged = [{**e, "evidence": event_evidence(rec["title"], e)[0]} for e in rec["events"] or []]
-    return standing(judged)
+    return standing(judged(rec["title"], rec["events"]))
 
 class Verifier:
     def __init__(self, fetch=None, sources=None):
@@ -212,7 +211,7 @@ class Verifier:
         if rec is None:
             raise Rejected("Identifier is not in a supported registry", code="identity-not-found")
         # Judged before anything can be refused: a refused revision must not hide a retraction it came across.
-        self.found = {"registered_title": rec["title"], "publication_events": self.notices(rec)}
+        self.look(rec)
         doi = next((a for a in rec["aliases"] if scheme(a) == "doi"), None)
         if scheme(value) == "pmid" and doi:
             raise Rejected("This PubMed record has a DOI; submit " + doi + " so the paper has one identity",
@@ -228,16 +227,25 @@ class Verifier:
         return rec, deposit
 
     def notices(self, rec):
-        """Official notices about the paper itself, each judged. The registry gives no reason, and none is inferred."""
+        """Official notices about the paper itself. The registry gives no reason, and none is inferred."""
         if rec["events"] is None:
             return None
         out = []
         for e in rec["events"]:
             found = self.sources.crossref_notice(e["notice"]) if e["notice"] and "standing" in VOCAB["publication_events"][e["kind"]] else None
-            e = {**e, "notice_title": found and found["title"], "issued_by": found and found["publisher"], "reason": None}
-            e["evidence"], e["basis"] = event_evidence(rec["title"], e)
-            out.append(e)
+            out.append({**e, "notice_title": found and found["title"], "issued_by": found and found["publisher"], "reason": None})
         return out
+
+    def look(self, rec):
+        self.found = {"registered_title": rec["title"], "publication_events": judged(rec["title"], self.notices(rec))}
+
+    def status(self, value):
+        """Ask only the registry entry for notices. No source page or reference is contacted."""
+        rec = (self.sources.crossref_work(value)[0] if scheme(value) == "doi" else None) or self._one(value)
+        if rec is None:
+            raise Rejected("Identifier is not in a supported registry", code="identity-not-found")
+        self.look(rec)
+        return self.found
 
     def _one(self, value):
         got = self.sources.lookup([value])[value]
