@@ -45,6 +45,7 @@ Scientific-Provenance-Atlas/
 ├── broken-links/             # Known references whose source cannot be reached
 ├── history/                  # Dated corrections, withdrawals and superseded records
 ├── scripts/                  # Small index generator and integrity checker (planned)
+├── assets/                   # README diagrams
 └── site/                     # Static website templates and assets (planned)
 ```
 
@@ -61,23 +62,6 @@ Scientific Provenance Atlas is a curated collection of existing research, with a
 Scientific knowledge is not divided as neatly as the folders used to store it. A paper on biological memory may inform neural architectures; a paper on distributed systems may illuminate multi-agent intelligence; mathematical or thermodynamic models may offer useful ways to study information processing.
 
 We want to find original research, follow its references, check that the sources are real and reachable, and connect papers wherever a meaningful common thread exists. Older research matters just as much as recent breakthroughs. The aim is to make the existing body of knowledge more accessible, not to add unnecessary layers of material to it.
-
-```mermaid
-flowchart LR
-    A[Mathematics] --- M((Machine learning))
-    B[Neuroscience] --- M
-    C[Biology] --- M
-    D[Computer science] --- M
-    E[Thermodynamics] --- M
-    F[Information theory] --- M
-    G[Cognitive science] --- M
-    A --- F
-    F --- D
-    B --- C
-    B --- G
-    E --- F
-    C --- D
-```
 
 Machine learning is an initial research focus, not the center of all science. The Atlas is open to connections between any relevant disciplines. This diagram illustrates possible navigation, not claims of established causal relationships.
 
