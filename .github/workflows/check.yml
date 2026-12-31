@@ -25,10 +25,10 @@ jobs:
       # The setting most likely to alter bytes. The repository has to be safe without help from it (C-03d).
       - name: Use Git's Windows line-ending conversion
         run: git config --global core.autocrlf true
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Offline tests
@@ -37,7 +37,7 @@ jobs:
         run: python scripts/pipeline.py --build-only
       - name: List generated files
         run: python tests/generated_manifest.py generated-files.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: generated-${{ matrix.os }}
           path: generated-files.txt
@@ -48,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
       - name: Linux and Windows generated the same files
         run: |
           wc -l generated-*/generated-files.txt
