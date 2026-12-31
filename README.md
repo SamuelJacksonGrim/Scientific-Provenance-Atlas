@@ -52,6 +52,10 @@ The subjects are starting drawers, not an exhaustive taxonomy. Add or split draw
 
 ## Overview
 
+![Radial map of interconnected scientific disciplines](assets/interdisciplinary-map.svg)
+
+*Machine learning shown as one research entry point among interconnected scientific disciplines.*
+
 Scientific Provenance Atlas is a curated collection of existing research, with an initial emphasis on machine learning and the scientific disciplines that inform it. It is not a new journal, a ranking system, or an attempt to replace peer review.
 
 Scientific knowledge is not divided as neatly as the folders used to store it. A paper on biological memory may inform neural architectures; a paper on distributed systems may illuminate multi-agent intelligence; mathematical or thermodynamic models may offer useful ways to study information processing.
