@@ -101,6 +101,19 @@ class AtlasTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 run(self.root, audit=False)
         self.assertEqual((self.root / "_site/index.html").read_bytes(), old)
+    def test_false_citation_relationship(self):
+        s = sample()
+        s["related"] = [{"identifier": "10.1234/other", "kind": "citation", "reason": "Not in bibliography"}]
+        self.submit(s)
+        process(self.root, Verifier(fake_fetch))
+        self.assertEqual(len(list((self.root / "unverified").glob("*.md"))), 1)
+    def test_arxiv_html_bibliography(self):
+        from verify import BibHTML
+        parser = BibHTML()
+        parser.feed('<ul><li class="ltx_bibitem">Reference paper <a href="https://doi.org/10.1234/reference">DOI</a></li></ul>')
+        parser.close()
+        self.assertEqual(len(parser.items), 1)
+        self.assertTrue(Verifier(fake_fetch).citation_matches(parser.items[0], sample()["references"][0], "arXiv"))
     def test_identifiers(self):
         self.assertEqual(identifier("https://doi.org/10.1234/Example"), MAIN)
         self.assertEqual(identifier("https://arxiv.org/abs/2203.15556"), "arxiv:2203.15556")
