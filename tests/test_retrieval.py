@@ -80,9 +80,10 @@ class Ranking(unittest.TestCase):
         for papers in ([a, b], [b, a]):  # a tie falls back to input order, not to year or state
             self.assertEqual(self.find(papers, "same words")["ids"], [p["id"] for p in papers])
     def test_connected_papers_stay_separate_and_explained(self):
-        link = lambda to, basis: {"paper": to, "basis": basis, "reasons": [{"kind": basis, "text": "why"}]}
-        graph = {"a": [link("b", "observed"), link("c", "suggested"), link("gone", "declared")], "b": [link("d", "declared")]}
-        got = self.run_js("return s.connected(d.papers.slice(0,2),d.graph,d.papers).map(l=>[l.paper.id,l.from.id,l.basis])",
+        link = lambda to, basis: {"paper": to, "basis": basis, "reasons": [{"basis": basis, "kind": basis, "text": "why"}]}
+        both = {"paper": "d", "basis": "declared", "reasons": [{"basis": b, "kind": b, "text": "why"} for b in ("observed", "declared")]}
+        graph = {"a": [link("b", "observed"), link("c", "suggested"), link("gone", "declared")], "b": [both]}
+        got = self.run_js("return s.connected(d.papers.slice(0,2),d.graph,d.papers).map(l=>[l.paper.id,l.from.id,l.reason.kind])",
                           papers=[doc(i) for i in "abcd"], graph=graph)
         self.assertEqual(got, [["d", "b", "declared"], ["c", "a", "suggested"]])  # b is a direct result; "gone" is not in the library
     def test_a_citation_is_worded_from_the_connected_papers_side(self):

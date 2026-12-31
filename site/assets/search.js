@@ -32,13 +32,11 @@ const PLURAL = 0.95, STEM = 0.8, PREFIX = 0.7, TYPO = 0.6;
 const CONCEPT = 0.8, NARROWER = 0.7, BROADER = 0.5;
 // A paper must match this share of the query's information, and this share of the best paper's share.
 const MIN_COVERAGE = 0.45, MIN_RELATIVE = 0.65;
-// Words that carry no subject. "not" and "no" stay: they change what a title means.
+// Words that ask rather than describe a subject. "not" and "no" stay: they change what a title means.
 const COMMON = new Set(("a an the and or of in on for to with by as at from is are was were be been do does did can could "
-  + "how what when where which who why it its this that these those there some any i we you they").split(" "));
-
-// Also dropped: words people use to ask, not to describe a subject.
-"about into between together than then more most much many other each need needs needed get gets make makes made use uses used using happen happens"
-  .split(" ").forEach(w => COMMON.add(w));
+  + "how what when where which who why it its this that these those there some any i we you they "
+  + "about into between together than then more most much many other each need needs needed get gets make makes made use uses "
+  + "used using happen happens").split(" "));
 
 const singular = t => t.length > 3 && /[^aiosu]s$/.test(t) ? t.slice(0, -1) : t;
 // Shared root of erase, erased, erasing and erasure. Too short a root is no evidence, so it is left alone.
@@ -80,15 +78,18 @@ function indexOf(papers, concepts) {
   const named = new Map(), text = docs.map(d => " " + [...d.title, "|", ...d.contribution].map(singular).join(" ") + " ");
   const key = name => terms(name).map(singular).join(" ");
   for (const c of concepts) {
-    const worth = new Map(), give = (i, w) => worth.set(i, Math.max(w, worth.get(i) || 0));
+    const worth = new Map(), names = c.names.map(key);
     papers.forEach((p, i) => {
-      if (p.concepts.includes(c.tag) || c.names.some(n => text[i].includes(" " + key(n) + " "))) give(i, CONCEPT);
-      else if (p.mechanisms.includes(c.tag)) give(i, NARROWER);
-      else if (p.concepts.some(t => c.broader.includes(t))) give(i, BROADER);
+      if (p.concepts.includes(c.tag) || names.some(n => text[i].includes(" " + n + " "))) worth.set(i, CONCEPT);
+      else if (p.mechanisms.includes(c.tag)) worth.set(i, NARROWER);
+      else if (p.concepts.some(t => c.broader.includes(t))) worth.set(i, BROADER);
     });
-    for (const n of c.names) named.set(key(n), { concept: c, worth });
-    for (const n of c.kinds) named.set(key(n), { concept: c, kind: n, worth: new Map(papers.flatMap((p, i) =>
-      text[i].includes(" " + key(n) + " ") ? [[i, CONCEPT]] : p.concepts.includes(c.tag) ? [[i, BROADER]] : [])) });
+    for (const n of names) named.set(n, { concept: c, worth });
+    for (const kind of c.kinds) {
+      const n = key(kind);
+      named.set(n, { concept: c, kind, worth: new Map(papers.flatMap((p, i) =>
+        text[i].includes(" " + n + " ") ? [[i, CONCEPT]] : p.concepts.includes(c.tag) ? [[i, BROADER]] : [])) });
+    }
   }
   const index = { postings, named, size: papers.length };
   built.set(papers, index);
@@ -130,7 +131,8 @@ function namedConcepts(words, index) {
 }
 
 function rank(papers, text, concepts) {
-  const index = indexOf(papers, concepts), named = namedConcepts(terms(text), index), via = new Map(), all = [...new Set(terms(text))], wanted = all.filter(t => !COMMON.has(t));
+  const index = indexOf(papers, concepts), named = namedConcepts(terms(text), index), via = new Map();
+  const all = [...new Set(terms(text))], wanted = all.filter(t => !COMMON.has(t));
   const words = wanted.length ? wanted : all, scores = new Map(), corrections = [], unknown = [];
   let total = 0;
   for (const word of words) {
@@ -156,10 +158,14 @@ function rank(papers, text, concepts) {
   }
   const best = Math.max(0, ...[...scores.values()].map(s => s.coverage));
   const phrase = terms(text).join(" ");
-  const place = p => { const t = terms(p.title).join(" "); return t === phrase ? 2 : words.length > 1 && (" " + t + " ").includes(" " + phrase + " ") ? 1 : 0; };
-  return { corrections, unknown, words: words.length, via, named, papers: [...scores].filter(([, s]) => s.coverage / total >= MIN_COVERAGE && s.coverage >= MIN_RELATIVE * best)
-    .map(([i, s]) => ({ paper: papers[i], score: s.score, place: place(papers[i]) }))
-    .sort((a, b) => b.place - a.place || b.score - a.score || (a.paper.title < b.paper.title ? -1 : 1)).map(x => x.paper) };
+  const place = p => {  // the exact title first, then titles that contain the whole phrase
+    const title = terms(p.title).join(" ");
+    return title === phrase ? 2 : words.length > 1 && (" " + title + " ").includes(" " + phrase + " ") ? 1 : 0;
+  };
+  const found = [...scores].filter(([, s]) => s.coverage / total >= MIN_COVERAGE && s.coverage >= MIN_RELATIVE * best)
+    .map(([i, s]) => ({ i, score: s.score, place: place(papers[i]) }))
+    .sort((a, b) => b.place - a.place || b.score - a.score || a.i - b.i);
+  return { corrections, unknown, words: words.length, via, named, papers: found.map(x => papers[x.i]) };
 }
 
 function identityOf(paper) {
@@ -186,7 +192,7 @@ function connected(found, graph, papers) {
   for (const basis of ["declared", "observed", "suggested"]) for (const seed of found.slice(0, SEEDS)) {
     for (const link of graph[seed.id] || []) {
       if (link.basis === basis && !shown.has(link.paper) && !out.has(link.paper) && byId.has(link.paper)) {
-        out.set(link.paper, { paper: byId.get(link.paper), from: seed, basis, reason: link.reasons[0] });
+        out.set(link.paper, { paper: byId.get(link.paper), from: seed, basis, reason: link.reasons.find(r => r.basis === basis) });
       }
     }
   }
