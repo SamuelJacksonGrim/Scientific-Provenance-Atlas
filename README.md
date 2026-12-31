@@ -4,7 +4,7 @@ A public, source-checked research library that makes scientific papers easier to
 
 > Organize by subject. Connect by mechanism. Verify at the source.
 
-**Status:** Initial design for review. The layout below is proposed, not an inventory of existing files or verified papers.
+**Status:** Initial filing cabinet and deterministic pipeline scaffold. No scientific papers have been admitted yet. Pages deployment requires one-time configuration and a successful workflow run.
 
 ## Repository tree
 
@@ -41,12 +41,17 @@ Scientific-Provenance-Atlas/
 ├── _indexes/                 # Generated subject and mechanism index cards
 │   ├── subjects/
 │   └── mechanisms/
+├── submissions/              # Immutable incoming JSON submissions and template
+├── receipts/                 # Content-hash processing ledger
+├── contaminated-references/  # Demonstrable citation/metadata mismatches
 ├── unverified/               # Unresolved identity, citations or provenance
 ├── broken-links/             # Known references whose source cannot be reached
 ├── history/                  # Dated corrections, withdrawals and superseded records
-├── scripts/                  # Small index generator and integrity checker (planned)
+├── scripts/                  # Verification, filing, indexing, validation, site build
+├── tests/                    # Offline deterministic tests
+├── .github/workflows/        # Submission and Pages workflow
 ├── assets/                   # README diagrams
-└── site/                     # Static website templates and assets (planned)
+└── site/                     # Static website assets and template placeholders
 ```
 
 The subjects are starting drawers, not an exhaustive taxonomy. Add or split drawers only when actual research warrants it. A paper has one physical home, but can appear in any number of subject and mechanism indexes.
@@ -172,7 +177,7 @@ flowchart TD
 2. Open the source and check its bibliography against real publications. Resolve cited titles, authors and identifiers; a successful HTTP response alone is not enough. Note when a source or full bibliography cannot be inspected.
 3. If the original URL fails, look for an authentic alternative. Record the failed URL and recovered source. A broken link, access restriction or missing DOI does not prove fabrication.
 4. Keep papers with unresolved references or incomplete verification out of the verified collection until reviewed. Record the failure and evidence under `unverified/` or `broken-links/`, linking the affected paper where possible. Never invent a replacement citation.
-5. Record verified source URLs, the check date and any exceptions. Recheck when new evidence, corrections, or retractions appear; preserve the previous record in history or Git. Clearly mark preprints and retracted work; retracted records do not remain in the normal verified-paper index.
+5. Record verified source URLs, the check date and any exceptions. Verification runs only on submission; correct or resubmit when new evidence is supplied. Preserve earlier records in history or Git. Clearly mark preprints and retracted work; retracted records do not remain in the normal verified-paper index.
 
 Verification here means bibliographic authenticity and source traceability, not that every scientific conclusion has been independently replicated. We do not exclude a real paper merely because it challenges a prevailing theory.
 
@@ -199,7 +204,7 @@ Start with a lightweight static site: a homepage, a subject browser, a mechanism
 
 The site is a generated view of the same Markdown records. A small build script can validate IDs and links, turn records into HTML, generate indexes and export `catalog.json` for client-side search and machine use. Use relative or project-base-aware URLs so navigation works under the repository path. GitHub Actions can publish the generated static output directly to Pages; no server, account for readers, paid database, or duplicated content is necessary.
 
-GitHub's [Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) explains how to enable this workflow. Mermaid renders in the GitHub README; the website can render diagrams separately if needed. The build and deployment are proposed, not yet implemented.
+GitHub's [Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) explains how to enable this workflow. Mermaid renders in the GitHub README; the website can render diagrams separately if needed. The static builder is implemented; Pages must be enabled once and the workflow must pass before the URL is live.
 
 ## Initial research direction
 
@@ -216,3 +221,11 @@ Research belongs in one shared library. Its connections should be discoverable w
 ---
 
 Scientific Provenance Atlas — initiated by Samuel Jackson Grim.
+
+## Automated submission and publication
+
+Add a uniquely named JSON file using [the submission template](submissions/template.json.example). The original submission and a content-hash receipt are retained. Only newly submitted content is externally checked. A source that cannot be verified is preserved outside the verified collection; confirmed citation mismatches have their own drawer. A failed site rebuild retries once from the canonical records, then fails the workflow and preserves the prior live deployment. No scheduled audits or AI inference.
+
+The initial verifier supports Crossref DOI metadata and versioned arXiv HTML bibliographies. It checks original title, author list, year, source reachability and every supplied reference against the available source bibliography and registry metadata. Crossref only exposes publisher-deposited references, so that audit is explicitly labeled rather than claimed as a full-text certification; missing metadata, unsupported registries, unavailable HTML and unmatched references fail closed. Retraction indicators visible in provider metadata are flagged, but this is not a comprehensive retraction service. Relationship notes and submitted contributions are not scientific conclusions validated by the scripts.
+
+Run the offline tests with `python -m unittest discover -s tests`; build without network checks using `python scripts/pipeline.py --build-only`. See [submissions](submissions/README.md) and [site setup](site/README.md).

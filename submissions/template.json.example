@@ -1,0 +1,29 @@
+{
+  "identifier": "<DOI or arXiv ID>",
+  "title": "<exact title>",
+  "authors": [
+    "<full author name in source order>"
+  ],
+  "year": 2020,
+  "subjects": [
+    "machine-learning/architectures",
+    "neuroscience"
+  ],
+  "mechanisms": [
+    "distributed-intelligence"
+  ],
+  "contribution": "<brief description of what the paper reports, not a claim of verified merit>",
+  "references": [
+    {
+      "identifier": "<DOI or arXiv ID from the cited work>",
+      "title": "<title as cited>"
+    }
+  ],
+  "related": [
+    {
+      "identifier": "<DOI or arXiv ID>",
+      "kind": "proposed-analogy",
+      "reason": "<explain the connection>"
+    }
+  ]
+}
