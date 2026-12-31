@@ -1,0 +1,34 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:2206.07682",
+  "title": "Emergent Abilities of Large Language Models",
+  "authors": [
+    "Jason Wei",
+    "Yi Tay",
+    "Rishi Bommasani",
+    "Colin Raffel",
+    "Barret Zoph",
+    "Sebastian Borgeaud",
+    "Dani Yogatama",
+    "Maarten Bosma",
+    "Denny Zhou",
+    "Donald Metzler",
+    "Ed H. Chi",
+    "Tatsunori Hashimoto",
+    "Oriol Vinyals",
+    "Percy Liang",
+    "Jeff Dean",
+    "William Fedus"
+  ],
+  "year": 2022,
+  "subjects": [
+    "machine-learning/emergent-behavior"
+  ],
+  "mechanisms": [
+    "emergence",
+    "scaling-laws"
+  ],
+  "contribution": "Discusses abilities that are absent in smaller language models but present in larger ones, and so cannot be predicted by extrapolating the performance of the smaller models.",
+  "references": [],
+  "related": []
+}

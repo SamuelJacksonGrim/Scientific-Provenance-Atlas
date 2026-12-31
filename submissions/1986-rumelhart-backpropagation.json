@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1038/323533a0",
+  "title": "Learning representations by back-propagating errors",
+  "authors": [
+    "David E. Rumelhart",
+    "Geoffrey E. Hinton",
+    "Ronald J. Williams"
+  ],
+  "year": 1986,
+  "subjects": [
+    "machine-learning/training-and-optimization",
+    "machine-learning/representations-and-tokenization"
+  ],
+  "mechanisms": [
+    "gradient-based-learning",
+    "representation-learning"
+  ],
+  "contribution": "Describes back-propagation, which repeatedly adjusts connection weights to reduce the difference between actual and desired output. Hidden units come to represent important features of the task.",
+  "references": [],
+  "related": []
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1007/BF02650179",
+  "title": "Simulating physics with computers",
+  "authors": [
+    "Richard P. Feynman"
+  ],
+  "year": 1982,
+  "subjects": [
+    "physics/quantum-mechanics",
+    "computer-science"
+  ],
+  "mechanisms": [
+    "information-processing"
+  ],
+  "contribution": "Asks whether computers can simulate physics exactly. Argues that a classical computer cannot efficiently imitate quantum systems in general, and proposes computing elements that are themselves quantum mechanical.",
+  "references": [],
+  "related": []
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1908.04626",
+  "title": "Attention is not not Explanation",
+  "authors": [
+    "Sarah Wiegreffe",
+    "Yuval Pinter"
+  ],
+  "year": 2019,
+  "subjects": [
+    "machine-learning/interpretability"
+  ],
+  "mechanisms": [
+    "attention"
+  ],
+  "contribution": "Challenges the claim that attention is not explanation. Proposes four tests of when attention can serve as an explanation, and reports that adversarial attention distributions perform poorly on a simple diagnostic.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "arXiv:1902.10186",
+      "kind": "contradiction",
+      "reason": "Disputes the assumptions and conclusion of Jain and Wallace."
+    }
+  ]
+}

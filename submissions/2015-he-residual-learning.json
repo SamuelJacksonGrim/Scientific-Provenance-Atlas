@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1512.03385",
+  "title": "Deep Residual Learning for Image Recognition",
+  "authors": [
+    "Kaiming He",
+    "Xiangyu Zhang",
+    "Shaoqing Ren",
+    "Jian Sun"
+  ],
+  "year": 2015,
+  "subjects": [
+    "machine-learning/architectures"
+  ],
+  "mechanisms": [
+    "residual-learning"
+  ],
+  "contribution": "Makes very deep networks easier to train by having layers learn a residual relative to their input. Reports image recognition results on ImageNet with networks up to 152 layers deep.",
+  "references": [],
+  "related": []
+}

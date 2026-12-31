@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1038/30918",
+  "title": "Collective dynamics of ‘small-world’ networks",
+  "authors": [
+    "Duncan J. Watts",
+    "Steven H. Strogatz"
+  ],
+  "year": 1998,
+  "subjects": [
+    "mathematics",
+    "physics"
+  ],
+  "mechanisms": [
+    "network-topology"
+  ],
+  "contribution": "Studies networks between perfectly regular and completely random. Rewiring a few links of a regular network gives short paths between nodes while keeping strong clustering. Shows this structure in a worm's nervous system, a power grid and film collaborations.",
+  "references": [],
+  "related": []
+}

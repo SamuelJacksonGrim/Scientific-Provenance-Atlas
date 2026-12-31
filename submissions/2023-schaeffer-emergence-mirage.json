@@ -1,0 +1,27 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:2304.15004",
+  "title": "Are Emergent Abilities of Large Language Models a Mirage?",
+  "authors": [
+    "Rylan Schaeffer",
+    "Brando Miranda",
+    "Sanmi Koyejo"
+  ],
+  "year": 2023,
+  "subjects": [
+    "machine-learning/emergent-behavior"
+  ],
+  "mechanisms": [
+    "emergence",
+    "scaling-laws"
+  ],
+  "contribution": "Argues that apparently sudden abilities of large language models can come from the chosen metric. Nonlinear or discontinuous metrics produce sharp jumps where linear or continuous metrics show smooth, predictable change.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "arXiv:2206.07682",
+      "kind": "contradiction",
+      "reason": "Offers measurement choice as an alternative explanation for the emergent abilities reported by Wei et al."
+    }
+  ]
+}

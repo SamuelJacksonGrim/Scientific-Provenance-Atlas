@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1706.03762",
+  "title": "Attention Is All You Need",
+  "authors": [
+    "Ashish Vaswani",
+    "Noam Shazeer",
+    "Niki Parmar",
+    "Jakob Uszkoreit",
+    "Llion Jones",
+    "Aidan N. Gomez",
+    "Lukasz Kaiser",
+    "Illia Polosukhin"
+  ],
+  "year": 2017,
+  "subjects": [
+    "machine-learning/architectures"
+  ],
+  "mechanisms": [
+    "attention"
+  ],
+  "contribution": "Introduces the Transformer, a sequence model built on attention without recurrence or convolution. Reports better machine translation quality with more parallel computation and less training time.",
+  "references": [],
+  "related": []
+}

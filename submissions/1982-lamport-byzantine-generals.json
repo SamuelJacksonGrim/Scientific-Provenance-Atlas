@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1145/357172.357176",
+  "title": "The Byzantine Generals Problem",
+  "authors": [
+    "Leslie Lamport",
+    "Robert Shostak",
+    "Marshall Pease"
+  ],
+  "year": 1982,
+  "subjects": [
+    "computer-science/distributed-systems"
+  ],
+  "mechanisms": [
+    "distributed-consensus"
+  ],
+  "contribution": "Models faulty computer components as disloyal generals who must not prevent the loyal ones from agreeing on a plan. With oral messages, agreement is possible only if more than two-thirds are loyal. With unforgeable written messages, any number of traitors can be handled.",
+  "references": [],
+  "related": []
+}

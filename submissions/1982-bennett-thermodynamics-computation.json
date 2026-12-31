@@ -1,0 +1,27 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1007/BF02084158",
+  "title": "The thermodynamics of computation—a review",
+  "authors": [
+    "Charles H. Bennett"
+  ],
+  "year": 1982,
+  "subjects": [
+    "physics/thermodynamics",
+    "computer-science",
+    "information-theory"
+  ],
+  "mechanisms": [
+    "entropy",
+    "information-processing"
+  ],
+  "contribution": "Reviews the energy cost of computation. Discusses idealized models in which a computer could run at finite speed without dissipation or error, and why physically realistic versions require other approaches such as Brownian computation.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1147/rd.53.0183",
+      "kind": "related-finding",
+      "reason": "Both ask which steps of a computation must dissipate heat."
+    }
+  ]
+}

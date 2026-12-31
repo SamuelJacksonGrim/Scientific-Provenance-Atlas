@@ -1,0 +1,35 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:2209.10652",
+  "title": "Toy Models of Superposition",
+  "authors": [
+    "Nelson Elhage",
+    "Tristan Hume",
+    "Catherine Olsson",
+    "Nicholas Schiefer",
+    "Tom Henighan",
+    "Shauna Kravec",
+    "Zac Hatfield-Dodds",
+    "Robert Lasenby",
+    "Dawn Drain",
+    "Carol Chen",
+    "Roger Grosse",
+    "Sam McCandlish",
+    "Jared Kaplan",
+    "Dario Amodei",
+    "Martin Wattenberg",
+    "Christopher Olah"
+  ],
+  "year": 2022,
+  "subjects": [
+    "machine-learning/interpretability",
+    "machine-learning/representations-and-tokenization"
+  ],
+  "mechanisms": [
+    "feature-superposition",
+    "sparse-coding"
+  ],
+  "contribution": "Uses small toy models to study why single neurons respond to several unrelated concepts. Models can store more sparse features than they have dimensions by placing them in superposition, with a phase change between regimes.",
+  "references": [],
+  "related": []
+}

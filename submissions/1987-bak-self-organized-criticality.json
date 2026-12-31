@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1103/PhysRevLett.59.381",
+  "title": "Self-organized criticality: An explanation of the 1/f noise",
+  "authors": [
+    "Per Bak",
+    "Chao Tang",
+    "Kurt Wiesenfeld"
+  ],
+  "year": 1987,
+  "subjects": [
+    "physics"
+  ],
+  "mechanisms": [
+    "self-organization",
+    "criticality"
+  ],
+  "contribution": "Shows that extended dynamical systems can evolve on their own to a critical point, and identifies 1/f (flicker) noise with the dynamics of that state.",
+  "references": [],
+  "related": []
+}

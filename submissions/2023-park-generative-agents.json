@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:2304.03442",
+  "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+  "authors": [
+    "Joon Sung Park",
+    "Joseph C. O'Brien",
+    "Carrie J. Cai",
+    "Meredith Ringel Morris",
+    "Percy Liang",
+    "Michael S. Bernstein"
+  ],
+  "year": 2023,
+  "subjects": [
+    "machine-learning/multi-agent-systems",
+    "machine-learning/reasoning-and-planning"
+  ],
+  "mechanisms": [
+    "external-memory",
+    "emergence"
+  ],
+  "contribution": "Builds software agents that simulate human behavior by storing their experiences in natural language, reflecting on them and retrieving them to plan. In a simulated town of twenty-five agents, social behavior such as organizing a party emerges.",
+  "references": [],
+  "related": []
+}

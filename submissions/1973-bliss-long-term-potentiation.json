@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1113/jphysiol.1973.sp010273",
+  "title": "Long‐lasting potentiation of synaptic transmission in the dentate area of the anaesthetized rabbit following stimulation of the perforant path",
+  "authors": [
+    "T. V. P. Bliss",
+    "T. Lømo"
+  ],
+  "year": 1973,
+  "subjects": [
+    "neuroscience"
+  ],
+  "mechanisms": [
+    "synaptic-plasticity"
+  ],
+  "contribution": "Reports that repeated stimulation of a hippocampal pathway in anaesthetized rabbits strengthens the response of the receiving cells, for periods from half an hour to ten hours.",
+  "references": [],
+  "related": []
+}

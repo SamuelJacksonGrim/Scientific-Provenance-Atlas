@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1409.0473",
+  "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+  "authors": [
+    "Dzmitry Bahdanau",
+    "Kyunghyun Cho",
+    "Yoshua Bengio"
+  ],
+  "year": 2014,
+  "subjects": [
+    "machine-learning/architectures"
+  ],
+  "mechanisms": [
+    "attention"
+  ],
+  "contribution": "Lets a neural translation model search a source sentence for the parts relevant to each target word, instead of compressing the whole sentence into one fixed-length vector.",
+  "references": [],
+  "related": []
+}

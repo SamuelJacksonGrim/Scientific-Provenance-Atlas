@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1113/jphysiol.1952.sp004764",
+  "title": "A quantitative description of membrane current and its application to conduction and excitation in nerve",
+  "authors": [
+    "A. L. Hodgkin",
+    "A. F. Huxley"
+  ],
+  "year": 1952,
+  "subjects": [
+    "neuroscience",
+    "biology"
+  ],
+  "mechanisms": [
+    "neural-excitability"
+  ],
+  "contribution": "Describes the electrical behavior of a giant nerve fibre's membrane with mathematical equations, and shows that they account quantitatively for conduction and excitation in nerve.",
+  "references": [],
+  "related": []
+}

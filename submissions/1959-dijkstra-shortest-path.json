@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1007/BF01386390",
+  "title": "A note on two problems in connexion with graphs",
+  "authors": [
+    "E. W. Dijkstra"
+  ],
+  "year": 1959,
+  "subjects": [
+    "computer-science/algorithms",
+    "mathematics"
+  ],
+  "mechanisms": [
+    "graph-search"
+  ],
+  "contribution": "Gives constructions for two problems on graphs: the tree of minimum total length that connects all nodes, and the path of minimum total length between two given nodes.",
+  "references": [],
+  "related": []
+}

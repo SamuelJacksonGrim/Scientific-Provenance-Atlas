@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1126/science.276.5309.122",
+  "title": "A General Model for the Origin of Allometric Scaling Laws in Biology",
+  "authors": [
+    "Geoffrey B. West",
+    "James H. Brown",
+    "Brian J. Enquist"
+  ],
+  "year": 1997,
+  "subjects": [
+    "biology",
+    "physics"
+  ],
+  "mechanisms": [
+    "network-topology",
+    "energy-minimization"
+  ],
+  "contribution": "Derives the three-quarter power law that relates metabolic rate to body size. The model describes transport through branching, space-filling networks that minimize dissipated energy and end in tubes of a fixed size.",
+  "references": [],
+  "related": []
+}

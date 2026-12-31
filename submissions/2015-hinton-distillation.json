@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1503.02531",
+  "title": "Distilling the Knowledge in a Neural Network",
+  "authors": [
+    "Geoffrey Hinton",
+    "Oriol Vinyals",
+    "Jeff Dean"
+  ],
+  "year": 2015,
+  "subjects": [
+    "machine-learning/training-and-optimization"
+  ],
+  "mechanisms": [
+    "model-compression"
+  ],
+  "contribution": "Transfers the knowledge of an ensemble or large model into a single smaller model that is easier to deploy. Reports results on MNIST and on a commercial speech recognition system.",
+  "references": [],
+  "related": []
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1145/359545.359563",
+  "title": "Time, clocks, and the ordering of events in a distributed system",
+  "authors": [
+    "Leslie Lamport"
+  ],
+  "year": 1978,
+  "subjects": [
+    "computer-science/distributed-systems"
+  ],
+  "mechanisms": [
+    "event-ordering"
+  ],
+  "contribution": "Defines what it means for one event to happen before another in a distributed system, and shows that this is a partial ordering. Gives an algorithm for logical clocks that extends it to a total ordering, and bounds how far physical clocks can drift apart.",
+  "references": [],
+  "related": []
+}

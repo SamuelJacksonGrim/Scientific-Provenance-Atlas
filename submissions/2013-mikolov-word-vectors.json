@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1301.3781",
+  "title": "Efficient Estimation of Word Representations in Vector Space",
+  "authors": [
+    "Tomas Mikolov",
+    "Kai Chen",
+    "Greg Corrado",
+    "Jeffrey Dean"
+  ],
+  "year": 2013,
+  "subjects": [
+    "machine-learning/representations-and-tokenization"
+  ],
+  "mechanisms": [
+    "word-embeddings",
+    "representation-learning"
+  ],
+  "contribution": "Proposes two model architectures that compute word vectors from very large text collections at low cost, and evaluates them on syntactic and semantic word similarity.",
+  "references": [],
+  "related": []
+}

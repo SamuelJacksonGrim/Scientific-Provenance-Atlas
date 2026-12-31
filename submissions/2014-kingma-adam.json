@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1412.6980",
+  "title": "Adam: A Method for Stochastic Optimization",
+  "authors": [
+    "Diederik P. Kingma",
+    "Jimmy Ba"
+  ],
+  "year": 2014,
+  "subjects": [
+    "machine-learning/training-and-optimization"
+  ],
+  "mechanisms": [
+    "gradient-based-learning"
+  ],
+  "contribution": "Introduces Adam, a first-order method for stochastic optimization that adapts its steps from running estimates of the gradient's first and second moments. It needs little memory and usually little tuning.",
+  "references": [],
+  "related": []
+}

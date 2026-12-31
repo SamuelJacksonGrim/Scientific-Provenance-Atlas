@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1207/s15516709cog1402_1",
+  "title": "Finding Structure in Time",
+  "authors": [
+    "Jeffrey L. Elman"
+  ],
+  "year": 1990,
+  "subjects": [
+    "cognitive-science",
+    "machine-learning/memory-and-recurrence"
+  ],
+  "mechanisms": [
+    "recurrence"
+  ],
+  "contribution": "Represents time through its effect on processing. A network feeds its hidden state back to itself, which gives it a dynamic memory, and its internal representations come to reflect the structure of the sequences it learns, including word classes.",
+  "references": [],
+  "related": []
+}

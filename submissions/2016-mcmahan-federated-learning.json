@@ -1,0 +1,24 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1602.05629",
+  "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data",
+  "authors": [
+    "H. Brendan McMahan",
+    "Eider Moore",
+    "Daniel Ramage",
+    "Seth Hampson",
+    "Blaise Agüera y Arcas"
+  ],
+  "year": 2016,
+  "subjects": [
+    "machine-learning/distributed-intelligence",
+    "machine-learning/training-and-optimization"
+  ],
+  "mechanisms": [
+    "federated-learning",
+    "distributed-intelligence"
+  ],
+  "contribution": "Trains a shared model while the training data stays on mobile devices. Averaging locally computed updates cuts the required communication rounds by 10 to 100 times compared with synchronized stochastic gradient descent.",
+  "references": [],
+  "related": []
+}

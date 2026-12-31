@@ -5,7 +5,7 @@ import shutil
 
 from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, SUBJECTS, VOCAB, cited_identities, paper_id,
                     read_pending, source_url)
-from index import admitted, groups, slug
+from index import admitted, groups, slug, search_text
 
 STATES = VOCAB["provenance_states"]
 # No inline script or style is generated, so none is allowed.
@@ -335,14 +335,8 @@ def build(root, records, out):
     dump("catalog.json", {"schema_version": 2, "verified": by_state("verified"),
                           "source_verified": by_state("source-verified"),
                           "exceptions": [r for r in records if r["state"] not in ADMITTED], "pending": pending}, indent=2)
-    dump("search-index.json", {"schema_version": 1, "papers": [{
-        "id": r["id"], "identifier": r["identifier"], "title": r["title"], "authors": r["authors"], "year": r["year"],
-        "state": r["state"], "label": STATES[r["state"]]["label"], "coverage": coverage_text(r),
-        "contribution": r["contribution"], "subjects": r["subjects"],
-        "subject_labels": [SUBJECTS[s] for s in r["subjects"]],
-        "mechanisms": list(dict.fromkeys(MECHANISM_ALIASES[m] for m in r["mechanisms"])),
-        "mechanism_labels": sorted({n.replace("-", " ") for m in r["mechanisms"]
-                                    for n in [MECHANISM_ALIASES[m], *MECHANISMS[MECHANISM_ALIASES[m]]["aliases"]]})}
+    dump("search-index.json", {"schema_version": 1, "papers": [
+        {**search_text(r), "state": r["state"], "label": STATES[r["state"]]["label"], "coverage": coverage_text(r)}
         for r in sorted(papers.values(), key=lambda r: (r["title"].casefold(), r["id"]))]})
     (out / ".nojekyll").touch()
 

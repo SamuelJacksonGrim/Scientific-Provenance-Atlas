@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1037/h0043158",
+  "title": "The magical number seven, plus or minus two: Some limits on our capacity for processing information.",
+  "authors": [
+    "George A. Miller"
+  ],
+  "year": 1956,
+  "subjects": [
+    "cognitive-science"
+  ],
+  "mechanisms": [
+    "working-memory",
+    "information-processing"
+  ],
+  "contribution": "Reviews limits on how much information people can receive, process and remember in tasks of absolute judgment and immediate memory. Describes how recoding input into chunks stretches the limit.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1002/j.1538-7305.1948.tb01338.x",
+      "kind": "shared-method",
+      "reason": "Uses information measured in bits to describe the capacity of human judgment."
+    }
+  ]
+}

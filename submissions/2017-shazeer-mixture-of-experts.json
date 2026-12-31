@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1701.06538",
+  "title": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
+  "authors": [
+    "Noam Shazeer",
+    "Azalia Mirhoseini",
+    "Krzysztof Maziarz",
+    "Andy Davis",
+    "Quoc Le",
+    "Geoffrey Hinton",
+    "Jeff Dean"
+  ],
+  "year": 2017,
+  "subjects": [
+    "machine-learning/architectures",
+    "machine-learning/training-and-optimization"
+  ],
+  "mechanisms": [
+    "sparse-computation"
+  ],
+  "contribution": "Introduces a layer in which a trainable gate selects a small number of expert subnetworks for each example, so model capacity can grow greatly with little added computation.",
+  "references": [],
+  "related": []
+}

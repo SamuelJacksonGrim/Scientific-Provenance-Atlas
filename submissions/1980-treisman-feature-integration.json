@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1016/0010-0285(80)90005-5",
+  "title": "A feature-integration theory of attention",
+  "authors": [
+    "Anne M. Treisman",
+    "Garry Gelade"
+  ],
+  "year": 1980,
+  "subjects": [
+    "cognitive-science"
+  ],
+  "mechanisms": [
+    "selective-attention"
+  ],
+  "contribution": "Proposes that people register separate visual features, such as color and orientation, early and in parallel, and that focused attention is needed to combine them into one perceived object.",
+  "references": [],
+  "related": []
+}

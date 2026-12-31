@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:2201.11903",
+  "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+  "authors": [
+    "Jason Wei",
+    "Xuezhi Wang",
+    "Dale Schuurmans",
+    "Maarten Bosma",
+    "Brian Ichter",
+    "Fei Xia",
+    "Ed Chi",
+    "Quoc Le",
+    "Denny Zhou"
+  ],
+  "year": 2022,
+  "subjects": [
+    "machine-learning/reasoning-and-planning"
+  ],
+  "mechanisms": [
+    "step-by-step-reasoning"
+  ],
+  "contribution": "Shows that giving a large language model worked examples with intermediate reasoning steps improves its results on arithmetic, commonsense and symbolic reasoning tasks.",
+  "references": [],
+  "related": []
+}

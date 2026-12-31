@@ -22,6 +22,14 @@ def groups(records, field):
     return {k: sorted(v.values(), key=lambda r: (r["title"].casefold(), r["id"]))
             for k, v in sorted(result.items())}
 
+def search_text(r):
+    """The searchable part of one admitted paper. The retrieval benchmark uses the same function."""
+    mechanisms = list(dict.fromkeys(MECHANISM_ALIASES[m] for m in r["mechanisms"]))
+    return {"id": r["id"], "identifier": r["identifier"], "title": r["title"], "authors": r["authors"], "year": r["year"],
+            "contribution": r["contribution"], "subjects": r["subjects"],
+            "subject_labels": [SUBJECTS[s] for s in r["subjects"]], "mechanisms": mechanisms,
+            "mechanism_labels": sorted({n.replace("-", " ") for m in mechanisms for n in [m, *MECHANISMS[m]["aliases"]]})}
+
 def cabinet(records):
     return CABINET_HEADER + "".join(r["id"] + "\t" + r["path"] + "\t" + r["state"] + "\n"
                                     for r in sorted(admitted(records), key=lambda x: x["id"]))

@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:2001.08361",
+  "title": "Scaling Laws for Neural Language Models",
+  "authors": [
+    "Jared Kaplan",
+    "Sam McCandlish",
+    "Tom Henighan",
+    "Tom B. Brown",
+    "Benjamin Chess",
+    "Rewon Child",
+    "Scott Gray",
+    "Alec Radford",
+    "Jeffrey Wu",
+    "Dario Amodei"
+  ],
+  "year": 2020,
+  "subjects": [
+    "machine-learning/training-and-optimization"
+  ],
+  "mechanisms": [
+    "scaling-laws"
+  ],
+  "contribution": "Measures how language model loss falls as a power law in model size, data size and compute. Concludes that a fixed compute budget is best spent on larger models trained well short of convergence.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "arXiv:2203.15556",
+      "kind": "contradiction",
+      "reason": "Hoffmann et al. conclude that model size and training tokens should grow equally, not that model size should grow faster than data."
+    }
+  ]
+}

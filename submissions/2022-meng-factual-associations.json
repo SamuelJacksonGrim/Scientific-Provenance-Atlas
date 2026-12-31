@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:2202.05262",
+  "title": "Locating and Editing Factual Associations in GPT",
+  "authors": [
+    "Kevin Meng",
+    "David Bau",
+    "Alex Andonian",
+    "Yonatan Belinkov"
+  ],
+  "year": 2022,
+  "subjects": [
+    "machine-learning/interpretability"
+  ],
+  "mechanisms": [
+    "model-editing",
+    "associative-memory"
+  ],
+  "contribution": "Uses causal interventions to find where a GPT model stores facts, pointing to feed-forward modules in the middle layers. Edits those weights to change individual facts with a method called ROME.",
+  "references": [],
+  "related": []
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1126/science.1254295",
+  "title": "Programmable self-assembly in a thousand-robot swarm",
+  "authors": [
+    "Michael Rubenstein",
+    "Alejandro Cornejo",
+    "Radhika Nagpal"
+  ],
+  "year": 2014,
+  "subjects": [
+    "computer-science/distributed-systems",
+    "biology/collective-behavior"
+  ],
+  "mechanisms": [
+    "self-organization",
+    "distributed-intelligence"
+  ],
+  "contribution": "Programs a swarm of about a thousand small robots to assemble themselves into chosen shapes. Each robot communicates only with nearby neighbors, and added algorithms correct errors made by unreliable individuals.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1145/37402.37406",
+      "kind": "proposed-analogy",
+      "reason": "Ordered group behavior arises from local rules in both, in physical robots here and in simulated animals in Reynolds."
+    }
+  ]
+}

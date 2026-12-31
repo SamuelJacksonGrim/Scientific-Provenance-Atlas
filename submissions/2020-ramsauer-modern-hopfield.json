@@ -1,0 +1,47 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:2008.02217",
+  "title": "Hopfield Networks is All You Need",
+  "authors": [
+    "Hubert Ramsauer",
+    "Bernhard Schäfl",
+    "Johannes Lehner",
+    "Philipp Seidl",
+    "Michael Widrich",
+    "Thomas Adler",
+    "Lukas Gruber",
+    "Markus Holzleitner",
+    "Milena Pavlović",
+    "Geir Kjetil Sandve",
+    "Victor Greiff",
+    "David Kreil",
+    "Michael Kopp",
+    "Günter Klambauer",
+    "Johannes Brandstetter",
+    "Sepp Hochreiter"
+  ],
+  "year": 2020,
+  "subjects": [
+    "machine-learning/memory-and-recurrence",
+    "machine-learning/architectures"
+  ],
+  "mechanisms": [
+    "associative-memory",
+    "attention",
+    "energy-minimization"
+  ],
+  "contribution": "Introduces a Hopfield network with continuous states that can store exponentially many patterns and retrieve one in a single update. Shows that its update rule is equivalent to the attention mechanism used in transformers.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1073/pnas.79.8.2554",
+      "kind": "shared-method",
+      "reason": "Generalizes Hopfield's associative memory to continuous states with a new energy function."
+    },
+    {
+      "identifier": "arXiv:1706.03762",
+      "kind": "shared-method",
+      "reason": "Shows that transformer attention is equivalent to the update rule of its Hopfield network."
+    }
+  ]
+}

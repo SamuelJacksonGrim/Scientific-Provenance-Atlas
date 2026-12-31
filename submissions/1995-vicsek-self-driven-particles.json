@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1103/PhysRevLett.75.1226",
+  "title": "Novel Type of Phase Transition in a System of Self-Driven Particles",
+  "authors": [
+    "Tamás Vicsek",
+    "András Czirók",
+    "Eshel Ben-Jacob",
+    "Inon Cohen",
+    "Ofer Shochet"
+  ],
+  "year": 1995,
+  "subjects": [
+    "physics",
+    "biology/collective-behavior"
+  ],
+  "mechanisms": [
+    "collective-motion",
+    "criticality"
+  ],
+  "contribution": "Introduces a simple model in which each particle moves at constant speed and takes the average direction of its neighbors, with some noise. The group passes through a phase transition from no net movement to ordered transport.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1006/jtbi.2002.3065",
+      "kind": "related-finding",
+      "reason": "Both models produce abrupt changes in how a group moves from local alignment between neighbors."
+    }
+  ]
+}

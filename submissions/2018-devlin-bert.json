@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1810.04805",
+  "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+  "authors": [
+    "Jacob Devlin",
+    "Ming-Wei Chang",
+    "Kenton Lee",
+    "Kristina Toutanova"
+  ],
+  "year": 2018,
+  "subjects": [
+    "machine-learning/representations-and-tokenization",
+    "machine-learning/architectures"
+  ],
+  "mechanisms": [
+    "attention",
+    "representation-learning"
+  ],
+  "contribution": "Introduces BERT, which pre-trains deep bidirectional representations from unlabeled text by conditioning on context to both the left and the right. One added output layer adapts it to tasks such as question answering.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "arXiv:1706.03762",
+      "kind": "shared-method",
+      "reason": "BERT is built from the Transformer's encoder."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1508.07909",
+  "title": "Neural Machine Translation of Rare Words with Subword Units",
+  "authors": [
+    "Rico Sennrich",
+    "Barry Haddow",
+    "Alexandra Birch"
+  ],
+  "year": 2015,
+  "subjects": [
+    "machine-learning/representations-and-tokenization"
+  ],
+  "mechanisms": [
+    "tokenization"
+  ],
+  "contribution": "Encodes rare and unknown words as sequences of subword units, so a neural translation model with a fixed vocabulary can translate words it has not seen.",
+  "references": [],
+  "related": []
+}

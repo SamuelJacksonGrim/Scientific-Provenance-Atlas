@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1902.10186",
+  "title": "Attention is not Explanation",
+  "authors": [
+    "Sarthak Jain",
+    "Byron C. Wallace"
+  ],
+  "year": 2019,
+  "subjects": [
+    "machine-learning/interpretability"
+  ],
+  "mechanisms": [
+    "attention"
+  ],
+  "contribution": "Tests whether attention weights explain a model's predictions on several language tasks. The weights often do not correlate with gradient-based importance, and very different attention distributions can give equivalent predictions.",
+  "references": [],
+  "related": []
+}

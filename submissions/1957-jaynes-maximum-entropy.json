@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1103/PhysRev.106.620",
+  "title": "Information Theory and Statistical Mechanics",
+  "authors": [
+    "E. T. Jaynes"
+  ],
+  "year": 1957,
+  "subjects": [
+    "physics",
+    "information-theory"
+  ],
+  "mechanisms": [
+    "entropy"
+  ],
+  "contribution": "Treats statistical mechanics as a form of statistical inference. Given partial knowledge, the maximum-entropy estimate is the least biased choice, and the usual computational rules follow from it.",
+  "references": [],
+  "related": [
+    {
+      "identifier": "10.1002/j.1538-7305.1948.tb01338.x",
+      "kind": "shared-method",
+      "reason": "Applies Shannon's measure of information as a criterion for choosing probability distributions in physics."
+    }
+  ]
+}
