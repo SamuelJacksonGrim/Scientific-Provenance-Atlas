@@ -19,7 +19,7 @@ import datetime as dt
 import html
 import re
 
-from domain import (SOURCES, Pending, Rejected, cited_identities, coverage, fold, identifier, identity_key, isbn13, norm,
+from domain import (SOURCES, VOCAB, Pending, Rejected, cited_identities, coverage, fold, identifier, identity_key, isbn13, norm,
                     scheme, source_url)
 from sources import Sources
 from transport import AccessRefused
@@ -204,8 +204,6 @@ class Verifier:
             rec = self._one(value)
         if rec is None:
             raise Rejected("Identifier is not in a supported registry", code="identity-not-found")
-        if rec["retracted"]:
-            raise Rejected("Retraction or withdrawal indicator in registry metadata", code="retracted")
         doi = next((a for a in rec["aliases"] if scheme(a) == "doi"), None)
         if scheme(value) == "pmid" and doi:
             raise Rejected("This PubMed record has a DOI; submit " + doi + " so the paper has one identity",
@@ -219,6 +217,16 @@ class Verifier:
         if sub["year"] not in rec["years"]:
             raise Rejected("Submitted year does not match publication metadata", code="year-mismatch")
         return rec, deposit
+
+    def notices(self, events):
+        """Official notices about the paper itself. The registry gives no reason, and none is inferred."""
+        if events is None:
+            return None
+        out = []
+        for e in events:
+            found = self.sources.crossref_notice(e["notice"]) if e["notice"] and "standing" in VOCAB["publication_events"][e["kind"]] else None
+            out.append({**e, "notice_title": found and found["title"], "issued_by": found and found["publisher"], "reason": None})
+        return out
 
     def _one(self, value):
         got = self.sources.lookup([value])[value]
@@ -445,6 +453,7 @@ class Verifier:
             "provider": rec["provider"], "publication_type": rec["type"],
             "identity": {"title": rec["title"], "authors": rec["authors"], "years": rec["years"],
                          "declared_versions": rec["aliases"]},
+            "publication_events": self.notices(rec["events"]),
             "source": source_url(sub["identifier"]), "source_access": access, "bibliography": bibliography,
             "coverage": coverage(references) if references is not None else None, "references": references,
             "unlisted_contributor_references": sub["references"] if entries is None else []}

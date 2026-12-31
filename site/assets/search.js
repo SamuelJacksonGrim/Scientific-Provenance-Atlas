@@ -172,11 +172,16 @@ function identityOf(paper) {
   return paper.identifier.startsWith("arxiv:") ? paper.identifier.replace(/v\d+$/, "") : paper.identifier;
 }
 // Returns {papers, exact}. An identifier is looked up exactly and never searched as text.
+// Retracted papers are included unless the reader says otherwise. `stands` is false once a paper was retracted, withdrawn or removed.
+function visible(paper, retracted) {
+  return !retracted || (retracted === "exclude" ? paper.stands !== false : paper.stands === false);
+}
 function search(papers, query, concepts = []) {
   const text = query.q || "";
   const inside = (list, want) => !want || list.some(t => t === want || t.startsWith(want + "/"));
   const kept = papers.filter(p => (!query.state || p.state === query.state)
     && inside(p.subjects, query.subject) && inside(p.mechanisms, query.mechanism)
+    && visible(p, query.retracted)
     && (!query.from || p.year >= Number(query.from)) && (!query.to || p.year <= Number(query.to)));
   const id = exactIdentifier(text);
   if (id) return { papers: kept.filter(p => identityOf(p) === id), exact: true, corrections: [] };
@@ -205,7 +210,7 @@ function whyConnected(link, labels) {
   if (kind === "cited-by") return "Cites " + from + ".";
   return (kind === "citation" ? "Citation link" : labels[kind]) + " with " + from + ": " + link.reason.text;
 }
-if (typeof module !== "undefined") module.exports = { fold, terms, edits, exactIdentifier, search, connected, whyConnected };
+if (typeof module !== "undefined") module.exports = { fold, terms, edits, exactIdentifier, visible, search, connected, whyConnected };
 
 if (typeof document !== "undefined") {
   const form = document.getElementById("search-form"), results = document.getElementById("results"),
@@ -225,6 +230,7 @@ if (typeof document !== "undefined") {
     add(card, "p", p.authors.slice(0, 4).join(", ") + more + " · " + p.year, "meta");
     add(card, "p", p.contribution);
     const meta = add(card, "p", "", "meta");
+    if (p.warning) { add(meta, "strong", p.warning, "alert"); meta.append(" "); }
     add(meta, "span", p.label, "badge " + p.state);
     meta.append(" " + p.coverage);
     if (note) add(card, "p", note, "meta");
@@ -260,7 +266,8 @@ if (typeof document !== "undefined") {
         explain(found, data);
         found.papers.forEach(p => show(p, found.via && found.via.has(p) ? "Matched through the concept “" + found.via.get(p) + "”." : ""));
         linked.replaceChildren();
-        const links = read().q ? connected(found.papers, graph.papers, data.papers) : [];
+        const query = read(), shown = data.papers.filter(p => visible(p, query.retracted));
+        const links = query.q ? connected(found.papers, graph.papers, shown) : [];
         if (links.length) {
           add(linked, "h2", "Connected to these results");
           add(linked, "p", "Found by Elegant Einstein, one step from the top results. These do not match your search themselves.", "meta");

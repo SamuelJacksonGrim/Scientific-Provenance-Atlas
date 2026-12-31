@@ -2,7 +2,7 @@
 from collections import defaultdict
 
 from domain import (ADMITTED, BROADER, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, ROOT, SUBJECTS, VOCAB,
-                    concept_names, read_pending, scan, text_write)
+                    concept_names, read_pending, scan, standing, text_write)
 
 CABINET_HEADER = "id\tpath\tstate\n"
 
@@ -33,6 +33,11 @@ def search_text(r):
             "mechanisms": list(dict.fromkeys(t for m in mechanisms for t in [m, *BROADER[m]])),  # for the filter
             "concept_names": [n for m in mechanisms for n in concept_names(m)]}
 
+def standing_label(r):
+    """'Retracted', 'Expression of concern' and so on, or None. Shown wherever the paper is listed."""
+    name = standing((r.get("audit") or {}).get("publication_events"))
+    return name and VOCAB["publication_standings"][name]["label"]
+
 def changes(old, new):
     """What a reader would notice between two versions: [(field, before, after)]. Derived, never stored."""
     listed = lambda names: lambda values: ", ".join(names[v] for v in values) or "none"
@@ -44,6 +49,9 @@ def changes(old, new):
             "related": ("Stated relations", lambda v: "; ".join("%s: %s" % (VOCAB["relation_kinds"][r["kind"]], r["identifier"]) for r in v) or "none"),
             "state": ("Provenance", lambda v: VOCAB["provenance_states"][v]["label"])}
     out = [(label, text(old[f]), text(new[f])) for f, (label, text) in show.items() if old[f] != new[f]]
+    status = lambda r: standing_label(r) or "none"
+    if status(old) != status(new):
+        out.append(("Publication status", status(old), status(new)))
     found = lambda r: r["audit"]["coverage"] and "%d of %d" % (r["audit"]["coverage"]["resolved"], r["audit"]["coverage"]["entries"]) or "unknown"
     if found(old) != found(new):
         out.append(("References resolved", found(old), found(new)))
@@ -92,8 +100,8 @@ def generate(root=ROOT, records=None):
             for r in members:
                 summary = " ".join(r["contribution"].split())
                 summary = summary if len(summary) <= 240 else summary[:239].rsplit(" ", 1)[0] + "…"
-                lines.append("- [%s](../../%s) (%s, %s) — %s" % (
-                    md_title(r["title"]), r["path"], r["year"],
+                lines.append("- %s[%s](../../%s) (%s, %s) — %s" % (
+                    "**%s:** " % standing_label(r) if standing_label(r) else "", md_title(r["title"]), r["path"], r["year"],
                     VOCAB["provenance_states"][r["state"]]["label"].lower(), summary))
             text_write(folder / (slug(tag) + ".md"), "\n".join(lines) + "\n")
     atlas += ["", "## Provenance exceptions", ""]

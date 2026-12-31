@@ -9,8 +9,8 @@ import os
 import re
 import traceback
 
-from domain import (RECORD_SCHEMA, ROOT, VOCAB, Pending, Rejected, digest, in_order, json_write, load_json,
-                    paper_id, plain, parse_submission, record_read, scan, source_url, text_write, version_number)
+from domain import (RECORD_SCHEMA, ROOT, VOCAB, Pending, Rejected, digest, event_dates, in_order, json_write, load_json,
+                    paper_id, plain, parse_submission, record_read, scan, source_url, standing, text_write, version_number)
 from revise import queue, revise
 from verify import Verifier
 
@@ -59,6 +59,12 @@ def record_write(path, data):
              "# " + md(data["title"]), "", "**Provenance: " + info["label"] + "** — " + info["meaning"], ""]
     if data.get("source"):
         lines += ["Original source: <" + data["source"] + ">", ""]
+    events = (data.get("audit") or {}).get("publication_events") or []
+    if events:
+        status = standing(events)
+        lines += ["## Publication notices", ""] + (["**%s**" % VOCAB["publication_standings"][status]["meaning"], ""] if status else [])
+        lines += ["- %s, %s%s" % (VOCAB["publication_events"][e["kind"]]["label"], " or ".join(event_dates(e)) or "date unknown",
+                                  ": <%s>" % source_url(e["notice"]) if e["notice"] else "") for e in events] + [""]
     if data.get("contribution"):
         lines += ["## Submitted contribution (not independently validated)", "", md(data["contribution"]), ""]
     if data.get("reason"):

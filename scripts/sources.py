@@ -1,7 +1,8 @@
 """L1 source adapters: turn each provider's response into one plain record shape.
 
 An adapter reports what a provider says. It never decides whether a paper is admitted.
-Record: identifier, title, authors, families, years, provider, type, url, aliases, retracted.
+Record: identifier, title, authors, families, years, provider, type, url, aliases, events, retracted.
+events is None when the provider does not report publication notices.
 """
 import functools
 import html
@@ -10,8 +11,8 @@ import re
 from urllib.parse import quote, urlencode, urljoin
 import xml.etree.ElementTree as ET
 
-from domain import (SOURCES, Pending, Rejected, identifier, identity_key, isbn13, load_json, norm,
-                    scheme, source_url)
+from domain import (EVENT_KINDS, SOURCES, Pending, Rejected, identifier, identity_key, isbn13, load_json, norm,
+                    scheme, source_url, event_dates, stands)
 from drift import Monitor
 from transport import AccessRefused, Fetcher, NotFound
 
@@ -53,12 +54,31 @@ def year_set(*values):
             out.add(int(m.group(1)))
     return sorted(out)
 
-def record(value, title, authors, years, provider, kind, url=None, families=None, aliases=(), retracted=False):
+def record(value, title, authors, years, provider, kind, url=None, families=None, aliases=(), events=None):
     value = identifier(value)
     return {"identifier": value, "title": text(title), "authors": [text(a) for a in authors],
             "families": families if families is not None else [surname(a) for a in authors],
             "years": sorted(years), "provider": SOURCES["providers"][provider]["label"], "type": text(kind),
-            "url": url or source_url(value), "aliases": list(aliases), "retracted": retracted}
+            "url": url or source_url(value), "aliases": list(aliases),
+            "events": events, "retracted": not stands(events)}
+
+def publication_events(updates):
+    """Notices a registry links to a paper, oldest first. Who reported each one is kept, and so is any disagreement."""
+    out = {}
+    for u in updates or []:
+        kind = str(u.get("type") or "").lower().replace("_", "-")
+        try:
+            notice = identifier(u["DOI"])
+        except (KeyError, Rejected):
+            notice = None
+        date = ((u.get("updated") or {}).get("date-parts") or [[]])[0]
+        date = "-".join("%02d" % n for n in date) if date and all(type(n) is int for n in date) else None
+        event = out.setdefault((EVENT_KINDS.get(kind, "other"), notice), {
+            "kind": EVENT_KINDS.get(kind, "other"), "notice": notice, "reported": []})
+        said = {"by": str(u.get("source") or "unknown"), "date": date, "registered_type": kind or "unknown"}
+        if said not in event["reported"]:
+            event["reported"].append(said)
+    return sorted(out.values(), key=lambda e: ((event_dates(e) or ["9999"])[0], e["kind"], e["notice"] or ""))
 
 class BibHTML(HTMLParser):
     """Bibliography entries in arXiv's LaTeXML pages, with links and per-block text."""
@@ -174,12 +194,12 @@ class Sources:
                 years.add(parts[0][0])
         self.monitor.require("crossref", {"DOI": m.get("DOI"), "title": title, "author": people,
                                           "year": years, "type": m.get("type")})
-        notices = [str(x.get("type", "")).lower() for x in (m.get("update-to") or []) + (m.get("updated-by") or [])]
-        notices += [k.lower() for k in m.get("relation") or {}]
+        # `updated-by` is what happened to this work. `update-to` is what this work says about others, so a
+        # retraction notice carries it; some publishers fill it in the wrong direction.
         return record(m["DOI"], title,
                       [a.get("name") or " ".join(filter(None, [a.get("given"), a["family"]])) for a in people],
                       years, "crossref", m.get("type", ""), families=[text(a.get("family") or a["name"]) for a in people],
-                      retracted=any("retract" in n or "withdraw" in n for n in notices))
+                      events=publication_events(m.get("updated-by")))
 
     def _crossref_records(self, raw):
         out = []
@@ -222,6 +242,15 @@ class Sources:
         if r["identifier"] != value:
             raise ValueError("wrong DOI")
         return r, {"entries": m.get("reference") or [], "declared": m.get("reference-count")}
+
+    @adapter("crossref")
+    def crossref_notice(self, value):
+        """Title and publisher of a retraction or other notice, or None if it is not registered."""
+        try:
+            m = load_json(self.fetch("https://api.crossref.org/works/" + quote(value, safe="")))["message"]
+        except NotFound:
+            return None
+        return {"title": text((m.get("title") or [""])[0]) or None, "publisher": text(m.get("publisher") or "") or None}
 
     @adapter("datacite")
     def _datacite(self, value):

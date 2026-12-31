@@ -115,9 +115,10 @@ Append-only reasons, not a task journal. Supersede rather than rewrite. Dates be
 ### D-012 — What happens to a paper that is retracted?
 - **Date:** 2026-12-31
 - **Decided by:** owner and auditor
-- **Status:** accepted, not yet implemented (SPA-060)
+- **Status:** active
 - **Decision:** A retracted paper stays in the library and in search, with a prominent warning wherever it appears. Retraction status is its own dimension of the vocabulary, independent of the provenance tier: a retracted paper can still have a verified bibliography. The record gives the date, reason, issuing authority and original notice. Readers can include or exclude retracted papers. Citation links are kept, and suggestions identify retracted papers. Only an official notice establishes the status; a contributor may submit evidence but cannot declare it.
 - **Alternatives:** Remove retracted papers (breaks links and hides part of the record). Treat retraction as a provenance state (confuses "can be traced" with "still stands").
 - **Reason:** The Atlas documents the history of scientific knowledge, including where science got things wrong.
+- **Implementation (by the implementer):** status is read only from Crossref `updated-by`, which includes Retraction Watch data. `update-to` says what a document does to others, so reading it marked notices as retracted. Crossref carries no reason, so the reason is always unknown for now. Other providers report no notices, which is recorded as unknown and not as none.
 - **Affects:** vocabulary, verification, records, search, discovery, paper pages. Settles the point D-010 left open.
 - **Not decided:** removal for legal, privacy or security reasons, which is a separate governance question (SPA-064).

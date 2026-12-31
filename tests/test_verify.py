@@ -229,9 +229,6 @@ class Outcomes(CabinetCase):
     def test_false_citation_relationship(self):
         r = self.outcome(sample(related=[{"identifier": "10.1234/other", "kind": "citation", "reason": "Not in bibliography"}]))
         self.assertEqual((r["state"], r["reason_code"]), ("unverified", "citation-not-in-source"))
-    def test_retracted_paper(self):
-        self.web.works[MAIN]["updated-by"] = [{"type": "retraction"}]
-        self.assertEqual(self.outcome()["reason_code"], "retracted")
 class Adapters(CabinetCase):
     def lookup(self, value):
         from sources import Sources

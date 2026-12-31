@@ -5,7 +5,7 @@ state it wrote. Shares only the domain language with the modules it checks.
 """
 import json
 
-from domain import (ADMITTED, RECORD_SCHEMA, ROOT, SUBJECTS, VOCAB, cited_identities, coverage, digest, identity_key, norm,
+from domain import (ADMITTED, EVENT_KINDS, RECORD_SCHEMA, ROOT, SUBJECTS, VOCAB, cited_identities, coverage, digest, identity_key, norm,
                     paper_id, parse_submission, read_history, read_pending, scan, source_url)
 
 def fail(message, where):
@@ -40,6 +40,16 @@ def check_reference(r, path):
     if r.get("reason") == "ambiguous" and len(r.get("candidates", [])) < 2:
         fail("Ambiguous reference does not list its candidates", path)
 
+def check_events(events, path):
+    """Notices are registry evidence: registered kinds, a named reporter, and nothing filled in that was not found."""
+    for e in events or []:
+        if any(e["kind"] != EVENT_KINDS.get(said["registered_type"], "other") or not said["by"] for said in e["reported"]) or not e["reported"]:
+            fail("Publication notice does not follow from what was reported", path)
+        if e["issued_by"] and not e["notice"]:
+            fail("Publication notice names an issuer without a notice", path)
+        if e["reason"] is not None:
+            fail("Publication notice gives a reason no source provides", path)
+
 def check_admitted(r, path):
     a = r["audit"]
     refs, book = a["references"], a["bibliography"]
@@ -54,6 +64,7 @@ def check_admitted(r, path):
         fail("Unknown audit vocabulary", path)
     if (refs is None) != (book["completeness"] == "unavailable") or (refs is None) != (a["coverage"] is None):
         fail("Unknown coverage must stay unknown", path)
+    check_events(a.get("publication_events"), path)
     for ref in refs or []:
         check_reference(ref, path)
         if any(e["origin"] == "submission" for e in ref.get("errors", [])):

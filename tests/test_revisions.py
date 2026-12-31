@@ -107,19 +107,6 @@ class Reverification(Revisions):
         self.assertEqual((kept["reason_code"], kept["audit"]["coverage"]["resolved"], kept["audit"]["coverage"]["entries"]), ("tier-would-lower", 1, 2))
         self.file(self.change(first, "reverification", base=arxiv_sample, lowers=True), "c.json")  # said openly, it is applied
         self.assertEqual(self.only()["state"], "source-verified")
-    def test_a_retraction_found_later_is_shown_but_erases_nothing(self):
-        first = self.file(sample(), "a.json")
-        self.web.works[MAIN]["update-to"] = []
-        self.web.works[MAIN]["updated-by"] = [{"type": "retraction", "DOI": "10.1234/notice"}]
-        sha = self.file(self.change(first, "reverification"), "b.json")
-        self.assertEqual(self.receipt(sha)["reason_code"], "retracted")
-        run(self.root, audit=False)
-        page = (self.root / "_site/papers" / (paper_id(MAIN) + ".html")).read_text(encoding="utf-8")
-        self.assertIn("Retraction notice found", page)
-        found = json.loads((self.root / "_site/search-index.json").read_text(encoding="utf-8"))["papers"]
-        self.assertIn("Retraction notice found", found[0]["coverage"])  # not only on the page a reader may never open
-        self.assertNotIn("retraction_notice_found", self.only())
-        self.assertLess(page.index("Retraction notice found"), page.index("<h2>Contribution"))
     def test_a_temporary_failure_waits_and_leaves_the_paper_alone(self):
         first = self.file(sample(), "a.json")
         def limited(url, landing):

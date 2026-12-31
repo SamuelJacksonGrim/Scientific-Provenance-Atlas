@@ -197,7 +197,7 @@ How the evidence is read:
 
 Supported sources: Crossref, DataCite, arXiv, PubMed, Open Library, Internet Archive, and paper pages from NeurIPS, PMLR, JMLR and ACL Anthology.
 
-Verification runs only on submission. Retractions flagged in registry metadata are excluded, but this is not a complete retraction service. Verification here means bibliographic authenticity and source traceability, not that every scientific conclusion has been independently replicated. We do not exclude a real paper merely because it challenges a prevailing theory.
+Verification runs only on submission. A retracted paper stays in the library, marked wherever it appears and linked to the official notice; search can leave retracted papers out. Its provenance label is separate, because a retracted paper can still have a fully traced bibliography. Notices come from Crossref, as of the date a paper was checked, so this is not a complete retraction service. Verification here means bibliographic authenticity and source traceability, not that every scientific conclusion has been independently replicated. We do not exclude a real paper merely because it challenges a prevailing theory.
 
 ## GitHub Pages: one library, two ways to navigate
 

@@ -4,9 +4,9 @@ import json
 import shutil
 
 from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, Rejected, SUBJECTS, VOCAB, concept_names,
-                    paper_id, plain, read_history, read_pending, source_url, text_write)
+                    paper_id, plain, read_history, read_pending, source_url, standing, stands, text_write)
 from discovery import connections, reason_label
-from index import changes, concepts, groups, search_text, slug
+from index import changes, concepts, groups, search_text, slug, standing_label
 
 STATES = VOCAB["provenance_states"]
 # No inline script or style is generated, so none is allowed.
@@ -25,11 +25,12 @@ def badge(state):
 def plural(n, word):
     return "%d %s%s" % (n, word, "" if n == 1 else "s")
 
-def coverage_text(r):
-    text = reference_text(r)
-    return "Retraction notice found · " + text if r.get("retraction_notice_found") else text
+def alert(r):
+    """The warning a reader sees wherever the paper appears."""
+    label = standing_label(r)
+    return '<strong class="alert">' + esc(label) + "</strong> " if label else ""
 
-def reference_text(r):
+def coverage_text(r):
     """Reader-facing coverage. Unknown stays unknown; the list's own completeness is stated."""
     audit = r.get("audit")
     if not audit:
@@ -47,7 +48,7 @@ def card(r, prefix=""):
     return ('<article class="card"><h3>' + href(prefix + "papers/" + r["id"] + ".html", r["title"]) + "</h3>"
             + ('<p class="meta">' + esc(line) + "</p>" if line else "")
             + ("<p>" + esc(r["contribution"]) + "</p>" if r.get("contribution") else "")
-            + '<p class="meta">' + badge(r["state"]) + " " + esc(coverage_text(r)) + "</p></article>")
+            + '<p class="meta">' + alert(r) + badge(r["state"]) + " " + esc(coverage_text(r)) + "</p></article>")
 
 def search_form(prefix, value_id="q"):
     return ('<form class="search" action="%ssearch.html" method="get" role="search">'
@@ -149,7 +150,10 @@ def audit_section(r, verified_ids):
                  ("Identifier stated by the source", str(c["with_source_identifier"])),
                  ("Identifier added by the registry", str(c["with_registry_link"])),
                  ("Registry matching errors", str(c["registry_link_errors"]))]
-    rows += [("Publication type", esc(a["publication_type"])), ("Checked", esc(a["checked"][:10]))]
+    notices = a.get("publication_events", "unrecorded")
+    rows += [("Publication notices", "Not recorded in this check" if notices == "unrecorded" else "This registry does not report them" if notices is None
+              else str(len(notices)) if notices else "None reported by the registry"),
+             ("Publication type", esc(a["publication_type"])), ("Checked", esc(a["checked"][:10]))]
     out = '<h2>Verification</h2><dl class="facts">' + "".join(
         "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>" for k, v in rows if v) + "</dl>"
     refs = a["references"]
@@ -171,7 +175,7 @@ def connection_list(links, papers):
     for link in links:
         other = papers[link["paper"]]
         reasons = "".join("<p><strong>%s.</strong> %s</p>" % (esc(reason_label(x["kind"])), esc(x["text"])) for x in link["reasons"])
-        out += "<li>%s <span class=\"meta\">%s</span>%s</li>" % (href(other["id"] + ".html", other["title"]), esc(other["year"]), reasons)
+        out += "<li>%s%s <span class=\"meta\">%s</span>%s</li>" % (alert(other), href(other["id"] + ".html", other["title"]), esc(other["year"]), reasons)
     return '<ul class="links">' + out + "</ul>"
 
 def connections_section(r, papers, links):
@@ -210,16 +214,33 @@ def version_history(r, kept):
                 esc(x["reason"]), esc(x["revises"]["reason"])) for x in reversed(kept["refused"])) + "</ul>"
     return out
 
-def retraction_found(r, kept):
-    """Date of a retraction notice found after this record's evidence was gathered, else None."""
-    return max((x["at"][:10] for x in kept["refused"] if x["reason_code"] == "retracted" and x["at"] >= r["audit"]["checked"]), default=None)
+def notices_section(events):
+    """Every official notice, oldest first, with who reported it. What the registry leaves out is said to be unknown."""
+    if not events:
+        return ""
+    status, out = standing(events), ""
+    for e in events:
+        by_date = {}
+        for said in e["reported"]:
+            by_date.setdefault(said["date"], []).append(VOCAB["event_sources"].get(said["by"], said["by"]))
+        dates = "; ".join("%s, according to %s" % (d or "Unknown", " and ".join(dict.fromkeys(by))) for d, by in sorted(by_date.items(), key=lambda x: x[0] or "9999"))
+        rows = [("Date", esc(dates)), ("Notice", href(source_url(e["notice"]), plain(e["notice_title"] or e["notice"])) if e["notice"] else "Unknown")]
+        if "standing" in VOCAB["publication_events"][e["kind"]]:
+            rows += [("Issued by", esc(e["issued_by"] or "Unknown")), ("Reason", esc(e["reason"] or "Not given in the registry. See the notice."))]
+        out += "<h3>" + esc(VOCAB["publication_events"][e["kind"]]["label"]) + '</h3><dl class="facts">' + "".join(
+            "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>" for k, v in rows) + "</dl>"
+    if not status:
+        return "<h2>Publication notices</h2>" + out
+    info = VOCAB["publication_standings"][status]
+    return ('<section class="notice"><h2>' + esc(info["label"]) + "</h2><p>" + esc(info["meaning"]) + " Its provenance label says how far its "
+            "references can be traced, not whether its conclusions stand.</p>" + out + "</section>")
 
 def paper_body(r, papers, links, kept):
     body = '<p class="lede">' + esc(", ".join(r.get("authors", []))) + (" · " + esc(r["year"]) if r.get("year") else "") + "</p>"
-    body += '<p class="meta">' + badge(r["state"]) + " " + esc(coverage_text(r)) + "</p>"
-    if r.get("retraction_notice_found"):
-        body += ('<section class="notice"><h2>Retraction notice found</h2><p>A check on %s found a retraction or withdrawal notice '
-                 "in the registry. The record and its history are kept.</p></section>" % esc(r["retraction_notice_found"]))
+    body += '<p class="meta">' + alert(r) + badge(r["state"]) + " " + esc(coverage_text(r)) + "</p>"
+    events = (r.get("audit") or {}).get("publication_events")
+    if standing(events):
+        body += notices_section(events)
     if r.get("source"):
         body += "<p>" + href(r["source"], "Open original source", "button") + "</p>"
     if r.get("subjects"):
@@ -231,6 +252,8 @@ def paper_body(r, papers, links, kept):
             else '<span class="tag">' + esc(MECHANISMS[m]["label"]) + "</span>" for m in tags) + "</p>"
     if r.get("contribution"):
         body += "<h2>Contribution</h2><p>" + esc(r["contribution"]) + '</p><p class="meta">Written by the contributor. Not independently validated.</p>'
+    if not standing(events):
+        body += notices_section(events)
     if r.get("reason"):
         body += "<h2>Why it was not admitted</h2><p>" + esc(r["reason"]) + "</p><p>" + esc(STATES[r["state"]]["meaning"]) + "</p>"
     if r["state"] not in ADMITTED:
@@ -292,8 +315,12 @@ def verification_page():
               "established independently. Only an error introduced by a submission keeps that submission out.</p>"
             + listing((esc(k.capitalize()), v) for k, v in VOCAB["error_origins"].items())
             + "<h2>Limits</h2><p>Reference lists deposited with a registry can omit items from the published paper, so "
-              "their completeness is never assumed. Retraction notices are shown when registry metadata carries them, "
-              "which is not a complete retraction service.</p>")
+              "their completeness is never assumed.</p>"
+            + "<h2>Retracted papers</h2><p>A retracted paper stays in the library, with a warning wherever it appears and a link to the "
+              "official notice. Retraction is separate from the labels above: a retracted paper can still have a fully traced "
+              "bibliography. Only a notice in a registry sets this status, and a contributor cannot. Notices come from Crossref, "
+              "including Retraction Watch data, as of the date each paper was checked. This is not a complete retraction service.</p>"
+            + listing((esc(v["label"]), v["meaning"]) for v in VOCAB["publication_standings"].values()))
 
 def build(root, records, out):
     records = list(records)
@@ -304,10 +331,6 @@ def build(root, records, out):
                  "assets/associative-discovery.svg"):
         shutil.copyfile(root / name, out / name.rsplit("/", 1)[1])
     pending, history = read_pending(root), read_history(root)
-    for i, r in enumerate(records):  # derived for display and the catalog; the stored record is not changed
-        found = retraction_found(r, history[r["id"]]) if r["state"] in ADMITTED and r["id"] in history else None
-        if found:
-            records[i] = {**r, "retraction_notice_found": found}
     papers, links = connections(records)
     def write(name, title, body, **kw):
         text_write(out / name, page(title, body, "../" if "/" in name else "", **kw))
@@ -361,7 +384,9 @@ def build(root, records, out):
     write("search.html", "Search", search_form("", "query").replace("<form ", '<form id="search-form" ').replace(
         "</form>", '<div class="filters">' + "".join(
             '<label>%s<select name="%s">%s</select></label>' % (label, name, opts) for name, label, opts in choices)
-        + '<label>From year<input name="from" type="number" min="1500" max="2100" inputmode="numeric"></label>'
+        + '<label>Retracted papers<select name="retracted"><option value="">Included</option>'
+          '<option value="exclude">Left out</option><option value="only">Only these</option></select></label>'
+          '<label>From year<input name="from" type="number" min="1500" max="2100" inputmode="numeric"></label>'
           '<label>To year<input name="to" type="number" min="1500" max="2100" inputmode="numeric"></label></div></form>')
         + '<p id="status" role="status"></p><div id="notes" class="meta"></div><div id="results"><noscript><p>Search needs JavaScript. '
           "Browse by subject or mechanism instead.</p></noscript></div><div id=\"connected\"></div>", search=False, script=True)
@@ -384,7 +409,8 @@ def build(root, records, out):
                           "source_verified": by_state("source-verified"),
                           "exceptions": [r for r in records if r["state"] not in ADMITTED], "pending": pending}, indent=2)
     dump("search-index.json", {"schema_version": 2, "concepts": concepts(), "papers": [
-        {**search_text(r), "state": r["state"], "label": STATES[r["state"]]["label"], "coverage": coverage_text(r)}
+        {**search_text(r), "state": r["state"], "label": STATES[r["state"]]["label"], "coverage": coverage_text(r),
+         "warning": standing_label(r), "stands": stands(r["audit"].get("publication_events"))}
         for r in sorted(papers.values(), key=lambda r: (r["title"].casefold(), r["id"]))]})
     dump("connections.json", {"schema_version": 1, "labels": {k: reason_label(k) for k in [*VOCAB["relation_kinds"], *VOCAB["discovery_reasons"]]},
                               "papers": links})

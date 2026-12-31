@@ -99,10 +99,30 @@
     "reached": "Source page reached",
     "access-refused": "Source location confirmed; the publisher refused automated access"
   },
+  "publication_events": {
+    "retraction": {"label": "Retraction", "types": ["retraction"], "standing": "retracted"},
+    "withdrawal": {"label": "Withdrawal", "types": ["withdrawal"], "standing": "withdrawn"},
+    "removal": {"label": "Removal by the publisher", "types": ["removal"], "standing": "removed"},
+    "reinstatement": {"label": "Retraction rescinded", "types": ["reinstatement"], "standing": "reinstated"},
+    "expression-of-concern": {"label": "Expression of concern", "types": ["expression-of-concern"], "standing": "concern"},
+    "correction": {"label": "Correction", "types": ["correction", "erratum", "corrigendum", "corrected", "corrected-article"]},
+    "other": {"label": "Other notice", "types": []}
+  },
+  "publication_standings": {
+    "retracted": {"label": "Retracted", "stands": false, "meaning": "This paper has been retracted. It stays in the library as part of the record."},
+    "withdrawn": {"label": "Withdrawn", "stands": false, "meaning": "This paper has been withdrawn. It stays in the library as part of the record."},
+    "removed": {"label": "Removed by the publisher", "stands": false, "meaning": "The publisher has removed this paper. Its entry stays in the library as part of the record."},
+    "concern": {"label": "Expression of concern", "stands": true, "meaning": "The publisher has warned readers about this paper. It has not been retracted."},
+    "reinstated": {"label": "Retraction rescinded", "stands": true, "meaning": "This paper was retracted, and the retraction was later rescinded."}
+  },
+  "event_sources": {
+    "publisher": "the publisher",
+    "retraction-watch": "Retraction Watch"
+  },
   "rejection_reasons": [
     "invalid-submission", "unsupported-identifier", "unknown-subject", "unknown-mechanism",
     "identity-not-found", "identity-incomplete", "title-mismatch", "author-mismatch", "year-mismatch",
-    "retracted", "source-inaccessible", "unsafe-destination", "source-response-invalid",
+    "source-inaccessible", "unsafe-destination", "source-response-invalid",
     "reference-not-in-source", "reference-not-registered", "reference-contradicted",
     "citation-not-in-source", "nothing-to-revise"
   ],

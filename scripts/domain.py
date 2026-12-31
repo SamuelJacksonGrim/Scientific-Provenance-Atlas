@@ -296,6 +296,31 @@ def _revises(change, version):
         out["lowers_tier"] = True
     return out
 
+# --- publication events ----------------------------------------------------------------------
+
+EVENT_KINDS = {t: kind for kind, info in VOCAB["publication_events"].items() for t in info["types"]}
+
+def event_dates(event):
+    return sorted({r["date"] for r in event["reported"] if r["date"]})
+
+def standing(events):
+    """What official notices say about a paper now, or None. Independent of its provenance tier.
+
+    A rescinded retraction counts only when every date is known and it came last. In doubt, the warning stays.
+    """
+    of = lambda *names: [e for e in events or [] if VOCAB["publication_events"][e["kind"]].get("standing") in names]
+    ended, back = of("retracted", "withdrawn", "removed"), of("reinstated")
+    if ended:
+        known = all(map(event_dates, ended + back))
+        if back and known and min(event_dates(e)[0] for e in back) > max(event_dates(e)[-1] for e in ended):
+            return "reinstated"
+        return VOCAB["publication_events"][ended[0]["kind"]]["standing"]
+    return "concern" if of("concern") else None
+
+def stands(events):
+    name = standing(events)
+    return name is None or VOCAB["publication_standings"][name]["stands"]
+
 # --- canonical records -----------------------------------------------------------------------
 
 def record_read(path):
