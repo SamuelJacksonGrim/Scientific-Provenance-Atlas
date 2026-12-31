@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "identifier": "arXiv:1701.05363",
+  "title": "Stochastic Subsampling for Factorizing Huge Matrices",
+  "authors": [
+    "Arthur Mensch",
+    "Julien Mairal",
+    "Bertrand Thirion",
+    "Gael Varoquaux"
+  ],
+  "year": 2017,
+  "subjects": [
+    "machine-learning/training-and-optimization",
+    "mathematics"
+  ],
+  "mechanisms": [
+    "training-efficiency",
+    "representation-learning"
+  ],
+  "contribution": "Presents a matrix-factorization algorithm for inputs with very many rows and columns. It streams columns and subsamples rows at each iteration, which lowers the cost per step, and it comes with convergence guarantees to a stationary point.",
+  "references": [],
+  "related": []
+}

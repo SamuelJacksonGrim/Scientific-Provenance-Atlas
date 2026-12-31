@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1109/mc.2003.1160055",
+  "title": "The vision of autonomic computing",
+  "authors": [
+    "J.O. Kephart",
+    "D.M. Chess"
+  ],
+  "year": 2003,
+  "subjects": [
+    "computer-science/distributed-systems",
+    "machine-learning/multi-agent-systems"
+  ],
+  "mechanisms": [
+    "autonomic-computing",
+    "distributed-intelligence"
+  ],
+  "contribution": "Sets out a vision of computing systems that manage themselves according to goals given by administrators, built from interacting self-managing elements.",
+  "references": [],
+  "related": []
+}

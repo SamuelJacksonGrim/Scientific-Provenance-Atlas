@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1098/rstb.1952.0012",
+  "title": "The chemical basis of morphogenesis",
+  "authors": [
+    "Alan Mathison Turing"
+  ],
+  "year": 1952,
+  "subjects": [
+    "biology/self-organization",
+    "mathematics"
+  ],
+  "mechanisms": [
+    "pattern-formation",
+    "self-organization"
+  ],
+  "contribution": "Suggests that chemical substances reacting together and diffusing through tissue can account for the main phenomena of morphogenesis. Random disturbances to an unstable uniform state grow into pattern.",
+  "references": [],
+  "related": []
+}

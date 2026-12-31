@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1038/nrn2787",
+  "title": "The free-energy principle: a unified brain theory?",
+  "authors": [
+    "Karl Friston"
+  ],
+  "year": 2010,
+  "subjects": [
+    "neuroscience",
+    "cognitive-science",
+    "information-theory"
+  ],
+  "mechanisms": [
+    "predictive-processing",
+    "energy-minimization"
+  ],
+  "contribution": "Reviews several theories of brain function from the perspective of a proposed free-energy principle, and suggests that optimizing one quantity, value or its complement surprise, runs through each of them.",
+  "references": [],
+  "related": []
+}

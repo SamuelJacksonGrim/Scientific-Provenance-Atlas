@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1073/pnas.79.8.2554",
+  "title": "Neural networks and physical systems with emergent collective computational abilities.",
+  "authors": [
+    "J J Hopfield"
+  ],
+  "year": 1982,
+  "subjects": [
+    "neuroscience",
+    "machine-learning/memory-and-recurrence",
+    "physics"
+  ],
+  "mechanisms": [
+    "associative-memory",
+    "energy-minimization"
+  ],
+  "contribution": "Describes a network of many simple, equivalent units whose collective dynamics act as a content-addressable memory: a complete stored pattern is recovered from a large enough part of it.",
+  "references": [],
+  "related": []
+}

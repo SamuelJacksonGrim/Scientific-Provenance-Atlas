@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "identifier": "10.1162/neco.1997.9.8.1735",
+  "title": "Long Short-Term Memory",
+  "authors": [
+    "Sepp Hochreiter",
+    "Jürgen Schmidhuber"
+  ],
+  "year": 1997,
+  "subjects": [
+    "machine-learning/memory-and-recurrence",
+    "machine-learning/architectures"
+  ],
+  "mechanisms": [
+    "recurrence",
+    "gradient-based-learning"
+  ],
+  "contribution": "Introduces long short-term memory, a gradient-based recurrent method that holds error flow constant inside special units. Multiplicative gates control access to that flow, which lets the network bridge time lags of more than 1000 steps.",
+  "references": [],
+  "related": []
+}
