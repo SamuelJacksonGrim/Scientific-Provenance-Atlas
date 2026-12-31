@@ -47,7 +47,7 @@ Updated: 2026-12-31. Shared GitHub work ledger; exclude from the public Pages bu
 - [ ] SPA-032 — Add schema-versioned, content-hashed derived indexes and build manifests; verify artifact checksums, safe rebuild on corruption, and no generated/private/exception records in verified search. Reuse unchanged derived data only if profiling warrants it (RM recall cache; TorqueLedger verified backup).
 - [ ] SPA-033 — Add bounded paged results and stable search/sort/filter navigation state; verify return-to-record, stale cursors or equivalent static-page behavior, and counts before pagination (TorqueLedger FindRecords).
 - [ ] SPA-034 — Make source-record and receipt creation crash-consistent for local reruns as well as CI; stage and validate the pair, safely recover interrupted derived writes, refuse ambiguous source changes (TorqueLedger transaction and upgrade-marker patterns).
-- [/] SPA-035 — Restrict automatic rebuild triggers to research/build inputs; checklist-only or documentation-only commits should not cause a full site build unless they are explicitly site inputs. Retain workflow_dispatch and recover all outstanding submissions on a qualifying event.
+- [?] SPA-035 — Restrict automatic rebuild triggers to research/build inputs. Implemented in 39501896e11ae8ee7862f17e8b3ba76553d0f73f: explicit input path allowlist and manual workflow_dispatch retained. Workflow-changing push queued run 53014132188; confirm successful run and that a checklist-only commit does not trigger Actions before closing. Keep allowlist aligned with future build inputs.
 - [~] SPA-036 — Deterministic classification suggestions from catalog aliases and TF-IDF/BM25 similarity to accepted records; revisit after there is a representative corpus and labeled acceptance fixtures. Suggestions only: no automatic provenance promotion or inferred scientific claims.
 
 - [~] SPA-037 — Inspect the local TorqueLedger checkout on Samuel's PC for additional ML-inspired filing or automation concepts absent from the remote default branch. Revisit when the computer is available; compare local branches, uncommitted files and notes before claiming anything is implemented.
@@ -65,4 +65,4 @@ Review sources: [TorqueLedger search](https://github.com/SamuelJacksonGrim/Torqu
 
 ## Handoff
 
-Next work: SPA-001 through SPA-004, followed by deterministic ranked and associative search. Verify current Pages workflow status before claiming deployment success. No research-paper ingestion tasks belong in this checklist. SPA-035 is active; do not start other tasks until its trigger rules are checked.
+Next work: SPA-001 through SPA-004, followed by deterministic ranked and associative search. Verify current Pages workflow status before claiming deployment success. No research-paper ingestion tasks belong in this checklist. SPA-035 implementation is committed; pending live trigger verification. SPA-037 is parked until the PC is available.
