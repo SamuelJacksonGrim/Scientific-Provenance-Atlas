@@ -4,7 +4,7 @@ import json
 import shutil
 
 from domain import (ADMITTED, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, Rejected, SUBJECTS, VOCAB, concept_names,
-                    paper_id, plain, read_history, read_pending, source_url, standing, stands, text_write)
+                    paper_id, plain, notices, read_history, read_pending, source_url, standing, stands, text_write, with_notices)
 from discovery import connections, reason_label
 from index import changes, concepts, groups, search_text, slug, standing_label
 
@@ -119,8 +119,8 @@ def reference_item(r, verified_ids):
         if "title" not in r["agreed"] and r["citation"]:
             body += '<p class="meta">Cited as: ' + esc(r["citation"]) + "</p>"
         note = r["provider"] + ". " + VOCAB["reference_methods"][r["method"]] + ". Agrees on " + ", ".join(r["agreed"]) + "."
-        if r.get("retraction_notice"):
-            body += ' <strong class="alert">Retraction notice in registry</strong>'
+        if r.get("publication_standing"):
+            body += ' <strong class="alert">' + esc(VOCAB["publication_standings"][r["publication_standing"]]["label"]) + "</strong>"
         return '<li value="%d">%s<p class="meta">%s</p>%s</li>' % (r["index"], body, esc(note), extra)
     note = esc(VOCAB["reference_reasons"][r["reason"]] + ".")
     if r.get("candidates"):
@@ -150,9 +150,9 @@ def audit_section(r, verified_ids):
                  ("Identifier stated by the source", str(c["with_source_identifier"])),
                  ("Identifier added by the registry", str(c["with_registry_link"])),
                  ("Registry matching errors", str(c["registry_link_errors"]))]
-    notices = a.get("publication_events", "unrecorded")
-    rows += [("Publication notices", "Not recorded in this check" if notices == "unrecorded" else "This registry does not report them" if notices is None
-              else str(len(notices)) if notices else "None reported by the registry"),
+    seen = a.get("publication_events", "unrecorded")
+    rows += [("Publication notices", "Not recorded in this check" if seen == "unrecorded" else "This registry does not report them" if seen is None
+              else str(len(seen)) if seen else "None reported by the registry"),
              ("Publication type", esc(a["publication_type"])), ("Checked", esc(a["checked"][:10]))]
     out = '<h2>Verification</h2><dl class="facts">' + "".join(
         "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>" for k, v in rows if v) + "</dl>"
@@ -226,6 +226,8 @@ def notices_section(events):
         dates = "; ".join("%s, according to %s" % (d or "Unknown", " and ".join(dict.fromkeys(by))) for d, by in sorted(by_date.items(), key=lambda x: x[0] or "9999"))
         rows = [("Date", esc(dates)), ("Notice", href(source_url(e["notice"]), plain(e["notice_title"] or e["notice"])) if e["notice"] else "Unknown")]
         if "standing" in VOCAB["publication_events"][e["kind"]]:
+            rows.append(("Evidence", esc(VOCAB["event_evidence"][e["evidence"]] + ": " + VOCAB["event_bases"][e["basis"]] + (
+                ". Last confirmed %s; the latest check did not repeat it" % e["last_confirmed"][:10] if e.get("last_confirmed") else "")) + "."))
             rows += [("Issued by", esc(e["issued_by"] or "Unknown")), ("Reason", esc(e["reason"] or "Not given in the registry. See the notice."))]
         out += "<h3>" + esc(VOCAB["publication_events"][e["kind"]]["label"]) + '</h3><dl class="facts">' + "".join(
             "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>" for k, v in rows) + "</dl>"
@@ -238,7 +240,7 @@ def notices_section(events):
 def paper_body(r, papers, links, kept):
     body = '<p class="lede">' + esc(", ".join(r.get("authors", []))) + (" · " + esc(r["year"]) if r.get("year") else "") + "</p>"
     body += '<p class="meta">' + alert(r) + badge(r["state"]) + " " + esc(coverage_text(r)) + "</p>"
-    events = (r.get("audit") or {}).get("publication_events")
+    events = notices(r)
     if standing(events):
         body += notices_section(events)
     if r.get("source"):
@@ -318,7 +320,8 @@ def verification_page():
               "their completeness is never assumed.</p>"
             + "<h2>Retracted papers</h2><p>A retracted paper stays in the library, with a warning wherever it appears and a link to the "
               "official notice. Retraction is separate from the labels above: a retracted paper can still have a fully traced "
-              "bibliography. Only a notice in a registry sets this status, and a contributor cannot. Notices come from Crossref, "
+              "bibliography. Only a confirmed notice sets this status, and a contributor cannot. A registry entry by itself is a report: "
+              "it counts once Retraction Watch lists it, the paper's own registered title says so, or the notice names the paper. Notices come from Crossref, "
               "including Retraction Watch data, as of the date each paper was checked. This is not a complete retraction service.</p>"
             + listing((esc(v["label"]), v["meaning"]) for v in VOCAB["publication_standings"].values()))
 
@@ -331,6 +334,7 @@ def build(root, records, out):
                  "assets/associative-discovery.svg"):
         shutil.copyfile(root / name, out / name.rsplit("/", 1)[1])
     pending, history = read_pending(root), read_history(root)
+    records = with_notices(records, history)
     papers, links = connections(records)
     def write(name, title, body, **kw):
         text_write(out / name, page(title, body, "../" if "/" in name else "", **kw))
@@ -410,7 +414,7 @@ def build(root, records, out):
                           "exceptions": [r for r in records if r["state"] not in ADMITTED], "pending": pending}, indent=2)
     dump("search-index.json", {"schema_version": 2, "concepts": concepts(), "papers": [
         {**search_text(r), "state": r["state"], "label": STATES[r["state"]]["label"], "coverage": coverage_text(r),
-         "warning": standing_label(r), "stands": stands(r["audit"].get("publication_events"))}
+         "warning": standing_label(r), "stands": stands(notices(r))}
         for r in sorted(papers.values(), key=lambda r: (r["title"].casefold(), r["id"]))]})
     dump("connections.json", {"schema_version": 1, "labels": {k: reason_label(k) for k in [*VOCAB["relation_kinds"], *VOCAB["discovery_reasons"]]},
                               "papers": links})

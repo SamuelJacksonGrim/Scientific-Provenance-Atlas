@@ -5,7 +5,7 @@ order: 99
 fills: "consequential architectural decisions"
 depends_on: []
 filled_by: both
-last_decision: D-012
+last_decision: D-013
 ---
 
 # DecisionLog
@@ -122,3 +122,13 @@ Append-only reasons, not a task journal. Supersede rather than rewrite. Dates be
 - **Implementation (by the implementer):** status is read only from Crossref `updated-by`, which includes Retraction Watch data. `update-to` says what a document does to others, so reading it marked notices as retracted. Crossref carries no reason, so the reason is always unknown for now. Other providers report no notices, which is recorded as unknown and not as none.
 - **Affects:** vocabulary, verification, records, search, discovery, paper pages. Settles the point D-010 left open.
 - **Not decided:** removal for legal, privacy or security reasons, which is a separate governance question (SPA-064).
+
+### D-013 — When does a reported retraction count?
+- **Date:** 2026-12-31
+- **Decided by:** auditor (the evidence states, and that a false warning blocks the merge); the confirming evidence was chosen by the implementer from measurements
+- **Status:** active
+- **Decision:** C-03f and C-03g.
+- **Alternatives:** Confirm by checking that the notice's `update-to` names the paper (proposed in the audit). Measured on 60 randomly sampled notices, the two links agreed 60 times, and they also agree for the wrong entry this rule has to catch, so it cannot tell them apart. Trust Retraction Watch only (18 of the 60 were reported by the publisher alone, and in each of those the title or the notice itself says so). A "confirmation pending" status on a filed record (a temporary failure would become part of a permanent record; the submission waits in `pending/` instead, as C-02c requires).
+- **Reason:** The Lancet's metadata for 10.1016/s0140-6736(20)31180-6 lists a different retracted article as its notice. A false retraction warning is a serious provenance error.
+- **Known limit:** titles are compared as registered, so a notice that shortens or rewords the paper's title leaves the retraction reported and not confirmed.
+- **Affects:** C-03f, C-03g, vocabulary, domain, verify, revise, filing, validation, site.

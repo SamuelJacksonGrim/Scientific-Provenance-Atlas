@@ -112,8 +112,22 @@
     "retracted": {"label": "Retracted", "stands": false, "meaning": "This paper has been retracted. It stays in the library as part of the record."},
     "withdrawn": {"label": "Withdrawn", "stands": false, "meaning": "This paper has been withdrawn. It stays in the library as part of the record."},
     "removed": {"label": "Removed by the publisher", "stands": false, "meaning": "The publisher has removed this paper. Its entry stays in the library as part of the record."},
+    "reported": {"label": "Reported retraction, unconfirmed", "stands": true, "meaning": "A registry entry says this paper was retracted, withdrawn or removed. Nothing independent of that entry confirms it yet."},
+    "conflicting": {"label": "Conflicting retraction metadata", "stands": true, "meaning": "A registry entry says this paper was retracted, withdrawn or removed, but the notice it points to is about a different work."},
     "concern": {"label": "Expression of concern", "stands": true, "meaning": "The publisher has warned readers about this paper. It has not been retracted."},
     "reinstated": {"label": "Retraction rescinded", "stands": true, "meaning": "This paper was retracted, and the retraction was later rescinded."}
+  },
+  "event_evidence": {
+    "confirmed": "Confirmed",
+    "reported": "Reported, not confirmed",
+    "contradicted": "Contradicted"
+  },
+  "event_bases": {
+    "retraction-watch": "Retraction Watch lists it independently of the publisher",
+    "own-title": "the paper's own registered title says so",
+    "notice-title": "the notice names this paper",
+    "registry-only": "only the registry entry says so",
+    "other-work": "the linked document is a different retracted work, not a notice about this paper"
   },
   "event_sources": {
     "publisher": "the publisher",

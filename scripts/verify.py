@@ -19,7 +19,8 @@ import datetime as dt
 import html
 import re
 
-from domain import (SOURCES, VOCAB, Pending, Rejected, cited_identities, coverage, fold, identifier, identity_key, isbn13, norm,
+from domain import (SOURCES, VOCAB, event_evidence, standing,
+                    Pending, Rejected, cited_identities, coverage, fold, identifier, identity_key, isbn13, norm,
                     scheme, source_url)
 from sources import Sources
 from transport import AccessRefused
@@ -188,8 +189,14 @@ def strongest(options):
     top = [o for o in distinct if not any(beats(score(d), score(o)) for d in distinct)]
     return (top[0] if len(top) == 1 else None), top
 
+def cited_standing(rec):
+    """A cited work's status from its own registration. The notice is not fetched, so doubt stays doubt."""
+    judged = [{**e, "evidence": event_evidence(rec["title"], e)[0]} for e in rec["events"] or []]
+    return standing(judged)
+
 class Verifier:
     def __init__(self, fetch=None, sources=None):
+        self.found = {}  # what the last identity check learned about publication notices
         self.sources = sources or Sources(fetch)
 
     # --- identity ---
@@ -204,6 +211,8 @@ class Verifier:
             rec = self._one(value)
         if rec is None:
             raise Rejected("Identifier is not in a supported registry", code="identity-not-found")
+        # Judged before anything can be refused: a refused revision must not hide a retraction it came across.
+        self.found = {"registered_title": rec["title"], "publication_events": self.notices(rec)}
         doi = next((a for a in rec["aliases"] if scheme(a) == "doi"), None)
         if scheme(value) == "pmid" and doi:
             raise Rejected("This PubMed record has a DOI; submit " + doi + " so the paper has one identity",
@@ -218,14 +227,16 @@ class Verifier:
             raise Rejected("Submitted year does not match publication metadata", code="year-mismatch")
         return rec, deposit
 
-    def notices(self, events):
-        """Official notices about the paper itself. The registry gives no reason, and none is inferred."""
-        if events is None:
+    def notices(self, rec):
+        """Official notices about the paper itself, each judged. The registry gives no reason, and none is inferred."""
+        if rec["events"] is None:
             return None
         out = []
-        for e in events:
+        for e in rec["events"]:
             found = self.sources.crossref_notice(e["notice"]) if e["notice"] and "standing" in VOCAB["publication_events"][e["kind"]] else None
-            out.append({**e, "notice_title": found and found["title"], "issued_by": found and found["publisher"], "reason": None})
+            e = {**e, "notice_title": found and found["title"], "issued_by": found and found["publisher"], "reason": None}
+            e["evidence"], e["basis"] = event_evidence(rec["title"], e)
+            out.append(e)
         return out
 
     def _one(self, value):
@@ -387,7 +398,7 @@ class Verifier:
         method, rec, c = option
         return {"method": method, "identifier": rec["identifier"], "title": rec["title"],
                 "source": source_url(rec["identifier"]), "provider": rec["provider"], "agreed": agreed(c, by_identifier),
-                **({"retraction_notice": True} if rec["retracted"] else {})}
+                **({"publication_standing": name} if (name := cited_standing(rec)) else {})}
 
     def _volumes(self, entry):
         """Published volumes whose index could list this citation."""
@@ -453,7 +464,7 @@ class Verifier:
             "provider": rec["provider"], "publication_type": rec["type"],
             "identity": {"title": rec["title"], "authors": rec["authors"], "years": rec["years"],
                          "declared_versions": rec["aliases"]},
-            "publication_events": self.notices(rec["events"]),
+            "publication_events": self.found["publication_events"],
             "source": source_url(sub["identifier"]), "source_access": access, "bibliography": bibliography,
             "coverage": coverage(references) if references is not None else None, "references": references,
             "unlisted_contributor_references": sub["references"] if entries is None else []}

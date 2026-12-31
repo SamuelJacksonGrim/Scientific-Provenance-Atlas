@@ -7,11 +7,18 @@ import shutil
 import unittest
 
 from support import MAIN, CabinetCase, arxiv_sample, sample, work
-from domain import Rejected, paper_id, parse_submission, standing, stands
+from domain import Rejected, event_evidence, paper_id, parse_submission, standing, stands
 from pipeline import run
 from sources import publication_events
 import test_retrieval
 from validate import validate
+
+def judged(updates, title="Example paper", notices={}):
+    out = []
+    for e in publication_events(updates):
+        e = {**e, "notice_title": notices.get(e["notice"])}
+        out.append({**e, **dict(zip(("evidence", "basis"), event_evidence(title, e)))})
+    return out
 
 def said(kind, doi, date, by="retraction-watch"):
     return {"DOI": doi, "type": kind, "label": kind, "source": by, "updated": {"date-parts": [[int(x) for x in date.split("-")]]}}
@@ -25,7 +32,7 @@ class Events(unittest.TestCase):
     def test_different_events_stay_apart_and_in_order(self):
         events = publication_events(CONCERN_THEN_RETRACTION)
         self.assertEqual([e["kind"] for e in events], ["expression-of-concern", "retraction"])
-        self.assertEqual(standing(events), "retracted")
+        self.assertEqual(standing(judged(CONCERN_THEN_RETRACTION)), "retracted")
     def test_two_reports_of_one_notice_are_one_event_and_a_disagreement_is_kept(self):
         events = publication_events([said("retraction", NOTICE, "2020-05-22", "publisher"), said("retraction", NOTICE, "2020-06-05")])
         self.assertEqual(len(events), 1)
@@ -33,19 +40,54 @@ class Events(unittest.TestCase):
     def test_a_correction_or_a_concern_is_not_a_retraction(self):
         for kind, expected in (("correction", None), ("erratum", None), ("corrigendum", None), ("expression_of_concern", "concern"),
                                ("withdrawal", "withdrawn"), ("removal", "removed"), ("partial_retraction", None), ("new_version", None)):
-            events = publication_events([said(kind, NOTICE, "2020-01-01")])
+            events = judged([said(kind, NOTICE, "2020-01-01")])
             self.assertEqual(standing(events), expected, kind)
             self.assertEqual(stands(events), expected in (None, "concern"), kind)
         self.assertEqual(publication_events([said("partial_retraction", NOTICE, "2020-01-01")])[0]["kind"], "other")
-    def test_only_a_later_dated_reinstatement_lifts_a_retraction(self):
-        later, earlier = said("reinstatement", "10.1234/back", "2021-01-01"), said("reinstatement", "10.1234/back", "2019-01-01")
-        undated = {"DOI": "10.1234/back", "type": "reinstatement"}
-        for back, expected in ((later, "reinstated"), (earlier, "retracted"), (undated, "retracted")):
-            self.assertEqual(standing(publication_events(RETRACTED + [back])), expected)
+    def test_only_a_later_confirmed_reinstatement_lifts_a_retraction(self):
+        back = lambda date, n="1", by="retraction-watch": said("reinstatement", "10.1234/back" + n, date, by)
+        gone = lambda date, n="1", kind="retraction": said(kind, "10.1234/gone" + n, date)
+        undated = {"DOI": "10.1234/back", "type": "reinstatement", "source": "retraction-watch"}
+        for updates, expected in (
+                ([gone("2020-01-01"), back("2021-01-01")], "reinstated"),
+                ([gone("2020-01-01"), back("2019-01-01")], "retracted"),
+                ([gone("2020-01-01"), back("2020-01-01")], "retracted"),
+                ([gone("2020-01-01"), undated], "retracted"),
+                ([gone("2020-01-01"), back("2021-01-01", by="publisher")], "retracted"),
+                ([gone("2020-01-01"), back("2021-01-01"), gone("2022-01-01", "2")], "retracted"),
+                ([gone("2020-01-01"), back("2021-01-01"), gone("2022-01-01", "2"), back("2023-01-01", "2")], "reinstated"),
+                ([gone("2020-01-01", kind="withdrawal"), back("2021-01-01")], "withdrawn"),
+                ([gone("2020-01-01", kind="removal"), back("2021-01-01")], "removed")):
+            self.assertEqual(standing(judged(updates)), expected, updates)
+    def test_a_registry_entry_alone_is_a_report(self):
+        alone = [said("retraction", NOTICE, "2020-05-22", "publisher")]
+        for title, notice, expected in (
+                ("A study of cells", None, ("reported", "registry-only")),
+                ("A study of cells", "Department of Error", ("reported", "registry-only")),
+                ("A study of cells", "Retraction: A study of other cells", ("reported", "registry-only")),
+                ("A study of cells", "Retraction Notice: A Study of Cells", ("confirmed", "notice-title")),
+                ("A study of cells", "Comment on A study of cells", ("reported", "registry-only")),
+                ("Retracted: A study of cells", None, ("confirmed", "own-title")),
+                ("WITHDRAWN: A study of cells", "WITHDRAWN: A study of cells", ("confirmed", "own-title")),
+                ("Retracted memories in mice", None, ("reported", "registry-only"))):
+            event, = judged(alone, title, {NOTICE: notice})
+            self.assertEqual((event["evidence"], event["basis"]), expected, (title, notice))
+    def test_another_retracted_article_is_not_a_notice(self):
+        """The Lancet's metadata for 10.1016/s0140-6736(20)31180-6 lists a different retracted article as its notice."""
+        wrong = "10.1016/s0140-6736(20)31174-0"
+        paper = "Hydroxychloroquine or chloroquine with or without a macrolide for treatment of COVID-19: a multinational registry analysis"
+        other = "RETRACTED: Chloroquine or hydroxychloroquine for COVID-19: why might they be hazardous?"
+        bad = said("retraction", wrong, "2020-05-22", "publisher")
+        events = judged([bad], paper, {wrong: other})
+        self.assertEqual((events[0]["evidence"], standing(events), stands(events)), ("contradicted", "conflicting", True))
+        real = said("retraction", "10.1016/s0140-6736(20)31324-6", "2020-06-05")
+        events = judged([bad, real], "RETRACTED: " + paper, {wrong: other})
+        self.assertEqual([e["evidence"] for e in events], ["contradicted", "confirmed"])
+        self.assertEqual(standing(events), "retracted")
     def test_missing_details_stay_unknown(self):
         event, = publication_events([{"type": "retraction"}])
         self.assertEqual((event["notice"], event["reported"][0]["date"], event["reported"][0]["by"]), (None, None, "unknown"))
-        self.assertEqual(standing([event]), "retracted")
+        self.assertEqual(standing(judged([{"type": "retraction"}])), "reported")
 
 class Library(CabinetCase):
     def retract(self, updates=RETRACTED, **notice):
@@ -93,11 +135,52 @@ class Library(CabinetCase):
         self.assertEqual(self.file()["audit"]["publication_events"], [])
     def test_a_cited_retracted_paper_is_marked_and_a_cited_notice_is_not(self):
         self.web.works["10.1234/reference"]["updated-by"] = RETRACTED
-        self.assertTrue(self.file()["audit"]["references"][0]["retraction_notice"])
+        self.assertEqual(self.file()["audit"]["references"][0]["publication_standing"], "retracted")
         self.web.works["10.1234/reference"].update({"updated-by": [], "update-to": RETRACTED})
         self.submit(sample(schema_version=3, revises={"submission_sha256": self.only()["submission_sha256"], "kind": "reverification", "reason": "Again."}), "b.json")
         self.process()
-        self.assertNotIn("retraction_notice", self.only()["audit"]["references"][0])
+        self.assertNotIn("publication_standing", self.only()["audit"]["references"][0])
+    def test_an_unconfirmed_report_about_a_cited_paper_stays_a_report(self):
+        self.web.works["10.1234/reference"]["updated-by"] = [said("retraction", NOTICE, "2020-06-04", "publisher")]
+        self.assertEqual(self.file()["audit"]["references"][0]["publication_standing"], "reported")
+    def again(self, **changes):
+        return sample(**{"schema_version": 3, "revises": {"submission_sha256": self.only()["submission_sha256"], "kind": "reverification", "reason": "Again."}, **changes})
+    def test_a_refused_reverification_still_shows_the_retraction_it_found(self):
+        self.file()
+        self.retract()
+        kept = self.file(self.again(title="A wrong title"), "b.json")
+        self.assertEqual(kept["audit"]["publication_events"], [])  # the filed record is untouched
+        run(self.root, audit=False)
+        self.assertIn("<h2>Retracted</h2>", self.site("papers/" + paper_id(MAIN) + ".html"))
+        self.assertIn('<strong class="alert">Retracted</strong>', self.site("subjects/biology.html"))
+        self.assertIn("**Retracted:** ", (self.root / "_indexes/subjects/biology.md").read_text(encoding="utf-8"))
+        found, = json.loads(self.site("search-index.json"))["papers"]
+        self.assertEqual((found["warning"], found["stands"]), ("Retracted", False))
+    def test_a_notice_that_disappears_does_not_clear_the_warning(self):
+        self.retract()
+        self.file()
+        for i, updates in enumerate(([], [said("retraction", NOTICE, "2020-06-04", "publisher")], [])):
+            self.web.works[MAIN]["updated-by"] = updates
+            self.web.works[NOTICE]["title"] = ["Notice"]
+            event, = self.file(self.again(), "r%d.json" % i)["audit"]["publication_events"]
+            self.assertEqual((event["evidence"], standing([event])), ("confirmed", "retracted"))
+            self.assertIn("last_confirmed", event)
+        run(self.root, audit=False)
+        self.assertIn("the latest check did not repeat it", self.site("papers/" + paper_id(MAIN) + ".html"))
+    def test_the_validator_refuses_a_dropped_or_invented_notice(self):
+        self.retract()
+        self.file()
+        r = self.file(self.again(), "b.json")
+        path = self.root / r["path"]
+        text = path.read_text(encoding="utf-8")
+        front, body = text.split("\n---\n", 1)
+        for change in (lambda a: a.update(publication_events=[]), lambda a: a["publication_events"].append(
+                {**a["publication_events"][0], "kind": "withdrawal", "last_confirmed": "2020", "reported": [{"by": "x", "date": None, "registered_type": "withdrawal"}]})):
+            data = json.loads(front[4:])
+            change(data["audit"])
+            path.write_bytes(("---\n" + json.dumps(data) + "\n---\n" + body).encode())
+            with self.assertRaisesRegex(ValueError, "dropped a confirmed|from nowhere"):
+                validate(self.root, generated=False)
     def test_a_contributor_cannot_declare_a_retraction(self):
         for field in ("publication_events", "retracted", "standing", "audit"):
             with self.assertRaises(Rejected):
@@ -123,7 +206,8 @@ class Library(CabinetCase):
         self.retract()
         path = self.root / self.file()["path"]
         text = path.read_text(encoding="utf-8")
-        for a, b in (('"reason": null', '"reason": "Fraud"'), ('"registered_type": "retraction"', '"registered_type": "correction"')):
+        for a, b in (('"reason": null', '"reason": "Fraud"'), ('"registered_type": "retraction"', '"registered_type": "correction"'),
+                     ('"by": "retraction-watch"', '"by": "publisher"')):
             self.assertEqual(text.count(a), 1)
             path.write_bytes(text.replace(a, b).encode())
             with self.assertRaisesRegex(ValueError, "Publication notice"):

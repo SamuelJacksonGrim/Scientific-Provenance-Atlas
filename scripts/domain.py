@@ -303,19 +303,84 @@ EVENT_KINDS = {t: kind for kind, info in VOCAB["publication_events"].items() for
 def event_dates(event):
     return sorted({r["date"] for r in event["reported"] if r["date"]})
 
-def standing(events):
-    """What official notices say about a paper now, or None. Independent of its provenance tier.
+MARKED = re.compile(r"^\W*(?:retracted|withdrawn|removed)(?: article| paper| chapter)?\s*[:\-\u2013\u2014.]\s*", re.I)
+NAMES = {"retraction": r"\bretract", "withdrawal": r"\bwithdraw", "removal": r"\bremov", "reinstatement": r"\brescind|\breinstat",
+         "expression-of-concern": r"\bconcern"}
+ENDED = ("retraction", "withdrawal", "removal")
 
-    A rescinded retraction counts only when every date is known and it came last. In doubt, the warning stays.
+def event_evidence(title, event):
+    """(evidence, basis): does this notice establish anything about the paper with this registered title?
+
+    That the paper and the notice point at each other proves nothing: Crossref derives one link from the other.
     """
-    of = lambda *names: [e for e in events or [] if VOCAB["publication_events"][e["kind"]].get("standing") in names]
-    ended, back = of("retracted", "withdrawn", "removed"), of("reinstated")
-    if ended:
-        known = all(map(event_dates, ended + back))
-        if back and known and min(event_dates(e)[0] for e in back) > max(event_dates(e)[-1] for e in ended):
-            return "reinstated"
-        return VOCAB["publication_events"][ended[0]["kind"]]["standing"]
-    return "concern" if of("concern") else None
+    if any(said["by"] == "retraction-watch" for said in event["reported"]):
+        return "confirmed", "retraction-watch"
+    about, own = event.get("notice_title") or "", norm(MARKED.sub("", title))
+    if event["kind"] in ENDED and MARKED.match(about) and norm(MARKED.sub("", about)) != own:
+        return "contradicted", "other-work"
+    if event["kind"] in ENDED and MARKED.match(title):
+        return "confirmed", "own-title"
+    if event["kind"] in NAMES and own and (" " + own + " ") in (" " + norm(about) + " ") and re.search(NAMES[event["kind"]], about, re.I):
+        return "confirmed", "notice-title"
+    return "reported", "registry-only"
+
+def standing(events):
+    """What is established about a paper now, or None. Independent of its provenance tier.
+
+    Only confirmed notices decide. A retraction is lifted by a confirmed reinstatement dated after it, each one
+    separately, so a second retraction counts again. Nothing lifts a withdrawal or a removal. In doubt, the warning stays.
+    """
+    events = events or []
+    sure = [e for e in events if e["evidence"] == "confirmed"]
+    back = [event_dates(e)[0] for e in sure if e["kind"] == "reinstatement" and event_dates(e)]
+    lifted = lambda e: e["kind"] == "retraction" and event_dates(e) and any(d > event_dates(e)[-1] for d in back)
+    ended = [e for e in sure if e["kind"] in ENDED]
+    left = [e for e in ended if not lifted(e)]
+    if left:
+        return VOCAB["publication_events"][left[0]["kind"]]["standing"]
+    if any(e["kind"] == "expression-of-concern" for e in sure):
+        return "concern"
+    if any(e["kind"] in ENDED and e["evidence"] == "reported" for e in events):
+        return "reported"
+    if any(e["kind"] in ENDED and e["evidence"] == "contradicted" for e in events):
+        return "conflicting"
+    return "reinstated" if ended else None
+
+def merge_events(earlier, checked, later):
+    """A newer check adds notices and never clears a confirmed one. `last_confirmed` marks what it did not confirm again."""
+    if not earlier:
+        return later
+    key, out = lambda e: (e["kind"], e["notice"]), {(e["kind"], e["notice"]): e for e in later or []}
+    for e in earlier:
+        now = out.get(key(e))
+        if e["evidence"] != "confirmed" or (now and now["evidence"] == "confirmed"):
+            continue
+        said = e["reported"] + [x for x in (now or {}).get("reported", []) if x not in e["reported"]]
+        out[key(e)] = {**e, "reported": said, "last_confirmed": e.get("last_confirmed", checked)}
+    return in_time(out.values()) if out else later
+
+def in_time(events):
+    return sorted(events, key=lambda e: ((event_dates(e) or ["9999"])[0], e["kind"], e["notice"] or ""))
+
+def known_events(record, kept):
+    """Notices from the filed evidence and from later checks whose revision was refused."""
+    audit = record.get("audit") or {}
+    events, checked = audit.get("publication_events"), audit.get("checked", "")
+    for r in kept["refused"] if kept else []:
+        if r.get("publication_events") and r["at"] >= checked:
+            events, checked = merge_events(events, checked, r["publication_events"]), r["at"]
+    return events
+
+def with_notices(records, history):
+    """Records with `notices`, what is known now. Derived for display; the stored record is not changed."""
+    out = []
+    for r in records:
+        now = known_events(r, history[r["id"]]) if r["state"] in ADMITTED and r["id"] in history else None
+        out.append({**r, "notices": now} if now and now != r["audit"].get("publication_events") else r)
+    return out
+
+def notices(r):
+    return r.get("notices") or (r.get("audit") or {}).get("publication_events")
 
 def stands(events):
     name = standing(events)

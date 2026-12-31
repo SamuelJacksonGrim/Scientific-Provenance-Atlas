@@ -63,8 +63,9 @@ def record_write(path, data):
     if events:
         status = standing(events)
         lines += ["## Publication notices", ""] + (["**%s**" % VOCAB["publication_standings"][status]["meaning"], ""] if status else [])
-        lines += ["- %s, %s%s" % (VOCAB["publication_events"][e["kind"]]["label"], " or ".join(event_dates(e)) or "date unknown",
-                                  ": <%s>" % source_url(e["notice"]) if e["notice"] else "") for e in events] + [""]
+        lines += ["- %s, %s (%s)%s" % (VOCAB["publication_events"][e["kind"]]["label"], " or ".join(event_dates(e)) or "date unknown",
+                                       VOCAB["event_evidence"][e["evidence"]].lower(),
+                                       ": <%s>" % source_url(e["notice"]) if e["notice"] else "") for e in events] + [""]
     if data.get("contribution"):
         lines += ["## Submitted contribution (not independently validated)", "", md(data["contribution"]), ""]
     if data.get("reason"):
@@ -134,11 +135,11 @@ def supersede(root, path, current, candidate):
     candidate["revision"] = {"number": version_number(current) + 1, "supersedes_record_sha256": digest(raw),
                              "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
 
-def refuse_revision(root, pid, token, name, change, exc):
+def refuse_revision(root, pid, token, name, change, exc, found):
     """The library stays as it is. The disagreement and its evidence are kept with the paper."""
     path = root / "history" / pid / ("refused-" + token + ".json")
     json_write(path, {"schema_version": 1, "paper_id": pid, "submission": name, "submission_sha256": token, "revises": change,
-                      "reason_code": exc.code, "reason": str(exc), "audit": exc.audit,
+                      "reason_code": exc.code, "reason": str(exc), "audit": exc.audit, **found,
                       "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")})
     return {"state": "revision-refused", "record": path.relative_to(root).as_posix(), "paper_id": pid, "reason_code": exc.code}
 
@@ -159,6 +160,7 @@ def process(root=ROOT, verifier=None):
             continue
         final = {"schema_version": RECORD_SCHEMA, "submission_sha256": token, "submission": name}
         candidate, replaced = {"title": "Unreadable submission", "id": "submission-" + token[:24]}, None
+        verifier.found = {}
         try:
             begin = getattr(verifier.sources.fetch, "begin_submission", None)
             if begin:
@@ -180,7 +182,7 @@ def process(root=ROOT, verifier=None):
                 try:
                     state, candidate["audit"] = revise(current, candidate, verifier)
                 except Rejected as exc:
-                    final.update(refuse_revision(root, pid, token, name, change, exc))
+                    final.update(refuse_revision(root, pid, token, name, change, exc, verifier.found))
                     candidate["reason"], target = str(exc), None
                 else:
                     replaced = existing[pid]

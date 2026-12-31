@@ -1,7 +1,7 @@
 """L1 source adapters: turn each provider's response into one plain record shape.
 
 An adapter reports what a provider says. It never decides whether a paper is admitted.
-Record: identifier, title, authors, families, years, provider, type, url, aliases, events, retracted.
+Record: identifier, title, authors, families, years, provider, type, url, aliases, events.
 events is None when the provider does not report publication notices.
 """
 import functools
@@ -12,7 +12,7 @@ from urllib.parse import quote, urlencode, urljoin
 import xml.etree.ElementTree as ET
 
 from domain import (EVENT_KINDS, SOURCES, Pending, Rejected, identifier, identity_key, isbn13, load_json, norm,
-                    scheme, source_url, event_dates, stands)
+                    scheme, source_url, in_time)
 from drift import Monitor
 from transport import AccessRefused, Fetcher, NotFound
 
@@ -60,7 +60,7 @@ def record(value, title, authors, years, provider, kind, url=None, families=None
             "families": families if families is not None else [surname(a) for a in authors],
             "years": sorted(years), "provider": SOURCES["providers"][provider]["label"], "type": text(kind),
             "url": url or source_url(value), "aliases": list(aliases),
-            "events": events, "retracted": not stands(events)}
+            "events": events}
 
 def publication_events(updates):
     """Notices a registry links to a paper, oldest first. Who reported each one is kept, and so is any disagreement."""
@@ -78,7 +78,7 @@ def publication_events(updates):
         said = {"by": str(u.get("source") or "unknown"), "date": date, "registered_type": kind or "unknown"}
         if said not in event["reported"]:
             event["reported"].append(said)
-    return sorted(out.values(), key=lambda e: ((event_dates(e) or ["9999"])[0], e["kind"], e["notice"] or ""))
+    return in_time(out.values())
 
 class BibHTML(HTMLParser):
     """Bibliography entries in arXiv's LaTeXML pages, with links and per-block text."""

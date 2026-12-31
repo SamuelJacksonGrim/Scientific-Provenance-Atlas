@@ -5,7 +5,7 @@ state it wrote. Shares only the domain language with the modules it checks.
 """
 import json
 
-from domain import (ADMITTED, EVENT_KINDS, RECORD_SCHEMA, ROOT, SUBJECTS, VOCAB, cited_identities, coverage, digest, identity_key, norm,
+from domain import (ADMITTED, EVENT_KINDS, RECORD_SCHEMA, ROOT, SUBJECTS, VOCAB, cited_identities, coverage, digest, event_evidence, identity_key, norm,
                     paper_id, parse_submission, read_history, read_pending, scan, source_url)
 
 def fail(message, where):
@@ -40,7 +40,7 @@ def check_reference(r, path):
     if r.get("reason") == "ambiguous" and len(r.get("candidates", [])) < 2:
         fail("Ambiguous reference does not list its candidates", path)
 
-def check_events(events, path):
+def check_events(title, events, path):
     """Notices are registry evidence: registered kinds, a named reporter, and nothing filled in that was not found."""
     for e in events or []:
         if any(e["kind"] != EVENT_KINDS.get(said["registered_type"], "other") or not said["by"] for said in e["reported"]) or not e["reported"]:
@@ -49,6 +49,15 @@ def check_events(events, path):
             fail("Publication notice names an issuer without a notice", path)
         if e["reason"] is not None:
             fail("Publication notice gives a reason no source provides", path)
+        judged = ("confirmed", e["basis"]) if e.get("last_confirmed") else event_evidence(title, e)
+        if (e["evidence"], e["basis"]) != judged or e["basis"] not in VOCAB["event_bases"]:
+            fail("Publication notice claims more than its evidence shows", path)
+
+def confirmed_notices(r):
+    return {(e["kind"], e["notice"]) for e in r["audit"].get("publication_events") or [] if e["evidence"] == "confirmed"}
+
+def carried_notices(r):
+    return {(e["kind"], e["notice"]) for e in r["audit"].get("publication_events") or [] if e.get("last_confirmed")}
 
 def check_admitted(r, path):
     a = r["audit"]
@@ -64,7 +73,7 @@ def check_admitted(r, path):
         fail("Unknown audit vocabulary", path)
     if (refs is None) != (book["completeness"] == "unavailable") or (refs is None) != (a["coverage"] is None):
         fail("Unknown coverage must stay unknown", path)
-    check_events(a.get("publication_events"), path)
+    check_events(a["identity"]["title"], a.get("publication_events"), path)
     for ref in refs or []:
         check_reference(ref, path)
         if any(e["origin"] == "submission" for e in ref.get("errors", [])):
@@ -109,6 +118,10 @@ def check_history(root, live):
                 fail("A correction changed evidence or provenance", newer["path"])
             if ADMITTED.index(newer["state"]) > ADMITTED.index(old["state"]) and not change.get("lowers_tier"):
                 fail("A revision lowered the tier without saying so", newer["path"])
+            if not confirmed_notices(old) <= confirmed_notices(newer):
+                fail("A revision dropped a confirmed publication notice", newer["path"])
+            if not carried_notices(newer) <= confirmed_notices(old):
+                fail("Publication notice was carried over from nowhere", newer["path"])
             check_admitted(old, drawer_path(old))
             past[old["submission_sha256"]] = newer = old
         if older:
@@ -118,6 +131,7 @@ def check_history(root, live):
                 fail("Invalid refused revision", r["path"])
             if r["reason_code"] not in {*VOCAB["rejection_reasons"], *VOCAB["revision_refusals"]}:
                 fail("Refused revision lacks a registered reason", r["path"])
+            check_events(r.get("registered_title") or "", r.get("publication_events"), r["path"])
             refusals[r["submission_sha256"]] = r
     for r in live.values():
         if bool(r.get("revision")) != (r.get("revises", {}).get("kind") in ("correction", "reverification")):
@@ -147,6 +161,8 @@ def validate(root=ROOT, generated=True):
                 fail("Duplicate canonical identity", path)
             identities.add(key)
             check_admitted(r, path)
+            if not r.get("revision") and carried_notices(r):
+                fail("Publication notice was carried over from nowhere", path)
         elif r["reason_code"] not in VOCAB["rejection_reasons"]:
             fail("Exception lacks a registered reason", path)
         elif (r["state"] == "contaminated-references") != (r.get("error_origin") == "submission"):

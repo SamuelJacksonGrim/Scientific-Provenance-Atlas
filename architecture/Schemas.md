@@ -22,11 +22,11 @@ Publication candidate → submitted → qualifying Git push → boundary/identit
 | Markdown record | 2 | JSON front matter (a subset of YAML), then generated Markdown. Adds id, state, reason, reason_code, error_origin when quarantined, submission, submission_sha256, source, and audit when one completed |
 | Audit | within record | checked, provider, publication_type, identity, publication_events[] or null, source, source_access, bibliography{basis, completeness, declared_entries}, coverage or null, references[] or null, unlisted_contributor_references |
 | Reference result | within audit | index, citation, source_identifier, registry_link, status. Resolved: method, identifier, title, source, provider, agreed[], optional other_versions. optional weaker_candidates. Otherwise: reason; candidates[] when ambiguous; cited_work when a conflicting entry's correct work is established. Any status: errors[{origin, identifier, belongs_to, stated_in for source errors}] and unconfirmed_identifiers[] |
-| Publication event | within audit | kind, notice (DOI or null), notice_title, issued_by, reason (null: no source gives one yet), reported[{by, date, registered_type}]. The list is null when the provider reports no notices, and absent on records checked before 2026-12-31 |
+| Publication event | within audit | kind, notice (DOI or null), notice_title, issued_by, reason (null: no source gives one yet), reported[{by, date, registered_type}], evidence, basis, and last_confirmed when a later check did not repeat it. The list is null when the provider reports no notices, and absent on records checked before 2026-12-31 |
 | Receipt JSON | 2 | submission, submission_sha256, state, record, paper_id, reason_code, and earlier_attempts if it was pending. A duplicate points to the existing record |
 | Revised record | within record | revises, as submitted, and revision{number, supersedes_record_sha256, at}. Absent on a first version |
 | history/<paper ID>/<version ID>.md | 2 | A superseded record, byte for byte |
-| history/<paper ID>/refused-<submission sha256>.json | 1 | paper_id, submission, submission_sha256, revises, reason_code, reason, audit or null, at |
+| history/<paper ID>/refused-<submission sha256>.json | 1 | paper_id, submission, submission_sha256, revises, reason_code, reason, audit or null, at, and registered_title with publication_events[] when the check reached the registry |
 | Pending note | 1 | submission, submission_sha256, title, attempt_count, last 20 attempts[{at, reason_code, reason}] |
 | diagnostics/source-health.json | 1 | providers{parser_version, samples, fields}, last 50 alerts |
 | cabinet.tsv | — | id, path, state; admitted records only. `state` was added at the end so readers of the first two columns still work |

@@ -5,7 +5,7 @@ edits that version. Refusing one leaves the library as it was and keeps the refu
 """
 import json
 
-from domain import (ADMITTED, HISTORY_FIELDS, Rejected, VOCAB, cited_identities, digest, identity_key, in_order, norm)
+from domain import (ADMITTED, HISTORY_FIELDS, Rejected, VOCAB, cited_identities, digest, identity_key, in_order, merge_events, norm)
 
 def queue(paths):
     """Submissions in name order, except that a revision waits for the version it revises."""
@@ -38,6 +38,7 @@ def revise(current, candidate, verifier):
     if change["kind"] == "correction":
         return current["state"], corrected(current, candidate)
     state, audit = verifier.verify(candidate)
+    audit["publication_events"] = merge_events(current["audit"].get("publication_events"), current["audit"]["checked"], audit["publication_events"])
     if ADMITTED.index(state) > ADMITTED.index(current["state"]) and not change.get("lowers_tier"):
         raise Rejected("A fresh check supports only \u201c%s\u201d. The earlier evidence stands unless the revision states "
                        "that it lowers the tier" % VOCAB["provenance_states"][state]["label"], code="tier-would-lower", audit=audit)

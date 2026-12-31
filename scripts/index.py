@@ -2,7 +2,7 @@
 from collections import defaultdict
 
 from domain import (ADMITTED, BROADER, EXCEPTIONS, MECHANISM_ALIASES, MECHANISMS, RELATED, ROOT, SUBJECTS, VOCAB,
-                    concept_names, read_pending, scan, standing, text_write)
+                    concept_names, notices, read_history, read_pending, scan, standing, text_write, with_notices)
 
 CABINET_HEADER = "id\tpath\tstate\n"
 
@@ -35,7 +35,7 @@ def search_text(r):
 
 def standing_label(r):
     """'Retracted', 'Expression of concern' and so on, or None. Shown wherever the paper is listed."""
-    name = standing((r.get("audit") or {}).get("publication_events"))
+    name = standing(notices(r))
     return name and VOCAB["publication_standings"][name]["label"]
 
 def changes(old, new):
@@ -75,7 +75,8 @@ def md_title(value):
 def generate(root=ROOT, records=None):
     records = scan(root) if records is None else records
     text_write(root / "cabinet.tsv", cabinet(records))
-    papers = admitted(records)
+    shown = with_notices(records, read_history(root))
+    papers = admitted(shown)
     atlas = ["# Atlas", "", "Generated from canonical records; not manually maintained.", ""]
     for state in ADMITTED:
         info = VOCAB["provenance_states"][state]
@@ -85,7 +86,7 @@ def generate(root=ROOT, records=None):
         folder.mkdir(parents=True, exist_ok=True)
         for stale in folder.glob("*.md"):
             stale.unlink()
-        found = groups(records, field)
+        found = groups(shown, field)
         atlas += ["", "## " + field.title(), ""]
         for tag, label in names.items():
             members = found.get(tag, [])
