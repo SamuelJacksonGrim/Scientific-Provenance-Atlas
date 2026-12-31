@@ -293,15 +293,29 @@ class Verifier:
                        if self.citation_matches(ref, item, meta["provider"])]
             if len(matches) != 1:
                 raise Rejected("Cannot uniquely match bibliography citation: " + item["title"])
-            remaining.pop(matches[0])
+            source_ref = remaining.pop(matches[0])
             ref_id = identifier(item["identifier"])
             ref_meta = self.metadata(ref_id)
             if norm(ref_meta["title"]) != norm(item["title"]):
                 raise Rejected("Source citation and registered title mismatch: " + item["title"],
                                "contaminated-references")
+            if meta["provider"] == "Crossref":
+                cited_year = str(source_ref.get("year", "")).strip()
+                if cited_year.isdigit() and int(cited_year) not in ref_meta["years"]:
+                    raise Rejected("Cited year does not match registry: " + item["title"],
+                                   "contaminated-references")
+                cited_author = norm(source_ref.get("author", ""))
+                if cited_author and not any((" " + cited_author + " ") in (" " + norm(a) + " ")
+                                            or (" " + norm(a) + " ") in (" " + cited_author + " ")
+                                            for a in ref_meta["authors"]):
+                    raise Rejected("Cited author could not be matched: " + item["title"])
             self.fetch(source_url(ref_id), landing=True)
             evidence.append({"identifier": ref_id, "title": ref_meta["title"],
                              "source": source_url(ref_id), "provider": ref_meta["provider"]})
+        cited_ids = {identity_key(ref["identifier"]) for ref in evidence}
+        for relation in submission["related"]:
+            if relation["kind"] == "citation" and identity_key(relation["identifier"]) not in cited_ids:
+                raise Rejected("Proposed citation relationship is not in the source bibliography")
         return {"checked": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                 "provider": meta["provider"], "bibliography_basis": basis,
                 "publication_type": meta["type"], "reference_count": len(evidence),
