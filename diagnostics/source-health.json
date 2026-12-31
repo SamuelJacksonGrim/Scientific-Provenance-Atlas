@@ -1,0 +1,77 @@
+{
+  "alerts": [],
+  "providers": {
+    "arxiv": {
+      "fields": {
+        "author": 96,
+        "id": 96,
+        "title": 96,
+        "year": 96
+      },
+      "parser_version": 1,
+      "samples": 96
+    },
+    "arxiv-html": {
+      "fields": {
+        "entries": 5,
+        "entry_text": 5
+      },
+      "parser_version": 1,
+      "samples": 5
+    },
+    "crossref": {
+      "fields": {
+        "DOI": 1140,
+        "author": 1039,
+        "title": 1133,
+        "type": 1140,
+        "year": 1094
+      },
+      "parser_version": 1,
+      "samples": 1140
+    },
+    "jmlr-index": {
+      "fields": {
+        "author": 10,
+        "rows": 10
+      },
+      "parser_version": 1,
+      "samples": 10
+    },
+    "neurips-index": {
+      "fields": {
+        "author": 21,
+        "rows": 21
+      },
+      "parser_version": 1,
+      "samples": 21
+    },
+    "openlibrary": {
+      "fields": {
+        "author": 1,
+        "title": 1,
+        "year": 1
+      },
+      "parser_version": 1,
+      "samples": 1
+    },
+    "pmlr-index": {
+      "fields": {
+        "author": 7,
+        "rows": 7
+      },
+      "parser_version": 1,
+      "samples": 7
+    },
+    "publisher-page": {
+      "fields": {
+        "author": 1,
+        "title": 1,
+        "year": 1
+      },
+      "parser_version": 1,
+      "samples": 1
+    }
+  },
+  "schema_version": 1
+}
