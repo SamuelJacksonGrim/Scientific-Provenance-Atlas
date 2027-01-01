@@ -393,7 +393,7 @@ def build(root, records, out):
           '<label>From year<input name="from" type="number" min="1500" max="2100" inputmode="numeric"></label>'
           '<label>To year<input name="to" type="number" min="1500" max="2100" inputmode="numeric"></label></div></form>')
         + '<p id="status" role="status"></p><div id="notes" class="meta"></div><div id="results"><noscript><p>Search needs JavaScript. '
-          "Browse by subject or mechanism instead.</p></noscript></div><div id=\"connected\"></div>", search=False, script=True)
+          "Browse by subject or mechanism instead.</p></noscript></div><div id=\"possible\"></div><div id=\"connected\"></div>", search=False, script=True)
 
     counts = "".join("<div><dt>" + badge(s) + "</dt><dd>" + str(sum(r["state"] == s for r in records)) + "</dd></div>"
                      for s in ADMITTED)

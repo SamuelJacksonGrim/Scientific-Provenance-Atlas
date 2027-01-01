@@ -97,7 +97,7 @@ class Search(unittest.TestCase):
         self.assertEqual(found(state="source-verified", to="2000"), ["b"])
         self.assertEqual(found(q="paper", mechanism="attention", **{"from": "2000"}), ["a", "c"])
         self.assertEqual(found(q="zebra"), [])
-        self.assertEqual(self.js("return s.search(%s,{q:'10.1234/none'})" % json.dumps(papers)), {"papers": [], "exact": True, "corrections": []})
+        self.assertEqual(self.js("return s.search(%s,{q:'10.1234/none'})" % json.dumps(papers)), {"papers": [], "possible": [], "exact": True, "corrections": []})
 
 if __name__ == "__main__":
     unittest.main()

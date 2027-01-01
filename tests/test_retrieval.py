@@ -5,6 +5,7 @@ import subprocess
 import unittest
 
 from support import SOURCE
+import measure_channels
 from measure_retrieval import GOLDEN, library, mean, measure, ranked
 
 def doc(i, **k):
@@ -26,6 +27,9 @@ class Benchmark(unittest.TestCase):
         for r in self.rows:
             if r["kind"] in ("identifier", "none"):
                 self.assertEqual(r["found"], list(r["relevant"]), r["query"])
+    def test_nothing_is_offered_for_a_question_the_library_cannot_answer(self):
+        rows = [r for r in measure_channels.measure(json.loads(GOLDEN.read_text(encoding="utf-8"))["queries"], library()) if not r["relevant"]]
+        self.assertEqual([r["query"] for r in rows if r["possible"]], [])
     def test_every_judgment_names_a_paper_in_the_library(self):
         names = set(library())
         for q in json.loads(GOLDEN.read_text(encoding="utf-8"))["queries"]:
@@ -39,7 +43,7 @@ class Ranking(unittest.TestCase):
         return json.loads(subprocess.run(["node", "-e", code], capture_output=True, encoding="utf-8", check=True, timeout=30).stdout)
     def find(self, papers, q, **filters):
         return self.run_js("const r=s.search(d.papers,d.q,d.concepts);return {ids:r.papers.map(p=>p.id),corrections:r.corrections,"
-                           "unknown:r.unknown,via:r.via?[...r.via].map(([p,c])=>[p.id,c]):[]}", papers=papers, q={"q": q, **filters})
+                           "possible:r.possible.map(x=>[x.paper.id,x.matched,x.missing]),unknown:r.unknown,via:r.via?[...r.via].map(([p,c])=>[p.id,c]):[]}", papers=papers, q={"q": q, **filters})
     def test_exact_title_comes_first_even_against_a_wordier_match(self):
         papers = [doc("a", title="Memory", contribution="x " * 40),
                   doc("b", title="Memory memory and memory in memory systems", contribution="memory " * 9, concept_names=["memory"])]
@@ -79,6 +83,29 @@ class Ranking(unittest.TestCase):
         self.assertEqual(self.run_js("const n=x=>s.search(x,{q:'same words'},[]).papers.length;return [n([d.a,d.b]),n([d.b,d.a])]", a=a, b=b), [2, 2])
         for papers in ([a, b], [b, a]):  # a tie falls back to input order, not to year or state
             self.assertEqual(self.find(papers, "same words")["ids"], [p["id"] for p in papers])
+    def test_a_partial_match_is_offered_apart_and_says_what_is_missing(self):
+        papers = [doc("nerve", title="Membrane current in nerve", contribution="Explains the action potential of a cell.")] + [doc("x%d" % i, title="Other %d" % i) for i in range(9)]
+        got = self.find(papers, "How does an electrical impulse travel along a nerve cell?")
+        self.assertEqual((got["ids"], got["possible"]), ([], [["nerve", ["nerve", "cell"], ["electrical", "impulse", "travel", "along"]]]))
+        self.assertEqual(self.run_js("return s.whyPossible({matched:['nerve','cell'],missing:['impulse']})"), "Matches “nerve”, “cell”. Nothing here for “impulse”.")
+    def test_one_shared_word_or_a_guessed_spelling_is_not_a_possible_match(self):
+        papers = [doc("nerve", title="Membrane current in nerve"), doc("other", title="Hopfield cell")]
+        self.assertEqual(self.find(papers, "electrical impulse travel along nerve")["possible"], [])
+        papers.append(doc("same", title="Learning to learn"))
+        self.assertEqual(self.find(papers, "learn learned quantum gravity lensing survey")["possible"], [])
+        self.assertEqual(self.find(papers, "hopfeild cell quantum gravity lensing survey")["possible"], [])
+    def test_possible_matches_only_fill_a_short_list_and_obey_filters(self):
+        direct = [doc("d%d" % i, title="Memory decay") for i in range(6)]
+        weak = [doc("w%d" % i, contribution="Memory decay " + "filler " * 3, title="Sleep %d" % i, year=1990 + i) for i in range(9)]
+        rest = [doc("r%d" % i, title="Unrelated %d" % i, year=1990) for i in range(40)]  # so that the shared words say something
+        weak += rest
+        q = "memory decay hippocampus rodents lesions cortex"
+        got = self.find(weak, q)
+        self.assertEqual((got["ids"], len(got["possible"])), ([], 5))
+        late = self.find(weak, q, **{"from": "1997"})
+        self.assertEqual([p[0] for p in late["possible"]], ["w7", "w8"])
+        self.assertEqual(self.find(direct + weak, "memory decay")["possible"], [])
+        self.assertEqual(self.find([{**p, "stands": False} for p in weak], q, retracted="exclude")["possible"], [])
     def test_connected_papers_stay_separate_and_explained(self):
         link = lambda to, basis: {"paper": to, "basis": basis, "reasons": [{"basis": basis, "kind": basis, "text": "why"}]}
         both = {"paper": "d", "basis": "declared", "reasons": [{"basis": b, "kind": b, "text": "why"} for b in ("observed", "declared")]}

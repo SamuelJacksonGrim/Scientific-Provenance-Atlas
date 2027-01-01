@@ -5,7 +5,7 @@ order: 99
 fills: "consequential architectural decisions"
 depends_on: []
 filled_by: both
-last_decision: D-014
+last_decision: D-016
 ---
 
 # DecisionLog
@@ -141,3 +141,21 @@ Append-only reasons, not a task journal. Supersede rather than rewrite. Dates be
 - **Alternatives:** Scheduled rechecks (AGENTS.md rules them out). Full reverification of every paper (contacts every reference to answer one question). Treating both words as one status (hides what each publisher said).
 - **Reason:** The Atlas records what was stated and by whom. Status can change long after a bibliography was checked.
 - **Affects:** C-03f, C-03h, vocabulary, domain, verify, revise, validation, site, `scripts/request_status_check.py`.
+
+### D-015 — What does search do when it is not sure?
+- **Date:** 2026-12-31
+- **Decided by:** owner and auditor (separate channels); thresholds by the implementer, from measurement
+- **Status:** active
+- **Decision:** C-08d. Direct matches are unchanged. Up to five possible matches fill a list shorter than five, each matching two of the reader's words and 15% of the question's information.
+- **Alternatives:** Remove the cutoffs (every unanswerable question then returns papers). Lower them for all results (weak matches would look as sure as strong ones). Accept one matching word (more found, but papers were offered for unanswerable questions).
+- **Reason:** The first independent benchmark found 26 of 44 answerable questions with no result, while the right papers were ranked well and then withheld (SPA-062).
+- **Affects:** C-08d, search.js, search page, tests/measure_channels.py.
+
+### D-016 — How does the library grow to about 20,000 papers without lowering its standard?
+- **Date:** 2026-12-31
+- **Decided by:** owner (scale, free and public, stock local model for drafting) and auditor (stages, assurance, sample sizes)
+- **Status:** accepted, not yet implemented (SPA-070 to SPA-074)
+- **Decision:** Bulk ingestion, independent verification and publication are separate stages. Every record is validated deterministically. Independent live checks cover a random sample, chosen only after the batch is committed and hashed, and a targeted sample of higher-risk records: all 100 of the pilot, then 300 of each 1,000. A systematic defect halts the batch until it is corrected and revalidated; failed samples are not swapped out. Crossref's yearly file is another source adapter under the existing rules, and it cannot turn `source-verified` into `verified`. A local model drafts summaries and tags and never decides admission; two passes of one model are not independent evidence. Each paper's licence is recorded, and full text is hosted only where the licence allows it.
+- **Alternatives:** Looking up every paper live (about 200 hours at today's pace). Trusting local results without rechecks. A random sample alone (it cannot clear unsampled records or reliably find errors concentrated in one publisher).
+- **Reason:** 20,000 papers is an engineering milestone, not a different evidentiary standard.
+- **Affects:** every layer.

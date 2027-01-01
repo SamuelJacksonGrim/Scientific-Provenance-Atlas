@@ -32,6 +32,9 @@ const PLURAL = 0.95, STEM = 0.8, PREFIX = 0.7, TYPO = 0.6;
 const CONCEPT = 0.8, NARROWER = 0.7, BROADER = 0.5;
 // A paper must match this share of the query's information, and this share of the best paper's share.
 const MIN_COVERAGE = 0.45, MIN_RELATIVE = 0.65;
+// Short of that, a paper is only a possible match: shown apart, and only to fill a short list. It must still match this
+// many of the reader's words as written, and this share of the query's information.
+const SHORT_LIST = 5, POSSIBLE_WORDS = 2, POSSIBLE_COVERAGE = 0.15;
 // Words that ask rather than describe a subject. "not" and "no" stay: they change what a title means.
 const COMMON = new Set(("a an the and or of in on for to with by as at from is are was were be been do does did can could "
   + "how what when where which who why it its this that these those there some any i we you they "
@@ -152,8 +155,9 @@ function rank(papers, text, concepts) {
     const idf = Math.log(1 + (index.size - hits.size + 0.5) / (hits.size + 0.5));
     total += idf;
     for (const [i, h] of hits) {
-      const s = scores.get(i) || { score: 0, coverage: 0 };
-      scores.set(i, { score: s.score + idf * h.weight * (K1 + 1) / (h.weight + K1), coverage: s.coverage + idf * h.worth });
+      const s = scores.get(i) || { score: 0, coverage: 0, matched: [] };
+      if (!corrected) s.matched.push(word);  // a guessed spelling is not a word the reader used
+      scores.set(i, { score: s.score + idf * h.weight * (K1 + 1) / (h.weight + K1), coverage: s.coverage + idf * h.worth, matched: s.matched });
     }
   }
   const best = Math.max(0, ...[...scores.values()].map(s => s.coverage));
@@ -162,16 +166,19 @@ function rank(papers, text, concepts) {
     const title = terms(p.title).join(" ");
     return title === phrase ? 2 : words.length > 1 && (" " + title + " ").includes(" " + phrase + " ") ? 1 : 0;
   };
-  const found = [...scores].filter(([, s]) => s.coverage / total >= MIN_COVERAGE && s.coverage >= MIN_RELATIVE * best)
-    .map(([i, s]) => ({ i, score: s.score, place: place(papers[i]) }))
+  const direct = s => s.coverage / total >= MIN_COVERAGE && s.coverage >= MIN_RELATIVE * best;
+  const different = matched => new Set(matched.map(w => root(singular(w)))).size;  // "learn" and "learned" are one word
+  const partly = s => !direct(s) && different(s.matched) >= POSSIBLE_WORDS && s.coverage / total >= POSSIBLE_COVERAGE;
+  const ordered = fits => [...scores].filter(([, s]) => fits(s)).map(([i, s]) => ({ i, score: s.score, place: place(papers[i]), matched: s.matched }))
     .sort((a, b) => b.place - a.place || b.score - a.score || a.i - b.i);
-  return { corrections, unknown, words: words.length, via, named, papers: found.map(x => papers[x.i]) };
+  return { corrections, unknown, words: words.length, via, named, papers: ordered(direct).map(x => papers[x.i]),
+    possible: ordered(partly).map(x => ({ paper: papers[x.i], matched: x.matched, missing: words.filter(w => !x.matched.includes(w)) })) };
 }
 
 function identityOf(paper) {
   return paper.identifier.startsWith("arxiv:") ? paper.identifier.replace(/v\d+$/, "") : paper.identifier;
 }
-// Returns {papers, exact}. An identifier is looked up exactly and never searched as text.
+// Returns {papers, possible, exact}. `papers` are direct matches; `possible` are weaker and never mixed in. An identifier is looked up exactly and never searched as text.
 // Retracted papers are included unless the reader says otherwise. `stands` is false once a paper was retracted, withdrawn or removed.
 function visible(paper, retracted) {
   return !retracted || (retracted === "exclude" ? paper.stands !== false : paper.stands === false);
@@ -184,11 +191,12 @@ function search(papers, query, concepts = []) {
     && visible(p, query.retracted)
     && (!query.from || p.year >= Number(query.from)) && (!query.to || p.year <= Number(query.to)));
   const id = exactIdentifier(text);
-  if (id) return { papers: kept.filter(p => identityOf(p) === id), exact: true, corrections: [] };
-  if (!terms(text).length) return { papers: text.trim() ? [] : kept, exact: false, corrections: [] };
+  if (id) return { papers: kept.filter(p => identityOf(p) === id), exact: true, corrections: [], possible: [] };
+  if (!terms(text).length) return { papers: text.trim() ? [] : kept, exact: false, corrections: [], possible: [] };
   // Rank against the whole library, then filter, so a filter never changes what a word is worth.
-  const allowed = new Set(kept), { papers: found, ...more } = rank(papers, text, concepts);
-  return { papers: found.filter(p => allowed.has(p)), exact: false, ...more };
+  const allowed = new Set(kept), { papers: all, possible, ...more } = rank(papers, text, concepts);
+  const found = all.filter(p => allowed.has(p));
+  return { papers: found, possible: possible.filter(x => allowed.has(x.paper)).slice(0, Math.max(0, SHORT_LIST - found.length)), exact: false, ...more };
 }
 // Papers one step from the best direct results, each with its reason. Never merged into the results themselves.
 const SEEDS = 3, MAX_CONNECTED = 5;
@@ -210,7 +218,11 @@ function whyConnected(link, labels) {
   if (kind === "cited-by") return "Cites " + from + ".";
   return (kind === "citation" ? "Citation link" : labels[kind]) + " with " + from + ": " + link.reason.text;
 }
-if (typeof module !== "undefined") module.exports = { fold, terms, edits, exactIdentifier, visible, search, connected, whyConnected };
+const quoted = words => words.map(w => "“" + w + "”").join(", ");
+function whyPossible(x) {
+  return "Matches " + quoted(x.matched) + (x.missing.length ? ". Nothing here for " + quoted(x.missing) : "") + ".";
+}
+if (typeof module !== "undefined") module.exports = { fold, terms, edits, exactIdentifier, visible, search, connected, whyConnected, whyPossible };
 
 if (typeof document !== "undefined") {
   const form = document.getElementById("search-form"), results = document.getElementById("results"),
@@ -222,7 +234,7 @@ if (typeof document !== "undefined") {
     parent.append(el);
     return el;
   };
-  const linked = document.getElementById("connected"), notes = document.getElementById("notes");
+  const linked = document.getElementById("connected"), maybe = document.getElementById("possible"), notes = document.getElementById("notes");
   const show = (p, note, where = results) => {
     const card = add(where, "article", "", "card"), link = add(add(card, "h3"), "a", p.title);
     link.href = "papers/" + p.id + ".html";
@@ -261,12 +273,21 @@ if (typeof document !== "undefined") {
       const render = () => {
         const found = search(data.papers, read(), data.concepts), n = found.papers.length;
         results.replaceChildren();
-        status.textContent = n ? n + (n === 1 ? " paper" : " papers")
+        const near = found.possible.length, some = near + (near === 1 ? " possible match" : " possible matches");
+        status.textContent = n ? n + (n === 1 ? " paper" : " papers") + (near ? ", and " + some + " below" : "")
+          : near ? "No direct matches. " + some + " below."
           : found.exact ? "No paper in the library has that identifier." : "No papers match. Try fewer words or clear a filter.";
         explain(found, data);
         found.papers.forEach(p => show(p, found.via && found.via.has(p) ? "Matched through the concept “" + found.via.get(p) + "”." : ""));
+        maybe.replaceChildren();
+        if (near) {
+          add(maybe, "h2", "Possible matches");
+          add(maybe, "p", "These match only part of what you asked, so they may be about something else.", "meta");
+          for (const x of found.possible) show(x.paper, whyPossible(x), maybe);
+        }
         linked.replaceChildren();
-        const query = read(), shown = data.papers.filter(p => visible(p, query.retracted));
+        const query = read(), above = new Set(found.possible.map(x => x.paper)),
+          shown = data.papers.filter(p => visible(p, query.retracted) && !above.has(p));
         const links = query.q ? connected(found.papers, graph.papers, shown) : [];
         if (links.length) {
           add(linked, "h2", "Connected to these results");
