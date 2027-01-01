@@ -284,11 +284,13 @@ class Library(CabinetCase):
         self.file()
         path = self.root / self.check()["path"]
         front, body = path.read_text(encoding="utf-8").split("\n---\n", 1)
-        data = json.loads(front[4:])
-        data["audit"]["publication_type"] = "something-else"
-        path.write_bytes(("---\n" + json.dumps(data) + "\n---\n" + body).encode())
-        with self.assertRaisesRegex(ValueError, "status check changed something else"):
-            validate(self.root, generated=False)
+        for change, message in ((lambda a: a.update(publication_type="something-else"), "status check changed something else"),
+                                (lambda a: a["status_check"].update(registered_title="Another work"), "differently titled work")):
+            data = json.loads(front[4:])
+            change(data["audit"])
+            path.write_bytes(("---\n" + json.dumps(data) + "\n---\n" + body).encode())
+            with self.assertRaisesRegex(ValueError, message):
+                validate(self.root, generated=False)
     def test_the_request_tool_writes_what_the_filing_step_accepts(self):
         import request_status_check
         r = self.file()

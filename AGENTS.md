@@ -20,7 +20,7 @@ Python standard library only; Node is needed only for the browser-search tests, 
 | What counts as evidence | `scripts/verify.py` |
 | What a revision may change | `scripts/revise.py` |
 | Search ranking | `site/assets/search.js`; run `python tests/measure_retrieval.py` before and after |
-| Links between papers | `scripts/discovery.py`; run `python tests/measure_discovery.py` before and after |
+| Links between papers | `scripts/discovery.py`; run `python tests/measure_discovery.py` before and after. `tests/pairwise.py` is the answer key for the scores: change both together, or neither |
 | A parser for one provider | `scripts/sources.py`; raise its `parser_version` in the registry |
 
 ## Filing

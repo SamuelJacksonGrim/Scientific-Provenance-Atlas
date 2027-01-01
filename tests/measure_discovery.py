@@ -24,10 +24,10 @@ from domain import scan  # noqa: E402
 def evaluate(records, bases=("observed", "declared"), top=discovery.MAX_SUGGESTED):
     papers, links = discovery.stated(records)
     links = {k: {o: r for o, r in v.items() if any(x["basis"] in bases for x in r)} for k, v in links.items()}
-    guesses, shown = discovery.suggested(papers), Counter()
+    guesses, shown = discovery.suggested(papers, top), Counter()
     hits = wanted = chance = precise = offered = every = 0
     for k in papers:
-        best = sorted(guesses[k], key=lambda o: (-guesses[k][o][0], papers[o]["title"].casefold(), o))[:top]
+        best = [other for other, _, _ in guesses[k]]
         shown.update(best)
         offered += len(best)
         precise += sum(o in links[k] for o in best)

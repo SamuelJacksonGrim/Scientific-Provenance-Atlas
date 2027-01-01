@@ -6,7 +6,7 @@ edits that version. Refusing one leaves the library as it was and keeps the refu
 import datetime as dt
 import json
 
-from domain import (ADMITTED, HISTORY_FIELDS, MARKED, Rejected, VOCAB, cited_identities, digest, identity_key, in_order, known_events, merge_events, norm, status_at)
+from domain import (ADMITTED, HISTORY_FIELDS, Rejected, VOCAB, bare_title, cited_identities, digest, identity_key, in_order, known_events, merge_events, norm, status_at)
 
 def queue(paths):
     """Submissions in name order, except that a revision waits for the version it revises."""
@@ -52,8 +52,8 @@ def checked(current, candidate, verifier):
     changed = [f for f in HISTORY_FIELDS if candidate[f] != current[f]]
     if changed:
         raise Rejected("A status check must repeat the current submission exactly. Different: " + ", ".join(changed), code="status-check-only")
-    found, bare = verifier.status(current["identifier"]), lambda title: norm(MARKED.sub("", title))
-    if bare(found["registered_title"]) != bare(current["audit"]["identity"]["title"]):
+    found = verifier.status(current["identifier"])
+    if bare_title(found["registered_title"]) != bare_title(current["audit"]["identity"]["title"]):
         raise Rejected("The registered title is now \u201c%s\u201d, which needs a full check" % found["registered_title"], code="needs-reverification")
     at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     return current["state"], {**current["audit"], "publication_events": found["publication_events"],

@@ -309,6 +309,10 @@ NAMES = {"retraction": r"\bretract", "withdrawal": r"\bwithdraw", "removal": r"\
 TITLE_MARKS = {"retracted": "retraction", "withdrawn": "withdrawal", "removed": "removal"}
 ENDED = tuple(TITLE_MARKS.values())
 
+def bare_title(title):
+    """A title for comparison, without a mark such as "RETRACTED:" that a publisher added later."""
+    return norm(MARKED.sub("", title))
+
 def event_evidence(title, event):
     """(evidence, basis): does this notice establish anything about the paper with this registered title?
 
@@ -317,8 +321,8 @@ def event_evidence(title, event):
     mark = MARKED.match(title)
     if any(said["by"] == "retraction-watch" for said in event["reported"]):
         return "confirmed", "retraction-watch"
-    about, own = event.get("notice_title") or "", norm(MARKED.sub("", title))
-    if event["kind"] in ENDED and MARKED.match(about) and norm(MARKED.sub("", about)) != own:
+    about, own = event.get("notice_title") or "", bare_title(title)
+    if event["kind"] in ENDED and MARKED.match(about) and bare_title(about) != own:
         return "contradicted", "other-work"
     if mark and TITLE_MARKS[mark[1].lower()] == event["kind"]:  # "WITHDRAWN:" does not confirm a retraction
         return "confirmed", "own-title"

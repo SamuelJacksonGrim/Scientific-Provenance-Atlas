@@ -1,10 +1,13 @@
 """Elegant Einstein: links are explained, kept apart by evidence, and not dominated by hubs."""
 import json
+import random
 import unittest
 
 from support import CabinetCase, arxiv_sample, sample
 import support
 import discovery
+import pairwise
+from domain import MECHANISMS, scan
 
 def paper(i, mechanisms=("learning",), cites=(), related=()):
     refs = [{"status": "resolved", "identifier": c, "errors": []} for c in cites]
@@ -41,6 +44,53 @@ class Links(unittest.TestCase):
         bad = {**paper("bad", ["entropy"]), "state": "contaminated-references"}
         _, links = discovery.connections([paper("a", ["entropy"], related=[("bad", "related-finding", "x")]), bad])
         self.assertEqual(links, {pid("a"): []})
+
+class SameAsPairwise(unittest.TestCase):
+    """The faster method must give the same papers, order, strengths and wording as comparing every pair."""
+    def library(self, seed, size, tags, works):
+        r = random.Random(seed)
+        pool = r.sample(sorted(MECHANISMS), tags)
+        made = [paper("p%d" % i, r.sample(pool, min(tags, r.choice((1, 1, 2, 3, 4)))), ["10.5555/%d" % int(works * r.random() ** 2) for _ in range(r.choice((0, 3, 12, 40)))])
+                for i in range(size)]
+        for p in made:
+            p["title"] = r.choice(("Same title", "same TITLE", p["title"]))  # ties must break the same way
+            if r.random() < 0.3:
+                p["audit"]["references"] += [{"status": "resolved", "identifier": r.choice(made)["identifier"], "errors": []}]
+        return made
+    def test_random_libraries(self):
+        for seed in range(60):
+            r = random.Random(seed)
+            records = self.library(seed, r.choice((1, 2, 5, 20, 60)), r.choice((1, 3, 12, len(MECHANISMS))), r.choice((5, 40, 400)))
+            papers, links = discovery.stated(records)
+            for top, skip in ((discovery.MAX_SUGGESTED, links), (1, None), (1000, None)):
+                self.assertEqual(discovery.suggested(papers, top, skip), pairwise.best(papers, top, skip), (seed, top))
+    def test_equal_strength_is_settled_by_title_even_from_different_evidence(self):
+        """Weak suggestions tie only if nothing stops early: every paper here ties, and the best titles come last."""
+        works = ["10.5555/1", "10.5555/2"]
+        records = [paper("p%02d" % i, ["entropy"], works) for i in range(12)] + [paper("q%02d" % i, ["tokenization"]) for i in range(30)]
+        for n, p in enumerate(records[:12]):
+            p["title"] = "T%02d" % (50 - n)
+        papers, _ = discovery.stated(records)
+        for top in (1, 3, 5, 11):
+            self.assertEqual(discovery.suggested(papers, top), pairwise.best(papers, top))
+    def test_both_reading_directions_are_scored(self):
+        """Sums in a different order can differ in the last digit, and that digit can decide an order."""
+        differing = 0
+        for seed in range(25):
+            r = random.Random(1000 + seed)
+            alike = [r.sample(sorted(MECHANISMS), 6) for _ in range(6)]  # papers sharing many rare tags, listed in any order
+            records = [paper("p%d" % i, r.sample(alike[i % 6], 6)) for i in range(48)]
+            papers, _ = discovery.stated(records)
+            score = discovery.Strength(papers)
+            differing += sum(score.concepts(a, b)[0] != score.concepts(b, a)[0] for a in score.tags.values() for b in score.tags.values())
+            for top in (5, 1000):
+                self.assertEqual(discovery.suggested(papers, top), pairwise.best(papers, top), seed)
+        self.assertGreater(differing, 100)
+    def test_the_filed_library(self):
+        papers, links = discovery.stated(scan(support.SOURCE))
+        self.assertGreater(len(papers), 50)
+        for top, skip in ((discovery.MAX_SUGGESTED, links), (1000, None)):
+            self.assertEqual(discovery.suggested(papers, top, skip), pairwise.best(papers, top, skip))
 
 class OnTheSite(CabinetCase):
     def test_paper_page_separates_established_links_from_suggestions(self):

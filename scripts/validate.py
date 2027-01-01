@@ -5,7 +5,7 @@ state it wrote. Shares only the domain language with the modules it checks.
 """
 import json
 
-from domain import (ADMITTED, EVENT_KINDS, HISTORY_FIELDS, RECORD_SCHEMA, ROOT, SUBJECTS, VOCAB, cited_identities, coverage, digest, event_evidence, identity_key, norm,
+from domain import (ADMITTED, EVENT_KINDS, HISTORY_FIELDS, RECORD_SCHEMA, ROOT, SUBJECTS, VOCAB, bare_title, cited_identities, coverage, digest, event_evidence, identity_key, norm,
                     paper_id, parse_submission, read_history, read_pending, scan, source_url, status_at)
 
 def fail(message, where):
@@ -122,6 +122,8 @@ def check_history(root, live):
                 rest = lambda r: {k: v for k, v in r["audit"].items() if k not in ("publication_events", "status_check")}
                 if any(newer[f] != old[f] for f in ("state", *HISTORY_FIELDS)) or rest(newer) != rest(old) or "status_check" not in newer["audit"]:
                     fail("A status check changed something else", newer["path"])
+                if bare_title(newer["audit"]["status_check"]["registered_title"]) != bare_title(newer["audit"]["identity"]["title"]):
+                    fail("A status check was made on a differently titled work", newer["path"])
             if ADMITTED.index(newer["state"]) > ADMITTED.index(old["state"]) and not change.get("lowers_tier"):
                 fail("A revision lowered the tier without saying so", newer["path"])
             # A correction carries the old check over. Any newer check must keep what earlier ones confirmed, refused or not.
