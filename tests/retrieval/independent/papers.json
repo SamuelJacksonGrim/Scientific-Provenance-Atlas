@@ -1,0 +1,246 @@
+{
+ "1": {
+  "id": "paper-a8a4c05b26833d0d312f99f2",
+  "title": "A feature-integration theory of attention"
+ },
+ "2": {
+  "id": "paper-ad1d264f375375177c3899a5",
+  "title": "A General Model for the Origin of Allometric Scaling Laws in Biology"
+ },
+ "3": {
+  "id": "paper-fbd2be4bbc3e91f3d8dbacdf",
+  "title": "A Mathematical Theory of Communication"
+ },
+ "4": {
+  "id": "paper-c6b88a7e2590ff4395c81dcd",
+  "title": "A note on two problems in connexion with graphs"
+ },
+ "5": {
+  "id": "paper-b6429f84b27de6d4fc8e17dd",
+  "title": "A quantitative description of membrane current and its application to conduction and excitation in nerve"
+ },
+ "6": {
+  "id": "paper-6d41d2f09c02640326a2b227",
+  "title": "Adam: A Method for Stochastic Optimization"
+ },
+ "7": {
+  "id": "paper-d7cd8c081ad54f2fdaa2211a",
+  "title": "Are Emergent Abilities of Large Language Models a Mirage?"
+ },
+ "8": {
+  "id": "paper-a1a0262a54cd0bbc3e7baed2",
+  "title": "Attention Is All You Need"
+ },
+ "9": {
+  "id": "paper-615d07c8609645b7432f76ce",
+  "title": "Attention is not Explanation"
+ },
+ "10": {
+  "id": "paper-f1b3bcf7e4c18caee3409069",
+  "title": "Attention is not not Explanation"
+ },
+ "11": {
+  "id": "paper-955cabf3213dc3615d06c791",
+  "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+ },
+ "12": {
+  "id": "paper-2e47d5a5d8657f85c4375546",
+  "title": "Can Quantum-Mechanical Description of Physical Reality Be Considered Complete?"
+ },
+ "13": {
+  "id": "paper-c4bcfb1aec6c0f553f99f691",
+  "title": "Can Quantum-Mechanical Description of Physical Reality be Considered Complete?"
+ },
+ "14": {
+  "id": "paper-6cc9dfe0c89115368c5ee742",
+  "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models"
+ },
+ "15": {
+  "id": "paper-c7ffa89082fe54b2a783ad7e",
+  "title": "Collective dynamics of ‘small-world’ networks"
+ },
+ "16": {
+  "id": "paper-7e435c7b4a5e7e396b270528",
+  "title": "Collective Memory and Spatial Sorting in Animal Groups"
+ },
+ "17": {
+  "id": "paper-d4d96c6dfad21c235adb4c79",
+  "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data"
+ },
+ "18": {
+  "id": "paper-2fbc9ecc14f74b962cbe7563",
+  "title": "Deep learning"
+ },
+ "19": {
+  "id": "paper-4627097f8362928cb38de709",
+  "title": "Deep Residual Learning for Image Recognition"
+ },
+ "20": {
+  "id": "paper-3b2608d5aa1237114ef570ba",
+  "title": "Distilling the Knowledge in a Neural Network"
+ },
+ "21": {
+  "id": "paper-bfb95f89e35f56e1ee4d67e4",
+  "title": "Efficient Estimation of Word Representations in Vector Space"
+ },
+ "22": {
+  "id": "paper-c48400f57f9561e2b0ad8c5c",
+  "title": "Emergence of simple-cell receptive field properties by learning a sparse code for natural images"
+ },
+ "23": {
+  "id": "paper-6710053fa725608988960169",
+  "title": "Emergent Abilities of Large Language Models"
+ },
+ "24": {
+  "id": "paper-ac7ad292441253278eb35c11",
+  "title": "Experimental verification of Landauer’s principle linking information and thermodynamics"
+ },
+ "25": {
+  "id": "paper-b24fe389d9570e4d432cd563",
+  "title": "Finding Structure in Time"
+ },
+ "26": {
+  "id": "paper-511358fb37b7a511b525ae6b",
+  "title": "Flocks, herds and schools: A distributed behavioral model"
+ },
+ "27": {
+  "id": "paper-6e953134a3c044025fffac9b",
+  "title": "Generative Agents: Interactive Simulacra of Human Behavior"
+ },
+ "28": {
+  "id": "paper-e9ad18ed3a6be829de358107",
+  "title": "Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets"
+ },
+ "29": {
+  "id": "paper-bf2638e486294041fdae6272",
+  "title": "Hopfield Networks is All You Need"
+ },
+ "30": {
+  "id": "paper-f45b04f771210bddf9c79535",
+  "title": "Information Theory and Statistical Mechanics"
+ },
+ "31": {
+  "id": "paper-ba934597fbfb41e49ca9f9b6",
+  "title": "Irreversibility and Heat Generation in the Computing Process"
+ },
+ "32": {
+  "id": "paper-57831ae6cbf238b5e934c7bc",
+  "title": "Learning representations by back-propagating errors"
+ },
+ "33": {
+  "id": "paper-d355c241db031d52a90455c6",
+  "title": "Locating and Editing Factual Associations in GPT"
+ },
+ "34": {
+  "id": "paper-b5b0572fa1ef86dd00821ddf",
+  "title": "Long Short-Term Memory"
+ },
+ "35": {
+  "id": "paper-627643097d609bdaf72b7ac3",
+  "title": "Long‐lasting potentiation of synaptic transmission in the dentate area of the anaesthetized rabbit following stimulation of the perforant path"
+ },
+ "36": {
+  "id": "paper-64b855cc28ea50aaf1394b3d",
+  "title": "Mistral 7B"
+ },
+ "37": {
+  "id": "paper-2be3a164d6bbe70692cdb3b8",
+  "title": "Mixtral of Experts"
+ },
+ "38": {
+  "id": "paper-241de20942a56cbc62042319",
+  "title": "Neural Machine Translation by Jointly Learning to Align and Translate"
+ },
+ "39": {
+  "id": "paper-a6c67b9777d7054dde347407",
+  "title": "Neural Machine Translation of Rare Words with Subword Units"
+ },
+ "40": {
+  "id": "paper-b8a5cab1f7d77059ef5c3345",
+  "title": "Neural networks and physical systems with emergent collective computational abilities."
+ },
+ "41": {
+  "id": "paper-3e9ef4a6e85e2578a88e028d",
+  "title": "Neural Turing Machines"
+ },
+ "42": {
+  "id": "paper-10e8d5d4cc85c41c233e7d9b",
+  "title": "Novel Type of Phase Transition in a System of Self-Driven Particles"
+ },
+ "43": {
+  "id": "paper-656a8b4eff0aeaf4e06d088a",
+  "title": "On the Einstein Podolsky Rosen paradox"
+ },
+ "44": {
+  "id": "paper-a419dd17d47978d26b375344",
+  "title": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer"
+ },
+ "45": {
+  "id": "paper-b9c8857cd2206dad465bdc34",
+  "title": "Overcoming catastrophic forgetting in neural networks"
+ },
+ "46": {
+  "id": "paper-a3b96bedd7cf370b45dbc2a6",
+  "title": "Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects"
+ },
+ "47": {
+  "id": "paper-8c4c750ecd7365aeab3f31eb",
+  "title": "Programmable self-assembly in a thousand-robot swarm"
+ },
+ "48": {
+  "id": "paper-82302458a6d03bc051b2e4fd",
+  "title": "Scaling Laws for Neural Language Models"
+ },
+ "49": {
+  "id": "paper-7a98d3f6a434222ee5438016",
+  "title": "Self-organized criticality: An explanation of the 1/f noise"
+ },
+ "50": {
+  "id": "paper-b69eacaa7368b137515c8ea9",
+  "title": "Simulating physics with computers"
+ },
+ "51": {
+  "id": "paper-26824609b62bde65b040daac",
+  "title": "Stochastic Subsampling for Factorizing Huge Matrices"
+ },
+ "52": {
+  "id": "paper-09711978b07242fd79309f53",
+  "title": "The Byzantine Generals Problem"
+ },
+ "53": {
+  "id": "paper-b4a780d2075c177f1db2f321",
+  "title": "The chemical basis of morphogenesis"
+ },
+ "54": {
+  "id": "paper-938e67fb3bbedd629cf635d2",
+  "title": "The free-energy principle: a unified brain theory?"
+ },
+ "55": {
+  "id": "paper-9b0138d7fdae1526de6241a9",
+  "title": "The magical number seven, plus or minus two: Some limits on our capacity for processing information."
+ },
+ "56": {
+  "id": "paper-44621d512f466e04bd28e958",
+  "title": "The thermodynamics of computation—a review"
+ },
+ "57": {
+  "id": "paper-6d84ed727106bad116010c47",
+  "title": "The vision of autonomic computing"
+ },
+ "58": {
+  "id": "paper-64b383ba0ac79f48927fb152",
+  "title": "Time, clocks, and the ordering of events in a distributed system"
+ },
+ "59": {
+  "id": "paper-3d70639c6bef8ef92c4478a8",
+  "title": "Toy Models of Superposition"
+ },
+ "60": {
+  "id": "paper-677985344c2e8bbcbd560465",
+  "title": "Training Compute-Optimal Large Language Models"
+ },
+ "61": {
+  "id": "paper-454a47ae914c86c0b8f1efb1",
+  "title": "Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory."
+ }
+}
