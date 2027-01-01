@@ -1,0 +1,437 @@
+[
+  {
+    "id": 1,
+    "query": "A mathematical proof of the universal approximation theorem for feedforward neural networks",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 2,
+    "query": "A theoretical computing device built from quantum elements to imitate nature rather than track every classical variable",
+    "kind": "paraphrase",
+    "relevant": {
+      "50": 2
+    }
+  },
+  {
+    "id": 3,
+    "query": "visual representations",
+    "kind": "ambiguous",
+    "relevant": {
+      "22": 2,
+      "46": 2,
+      "1": 2,
+      "19": 1,
+      "18": 1
+    }
+  },
+  {
+    "id": 4,
+    "query": "Why do cascades of different sizes emerge without tuning a system to a special threshold?",
+    "kind": "paraphrase",
+    "relevant": {
+      "49": 2,
+      "42": 1
+    }
+  },
+  {
+    "id": 5,
+    "query": "Compare associative recall in energy-based physical networks with its modern formulation using attention.",
+    "kind": "cross-disciplinary",
+    "relevant": {
+      "40": 2,
+      "29": 2,
+      "8": 1
+    }
+  },
+  {
+    "id": 6,
+    "query": "What research addresses coordination despite independent computers, both ordering messages and learning from data held at separate sites?",
+    "kind": "cross-disciplinary",
+    "relevant": {
+      "58": 2,
+      "17": 2,
+      "52": 1,
+      "3": 1
+    }
+  },
+  {
+    "id": 7,
+    "query": "A paper measuring the energy and water consumption of inference in GPT-4",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 8,
+    "query": "A controlled experiment measuring the effect of caffeine on human working memory capacity",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 9,
+    "query": "Fitting enormous tables by updating only a randomly chosen fraction of their entries",
+    "kind": "paraphrase",
+    "relevant": {
+      "51": 2
+    }
+  },
+  {
+    "id": 10,
+    "query": "A system of gates controlling what a recurrent unit retains, admits and reveals over long delays",
+    "kind": "paraphrase",
+    "relevant": {
+      "34": 2,
+      "25": 1,
+      "41": 1
+    }
+  },
+  {
+    "id": 11,
+    "query": "learning from distributed data",
+    "kind": "ambiguous",
+    "relevant": {
+      "17": 2,
+      "51": 1,
+      "57": 1
+    }
+  },
+  {
+    "id": 12,
+    "query": "Why do some networks have surprisingly short paths between distant nodes even when most neighbors are local?",
+    "kind": "natural-language",
+    "relevant": {
+      "15": 2,
+      "4": 1
+    }
+  },
+  {
+    "id": 13,
+    "query": "Can we tell whether quantum mechanics can reproduce correlations without assuming local hidden variables?",
+    "kind": "natural-language",
+    "relevant": {
+      "43": 2,
+      "12": 2,
+      "13": 1
+    }
+  },
+  {
+    "id": 14,
+    "query": "A graph construction that joins every vertex using the least possible total edge length",
+    "kind": "paraphrase",
+    "relevant": {
+      "4": 2
+    }
+  },
+  {
+    "id": 15,
+    "query": "A proof of the convergence rate of the original Monte Carlo tree search UCT algorithm",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 16,
+    "query": "Clinical evidence that deep brain stimulation improves motor symptoms in Parkinson’s disease",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 17,
+    "query": "I want to compare neural models of visual inference with theories of the brain that minimize a variational bound on surprise.",
+    "kind": "cross-disciplinary",
+    "relevant": {
+      "46": 2,
+      "54": 2,
+      "22": 1
+    }
+  },
+  {
+    "id": 18,
+    "query": "What happens to agreement between computers if some participants send inconsistent information to different peers?",
+    "kind": "natural-language",
+    "relevant": {
+      "52": 2,
+      "58": 1
+    }
+  },
+  {
+    "id": 19,
+    "query": "What experiment showed that stimulating a pathway in the hippocampus could produce a lasting increase in synaptic response?",
+    "kind": "natural-language",
+    "relevant": {
+      "35": 2,
+      "61": 1,
+      "45": 1
+    }
+  },
+  {
+    "id": 20,
+    "query": "Which paper introduced a language representation model trained to use context on both sides of a masked word?",
+    "kind": "natural-language",
+    "relevant": {
+      "11": 2,
+      "8": 1,
+      "21": 1
+    }
+  },
+  {
+    "id": 21,
+    "query": "Compare local rules that produce global patterns in chemical development and collective robotics.",
+    "kind": "cross-disciplinary",
+    "relevant": {
+      "53": 2,
+      "47": 2,
+      "26": 1,
+      "42": 1
+    }
+  },
+  {
+    "id": 22,
+    "query": "The classic debate over whether distant systems possess definite properties before measurement",
+    "kind": "paraphrase",
+    "relevant": {
+      "12": 2,
+      "13": 2,
+      "43": 2
+    }
+  },
+  {
+    "id": 23,
+    "query": "A learning rule that sends the discrepancy at the output backward through successive hidden layers",
+    "kind": "paraphrase",
+    "relevant": {
+      "32": 2,
+      "18": 1
+    }
+  },
+  {
+    "id": 24,
+    "query": "The paper introducing the PageRank algorithm for ranking web pages",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 25,
+    "query": "Derivation of the transformer rotary positional embedding method",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 26,
+    "query": "An early connectionist network in which stable attractors recover stored configurations",
+    "kind": "paraphrase",
+    "relevant": {
+      "40": 2,
+      "29": 1
+    }
+  },
+  {
+    "id": 27,
+    "query": "Groups of animals retain useful route knowledge through changes in their membership",
+    "kind": "paraphrase",
+    "relevant": {
+      "16": 2,
+      "26": 1
+    }
+  },
+  {
+    "id": 28,
+    "query": "Where can I read about mathematical entropy as a measure of uncertainty and its use in deriving equilibrium distributions?",
+    "kind": "cross-disciplinary",
+    "relevant": {
+      "3": 2,
+      "30": 2,
+      "56": 1
+    }
+  },
+  {
+    "id": 29,
+    "query": "reversible computation",
+    "kind": "ambiguous",
+    "relevant": {
+      "56": 2,
+      "31": 2,
+      "24": 1,
+      "50": 1
+    }
+  },
+  {
+    "id": 30,
+    "query": "critical phenomena and phase changes",
+    "kind": "ambiguous",
+    "relevant": {
+      "49": 2,
+      "42": 2,
+      "40": 1
+    }
+  },
+  {
+    "id": 31,
+    "query": "What work connects the statistical mechanics of interacting particles with the ordering of moving animal groups?",
+    "kind": "cross-disciplinary",
+    "relevant": {
+      "42": 2,
+      "26": 2,
+      "16": 1,
+      "49": 1
+    }
+  },
+  {
+    "id": 32,
+    "query": "Original proof of the CAP theorem for distributed databases",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 33,
+    "query": "Experimental study of grid cells in the medial entorhinal cortex of freely moving rats",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 34,
+    "query": "The original paper on variational autoencoders and the reparameterization trick",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 35,
+    "query": "How could identical cells produce stripes or other regular patterns during development?",
+    "kind": "natural-language",
+    "relevant": {
+      "53": 2,
+      "49": 1
+    }
+  },
+  {
+    "id": 36,
+    "query": "predicting sequences",
+    "kind": "ambiguous",
+    "relevant": {
+      "25": 2,
+      "34": 2,
+      "8": 1,
+      "38": 1,
+      "11": 1
+    }
+  },
+  {
+    "id": 37,
+    "query": "How can I create artificial townspeople whose past interactions affect their future plans and behavior?",
+    "kind": "natural-language",
+    "relevant": {
+      "27": 2
+    }
+  },
+  {
+    "id": 38,
+    "query": "Experimental demonstration of quantum teleportation of an unknown photonic state",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 39,
+    "query": "Why does a mammal’s metabolic rate grow more slowly than its body mass?",
+    "kind": "natural-language",
+    "relevant": {
+      "2": 2
+    }
+  },
+  {
+    "id": 40,
+    "query": "capacity of memory",
+    "kind": "ambiguous",
+    "relevant": {
+      "55": 2,
+      "40": 2,
+      "29": 2,
+      "34": 1,
+      "41": 1,
+      "61": 1
+    }
+  },
+  {
+    "id": 41,
+    "query": "A paper introducing low-rank adaptation of large language models using frozen pretrained weights",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 42,
+    "query": "efficient language model architectures",
+    "kind": "ambiguous",
+    "relevant": {
+      "36": 2,
+      "37": 2,
+      "44": 2,
+      "8": 1,
+      "20": 1,
+      "60": 1
+    }
+  },
+  {
+    "id": 43,
+    "query": "Experimental measurements of superconducting qubit relaxation times in the transmon design",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 44,
+    "query": "Find work on representing more latent features than there are dimensions, alongside sparse representations learned from natural images.",
+    "kind": "cross-disciplinary",
+    "relevant": {
+      "59": 2,
+      "22": 2,
+      "21": 1
+    }
+  },
+  {
+    "id": 45,
+    "query": "Original FlashAttention paper deriving the IO-aware exact attention algorithm",
+    "kind": "unanswerable",
+    "relevant": {}
+  },
+  {
+    "id": 46,
+    "query": "Language models that appear to jump from failure to competence when evaluated with a discontinuous scoring rule",
+    "kind": "paraphrase",
+    "relevant": {
+      "7": 2,
+      "23": 2
+    }
+  },
+  {
+    "id": 47,
+    "query": "How can a program manage and adapt its own computing resources without constant human intervention?",
+    "kind": "natural-language",
+    "relevant": {
+      "57": 2
+    }
+  },
+  {
+    "id": 48,
+    "query": "What physical principles constrain logically irreversible computation, and how have they been tested experimentally?",
+    "kind": "cross-disciplinary",
+    "relevant": {
+      "31": 2,
+      "56": 2,
+      "24": 2,
+      "30": 1
+    }
+  },
+  {
+    "id": 49,
+    "query": "Find theories of why biological brains have fast and slow learning mechanisms, and methods in machine learning inspired by protecting important synaptic weights.",
+    "kind": "cross-disciplinary",
+    "relevant": {
+      "61": 2,
+      "45": 2,
+      "35": 1
+    }
+  },
+  {
+    "id": 50,
+    "query": "A derivation of the Kalman filter for linear Gaussian state estimation",
+    "kind": "unanswerable",
+    "relevant": {}
+  }
+]
