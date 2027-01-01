@@ -18,3 +18,4 @@ _indexes/** -text
 ATLAS.md -text
 cabinet.tsv -text
 tests/fixtures/** -text
+tests/retrieval/independent/** -text
