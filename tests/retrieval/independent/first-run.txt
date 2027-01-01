@@ -1,0 +1,173 @@
+                       n  ndcg@10  precision@5  recall@5
+answerable            44     0.27         0.12      0.19
+  natural-language    12     0.27         0.08      0.18
+  cross-disciplinary  12     0.18         0.07      0.09
+  paraphrase          12     0.15         0.03      0.12
+  ambiguous            8     0.61         0.40      0.44
+best possible precision@5: 0.62
+answerable questions with no results: 26
+unanswerable, correctly empty: 6 of 6
+
+natural-language: How does an electrical impulse travel along a nerve cell?
+  wanted {'5': 2, '35': 1}
+  found  []
+
+natural-language: Is there a minimum amount of heat produced when a computer erases a bit?
+  wanted {'31': 2, '24': 2, '56': 2, '30': 1}
+  found  []
+
+natural-language: How do I find the cheapest route between two vertices of a graph?
+  wanted {'4': 2}
+  found  []
+
+natural-language: How can a neural network learn a new task without destroying what it learned earlier?
+  wanted {'45': 2, '61': 1}
+  found  ['45']
+
+natural-language: How can animals coordinate their movements without a leader?
+  wanted {'26': 2, '42': 2, '16': 2, '47': 1}
+  found  []
+
+natural-language: Can a sequence model work without recurrent layers?
+  wanted {'8': 2, '11': 1, '34': 1, '25': 1}
+  found  ['18']
+
+natural-language: Can several devices train one shared model without uploading their private datasets?
+  wanted {'17': 2}
+  found  []
+
+natural-language: How does the brain combine the color and orientation of an object into a single percept?
+  wanted {'1': 2, '46': 1, '22': 1}
+  found  ['1']
+
+natural-language: Can attention weights really explain a model's prediction? I want papers on both sides of the debate.
+  wanted {'9': 2, '10': 2, '8': 1}
+  found  []
+
+natural-language: Do language models really acquire abilities suddenly, or is that an artifact of the way we measure them?
+  wanted {'7': 2, '23': 2, '48': 1, '60': 1}
+  found  []
+
+natural-language: Can a neural network learn to read from and write to an external memory?
+  wanted {'41': 2, '34': 1, '29': 1}
+  found  ['41']
+
+cross-disciplinary: Where did the connection between entropy in messages and entropy in statistical physics come from?
+  wanted {'3': 2, '30': 2, '31': 1, '24': 1, '56': 1}
+  found  ['30']
+
+cross-disciplinary: Find research linking the dynamics of physical systems to associative memory in neural networks.
+  wanted {'40': 2, '29': 2, '34': 1}
+  found  ['40']
+
+cross-disciplinary: What animal group coordination mechanisms might be useful for designing robot swarms?
+  wanted {'26': 2, '42': 2, '47': 2, '16': 1}
+  found  []
+
+cross-disciplinary: Compare the emergence of spatial patterns in developing organisms with engineered collective self-assembly.
+  wanted {'53': 2, '47': 2, '26': 1, '42': 1}
+  found  []
+
+cross-disciplinary: Are there connections between hippocampal memory consolidation and continual learning in artificial neural networks?
+  wanted {'61': 2, '45': 2, '35': 1}
+  found  ['45']
+
+cross-disciplinary: How might learning efficient representations explain the properties of neurons in the visual cortex?
+  wanted {'22': 2, '46': 2, '32': 1, '18': 1}
+  found  ['22']
+
+cross-disciplinary: What limitations of classical descriptions of quantum systems motivate quantum computers?
+  wanted {'50': 2, '43': 1, '12': 1, '13': 1}
+  found  []
+
+cross-disciplinary: Find examples of power-law scaling in living organisms and in the training of language models.
+  wanted {'2': 2, '48': 2, '60': 1}
+  found  []
+
+cross-disciplinary: I'm interested in both communication costs in decentralized machine learning and ordering events across distributed machines.
+  wanted {'17': 2, '58': 2, '52': 1, '3': 1}
+  found  []
+
+cross-disciplinary: Compare error-driven learning in artificial neural networks with prediction-error processing in biological vision.
+  wanted {'32': 2, '46': 2, '54': 1, '22': 1}
+  found  []
+
+cross-disciplinary: Find physical models of collective systems that undergo abrupt changes in behavior or organize near a critical point.
+  wanted {'42': 2, '49': 2, '40': 1, '26': 1}
+  found  []
+
+cross-disciplinary: I need research on short-term memory capacity in humans and mechanisms for storing past information in sequence models.
+  wanted {'55': 2, '34': 2, '25': 2, '41': 1, '61': 1}
+  found  []
+
+paraphrase: Teaching a small student network to imitate a large teacher network
+  wanted {'20': 2}
+  found  []
+
+paraphrase: Only turn on a subset of specialist subnetworks for each input
+  wanted {'44': 2, '37': 2, '36': 1}
+  found  []
+
+paraphrase: Representing words as points whose positions reflect how the words are used
+  wanted {'21': 2, '11': 1}
+  found  []
+
+paraphrase: Breaking unfamiliar words into smaller reusable pieces for translation
+  wanted {'39': 2, '38': 1}
+  found  []
+
+paraphrase: A model memorizes the training examples and then much later suddenly learns the underlying rule
+  wanted {'28': 2}
+  found  []
+
+paraphrase: Shortcut connections that let signals skip layers in very deep image networks
+  wanted {'19': 2, '18': 1}
+  found  []
+
+paraphrase: Learning a sequence by feeding the previous hidden state back into the network
+  wanted {'25': 2, '34': 1}
+  found  ['25']
+
+paraphrase: Changing a particular fact stored inside a pretrained language model without retraining everything
+  wanted {'33': 2, '59': 1}
+  found  []
+
+paraphrase: Getting a language model to work through intermediate steps before answering a problem
+  wanted {'14': 2}
+  found  []
+
+paraphrase: Learning which words in the original sentence to focus on while producing a translated sentence
+  wanted {'38': 2, '8': 1, '39': 1}
+  found  []
+
+paraphrase: Determining which event happened first when computers don't share a clock
+  wanted {'58': 2, '52': 1}
+  found  []
+
+ambiguous: Memory retrieval from incomplete patterns
+  wanted {'29': 2, '40': 2, '41': 1, '61': 1}
+  found  ['29', '40']
+
+ambiguous: Attention mechanisms
+  wanted {'1': 2, '8': 2, '38': 2, '9': 1, '10': 1, '11': 1}
+  found  ['10', '9', '8', '1', '38', '36', '41', '29', '11']
+
+ambiguous: Information processing limits
+  wanted {'55': 2, '31': 2, '3': 2, '24': 1, '56': 1, '30': 1}
+  found  ['55', '3']
+
+ambiguous: Distributed collective intelligence
+  wanted {'16': 2, '26': 2, '47': 2, '42': 1, '17': 1, '52': 1, '40': 1}
+  found  ['17', '47', '57']
+
+ambiguous: Superposition in computational systems
+  wanted {'59': 2, '50': 2, '43': 1, '12': 1, '13': 1}
+  found  ['59', '40']
+
+ambiguous: Free energy and inference
+  wanted {'54': 2, '30': 1, '46': 1}
+  found  ['54']
+
+ambiguous: Alignment mechanisms
+  wanted {'38': 2, '42': 2, '26': 1, '8': 1}
+  found  []
