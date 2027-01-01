@@ -1,0 +1,270 @@
+ALL: 35 answerable, 15 unanswerable
+  direct          ndcg@10 0.12  precision@5 0.06  recall@5 0.07  papers shown 19  of those, relevant 0.58  questions with none 27  unanswerable with some 0
+  possible        ndcg@10 0.52  precision@5 0.18  recall@5 0.42  papers shown 60  of those, relevant 0.53  questions with none 8  unanswerable with some 6
+  both, in order  ndcg@10 0.62  precision@5 0.25  recall@5 0.50  papers shown 79  of those, relevant 0.54  questions with none 4  unanswerable with some 6
+PARAPHRASE: 10 answerable, 0 unanswerable
+  direct          ndcg@10 0.00  precision@5 0.00  recall@5 0.00  papers shown 0  of those, relevant 0.00  questions with none 10  unanswerable with some 0
+  possible        ndcg@10 0.60  precision@5 0.16  recall@5 0.48  papers shown 17  of those, relevant 0.47  questions with none 1  unanswerable with some 0
+  both, in order  ndcg@10 0.60  precision@5 0.16  recall@5 0.48  papers shown 17  of those, relevant 0.47  questions with none 1  unanswerable with some 0
+AMBIGUOUS: 7 answerable, 0 unanswerable
+  direct          ndcg@10 0.40  precision@5 0.26  recall@5 0.28  papers shown 17  of those, relevant 0.53  questions with none 1  unanswerable with some 0
+  possible        ndcg@10 0.08  precision@5 0.03  recall@5 0.05  papers shown 3  of those, relevant 0.33  questions with none 5  unanswerable with some 0
+  both, in order  ndcg@10 0.45  precision@5 0.29  recall@5 0.32  papers shown 20  of those, relevant 0.50  questions with none 1  unanswerable with some 0
+CROSS-DISCIPLINARY: 9 answerable, 0 unanswerable
+  direct          ndcg@10 0.00  precision@5 0.00  recall@5 0.00  papers shown 0  of those, relevant 0.00  questions with none 9  unanswerable with some 0
+  possible        ndcg@10 0.56  precision@5 0.29  recall@5 0.43  papers shown 24  of those, relevant 0.54  questions with none 1  unanswerable with some 0
+  both, in order  ndcg@10 0.56  precision@5 0.29  recall@5 0.43  papers shown 24  of those, relevant 0.54  questions with none 1  unanswerable with some 0
+NATURAL-LANGUAGE: 9 answerable, 0 unanswerable
+  direct          ndcg@10 0.14  precision@5 0.04  recall@5 0.07  papers shown 2  of those, relevant 1.00  questions with none 7  unanswerable with some 0
+  possible        ndcg@10 0.72  precision@5 0.22  recall@5 0.65  papers shown 16  of those, relevant 0.62  questions with none 1  unanswerable with some 0
+  both, in order  ndcg@10 0.83  precision@5 0.27  recall@5 0.72  papers shown 18  of those, relevant 0.67  questions with none 1  unanswerable with some 0
+
+1 unanswerable: A mathematical proof of the universal approximation theorem for feedforward neural networks
+  wanted   {}
+  direct   []
+  possible ['5']
+
+2 paraphrase: A theoretical computing device built from quantum elements to imitate nature rather than track every classical variable
+  wanted   {'50': 2}
+  direct   []
+  possible ['50', '57']
+
+3 ambiguous: visual representations
+  wanted   {'22': 2, '46': 2, '1': 2, '19': 1, '18': 1}
+  direct   ['22']
+  possible []
+
+4 paraphrase: Why do cascades of different sizes emerge without tuning a system to a special threshold?
+  wanted   {'49': 2, '42': 1}
+  direct   []
+  possible []
+
+5 cross-disciplinary: Compare associative recall in energy-based physical networks with its modern formulation using attention.
+  wanted   {'40': 2, '29': 2, '8': 1}
+  direct   []
+  possible ['40', '29', '41', '9']
+
+6 cross-disciplinary: What research addresses coordination despite independent computers, both ordering messages and learning from data held at separate sites?
+  wanted   {'58': 2, '17': 2, '52': 1, '3': 1}
+  direct   []
+  possible []
+
+7 unanswerable: A paper measuring the energy and water consumption of inference in GPT-4
+  wanted   {}
+  direct   []
+  possible []
+
+8 unanswerable: A controlled experiment measuring the effect of caffeine on human working memory capacity
+  wanted   {}
+  direct   []
+  possible ['27']
+
+9 paraphrase: Fitting enormous tables by updating only a randomly chosen fraction of their entries
+  wanted   {'51': 2}
+  direct   []
+  possible ['47']
+
+10 paraphrase: A system of gates controlling what a recurrent unit retains, admits and reveals over long delays
+  wanted   {'34': 2, '25': 1, '41': 1}
+  direct   []
+  possible ['34', '28']
+
+11 ambiguous: learning from distributed data
+  wanted   {'17': 2, '51': 1, '57': 1}
+  direct   ['17', '18']
+  possible ['28']
+
+12 natural-language: Why do some networks have surprisingly short paths between distant nodes even when most neighbors are local?
+  wanted   {'15': 2, '4': 1}
+  direct   []
+  possible ['15', '4']
+
+13 natural-language: Can we tell whether quantum mechanics can reproduce correlations without assuming local hidden variables?
+  wanted   {'43': 2, '12': 2, '13': 1}
+  direct   ['43']
+  possible ['12', '50', '9']
+
+14 paraphrase: A graph construction that joins every vertex using the least possible total edge length
+  wanted   {'4': 2}
+  direct   []
+  possible ['4']
+
+15 unanswerable: A proof of the convergence rate of the original Monte Carlo tree search UCT algorithm
+  wanted   {}
+  direct   []
+  possible ['4']
+
+16 unanswerable: Clinical evidence that deep brain stimulation improves motor symptoms in Parkinson’s disease
+  wanted   {}
+  direct   []
+  possible []
+
+17 cross-disciplinary: I want to compare neural models of visual inference with theories of the brain that minimize a variational bound on surprise.
+  wanted   {'46': 2, '54': 2, '22': 1}
+  direct   []
+  possible ['54']
+
+18 natural-language: What happens to agreement between computers if some participants send inconsistent information to different peers?
+  wanted   {'52': 2, '58': 1}
+  direct   []
+  possible ['52']
+
+19 natural-language: What experiment showed that stimulating a pathway in the hippocampus could produce a lasting increase in synaptic response?
+  wanted   {'35': 2, '61': 1, '45': 1}
+  direct   ['35']
+  possible ['61']
+
+20 natural-language: Which paper introduced a language representation model trained to use context on both sides of a masked word?
+  wanted   {'11': 2, '8': 1, '21': 1}
+  direct   []
+  possible ['11', '21', '39', '36', '37']
+
+21 cross-disciplinary: Compare local rules that produce global patterns in chemical development and collective robotics.
+  wanted   {'53': 2, '47': 2, '26': 1, '42': 1}
+  direct   []
+  possible ['53', '16', '29']
+
+22 paraphrase: The classic debate over whether distant systems possess definite properties before measurement
+  wanted   {'12': 2, '13': 2, '43': 2}
+  direct   []
+  possible ['50']
+
+23 paraphrase: A learning rule that sends the discrepancy at the output backward through successive hidden layers
+  wanted   {'32': 2, '18': 1}
+  direct   []
+  possible ['32', '11', '25', '37']
+
+24 unanswerable: The paper introducing the PageRank algorithm for ranking web pages
+  wanted   {}
+  direct   []
+  possible []
+
+25 unanswerable: Derivation of the transformer rotary positional embedding method
+  wanted   {}
+  direct   []
+  possible []
+
+26 paraphrase: An early connectionist network in which stable attractors recover stored configurations
+  wanted   {'40': 2, '29': 1}
+  direct   []
+  possible ['40', '61']
+
+27 paraphrase: Groups of animals retain useful route knowledge through changes in their membership
+  wanted   {'16': 2, '26': 1}
+  direct   []
+  possible ['16', '42', '26']
+
+28 cross-disciplinary: Where can I read about mathematical entropy as a measure of uncertainty and its use in deriving equilibrium distributions?
+  wanted   {'3': 2, '30': 2, '56': 1}
+  direct   []
+  possible ['3']
+
+29 ambiguous: reversible computation
+  wanted   {'56': 2, '31': 2, '24': 1, '50': 1}
+  direct   []
+  possible []
+
+30 ambiguous: critical phenomena and phase changes
+  wanted   {'49': 2, '42': 2, '40': 1}
+  direct   ['49']
+  possible ['42', '59']
+
+31 cross-disciplinary: What work connects the statistical mechanics of interacting particles with the ordering of moving animal groups?
+  wanted   {'42': 2, '26': 2, '16': 1, '49': 1}
+  direct   []
+  possible ['16', '30', '42', '43', '26']
+
+32 unanswerable: Original proof of the CAP theorem for distributed databases
+  wanted   {}
+  direct   []
+  possible []
+
+33 unanswerable: Experimental study of grid cells in the medial entorhinal cortex of freely moving rats
+  wanted   {}
+  direct   []
+  possible ['22']
+
+34 unanswerable: The original paper on variational autoencoders and the reparameterization trick
+  wanted   {}
+  direct   []
+  possible []
+
+35 natural-language: How could identical cells produce stripes or other regular patterns during development?
+  wanted   {'53': 2, '49': 1}
+  direct   []
+  possible []
+
+36 ambiguous: predicting sequences
+  wanted   {'25': 2, '34': 2, '8': 1, '38': 1, '11': 1}
+  direct   ['39', '36', '8', '25', '18']
+  possible []
+
+37 natural-language: How can I create artificial townspeople whose past interactions affect their future plans and behavior?
+  wanted   {'27': 2}
+  direct   []
+  possible ['27', '16']
+
+38 unanswerable: Experimental demonstration of quantum teleportation of an unknown photonic state
+  wanted   {}
+  direct   []
+  possible ['13', '12', '43']
+
+39 natural-language: Why does a mammal’s metabolic rate grow more slowly than its body mass?
+  wanted   {'2': 2}
+  direct   []
+  possible ['2']
+
+40 ambiguous: capacity of memory
+  wanted   {'55': 2, '40': 2, '29': 2, '34': 1, '41': 1, '61': 1}
+  direct   ['55', '44', '3']
+  possible []
+
+41 unanswerable: A paper introducing low-rank adaptation of large language models using frozen pretrained weights
+  wanted   {}
+  direct   []
+  possible ['36']
+
+42 ambiguous: efficient language model architectures
+  wanted   {'36': 2, '37': 2, '44': 2, '8': 1, '20': 1, '60': 1}
+  direct   ['21', '60', '17', '36', '37']
+  possible []
+
+43 unanswerable: Experimental measurements of superconducting qubit relaxation times in the transmon design
+  wanted   {}
+  direct   []
+  possible []
+
+44 cross-disciplinary: Find work on representing more latent features than there are dimensions, alongside sparse representations learned from natural images.
+  wanted   {'59': 2, '22': 2, '21': 1}
+  direct   []
+  possible ['22', '32', '18', '25', '21']
+
+45 unanswerable: Original FlashAttention paper deriving the IO-aware exact attention algorithm
+  wanted   {}
+  direct   []
+  possible []
+
+46 paraphrase: Language models that appear to jump from failure to competence when evaluated with a discontinuous scoring rule
+  wanted   {'7': 2, '23': 2}
+  direct   []
+  possible ['7']
+
+47 natural-language: How can a program manage and adapt its own computing resources without constant human intervention?
+  wanted   {'57': 2}
+  direct   []
+  possible ['57']
+
+48 cross-disciplinary: What physical principles constrain logically irreversible computation, and how have they been tested experimentally?
+  wanted   {'31': 2, '56': 2, '24': 2, '30': 1}
+  direct   []
+  possible ['31', '24', '12']
+
+49 cross-disciplinary: Find theories of why biological brains have fast and slow learning mechanisms, and methods in machine learning inspired by protecting important synaptic weights.
+  wanted   {'61': 2, '45': 2, '35': 1}
+  direct   []
+  possible ['61', '33']
+
+50 unanswerable: A derivation of the Kalman filter for linear Gaussian state estimation
+  wanted   {}
+  direct   []
+  possible []
