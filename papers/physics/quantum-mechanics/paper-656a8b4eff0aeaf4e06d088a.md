@@ -34,6 +34,7 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": [
       {
@@ -143,6 +144,10 @@
       "registered_location": "https://link.aps.org/doi/10.1103/PhysicsPhysiqueFizika.1.195",
       "status": "access-refused"
     },
+    "status_check": {
+      "at": "2027-01-01T00:25:08+00:00",
+      "registered_title": "On the Einstein Podolsky Rosen paradox"
+    },
     "unlisted_contributor_references": []
   },
   "authors": [
@@ -164,14 +169,24 @@
       "reason": "Bell examines the situation described by Einstein, Podolsky and Rosen and derives what completing the theory with local variables would require."
     }
   ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "f8eb08c54939ae8fa7cafad1db4dd1627a45f58791bab72b09faa189601eb050"
+  },
+  "revision": {
+    "at": "2027-01-01T00:25:08+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "adac6ee5adff8fecc91a5391aa0a63addf4d8218c444cd9bdc613ef869204b01"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1103/physicsphysiquefizika.1.195",
   "state": "source-verified",
   "subjects": [
     "physics/quantum-mechanics"
   ],
-  "submission": "1964-bell-epr-paradox.json",
-  "submission_sha256": "f8eb08c54939ae8fa7cafad1db4dd1627a45f58791bab72b09faa189601eb050",
+  "submission": "status-2026-12-31-paper-656a8b4eff0aeaf4e06d088a.json",
+  "submission_sha256": "6564210bf3559db603b283669199eb7caa26ad680830eb8ce1b84878ba6b64d6",
   "title": "On the Einstein Podolsky Rosen paradox",
   "year": 1964
 }
@@ -205,6 +220,12 @@ Shows that no theory which adds local hidden variables to quantum mechanics can 
 6. D. Bohm. Phys. Rev.. 85. 1952 — *unresolved: looked up; no agreeing record found*
 7. [Discussion of Experimental Proof for the Paradox of Einstein, Rosen, and Podolsky](https://doi.org/10.1103/physrev.108.1070) — Crossref, identifier added by the registry's own matching
 8. [The Principles of Quantum Mechanics](https://openlibrary.org/isbn/9780198512080) — Open Library, found by registry search, then checked by title, lead author and year
+
+## Version 2
+
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-656a8b4eff0aeaf4e06d088a/f8eb08c54939ae8fa7cafad1db4dd1627a45f58791bab72b09faa189601eb050.md`, kept unchanged
 
 ## Submitted related research
 

@@ -19,12 +19,17 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": null,
     "source": "https://doi.org/10.1147/rd.53.0183",
     "source_access": {
       "detail": "Source page answered",
       "status": "reached"
+    },
+    "status_check": {
+      "at": "2027-01-01T00:25:25+00:00",
+      "registered_title": "Irreversibility and Heat Generation in the Computing Process"
     },
     "unlisted_contributor_references": []
   },
@@ -48,6 +53,16 @@
       "reason": "Both treat entropy as a quantity attached to information. Landauer concerns physical heat, Shannon the statistics of messages."
     }
   ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "e773e8a67dc39efa13524b07f87effb71502de9b83eb9d76294e7705f4b33787"
+  },
+  "revision": {
+    "at": "2027-01-01T00:25:25+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "ffdcc6e013a81900823eb76deffeb0e06eca9ee996bf2b84c89c7aaee832afea"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1147/rd.53.0183",
   "state": "source-verified",
@@ -56,8 +71,8 @@
     "information-theory",
     "computer-science"
   ],
-  "submission": "1961-landauer-irreversibility.json",
-  "submission_sha256": "e773e8a67dc39efa13524b07f87effb71502de9b83eb9d76294e7705f4b33787",
+  "submission": "status-2026-12-31-paper-ba934597fbfb41e49ca9f9b6.json",
+  "submission_sha256": "0ca792aa9037b0f30a41252297c7929224ba8714f53b3b207c0840efbae35852",
   "title": "Irreversibility and Heat Generation in the Computing Process",
   "year": 1961
 }
@@ -81,6 +96,12 @@ Argues that logically irreversible operations in a computing process require hea
 - Reference coverage: unknown (no source bibliography available)
 - Checked: 2026-12-31T20:59:44+00:00
 
+
+## Version 2
+
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-ba934597fbfb41e49ca9f9b6/e773e8a67dc39efa13524b07f87effb71502de9b83eb9d76294e7705f4b33787.md`, kept unchanged
 
 ## Submitted related research
 

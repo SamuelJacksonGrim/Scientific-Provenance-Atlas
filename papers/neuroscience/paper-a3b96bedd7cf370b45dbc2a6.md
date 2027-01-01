@@ -36,6 +36,7 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": [
       {
@@ -871,6 +872,10 @@
       "detail": "Source page answered",
       "status": "reached"
     },
+    "status_check": {
+      "at": "2027-01-01T00:25:15+00:00",
+      "registered_title": "Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects"
+    },
     "unlisted_contributor_references": []
   },
   "authors": [
@@ -893,14 +898,24 @@
       "reason": "Both describe perception as a hierarchy that reduces prediction error."
     }
   ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "7502976e4e83795fa9865527ad5442186bb5bf630cc75f29832f975c7dc53617"
+  },
+  "revision": {
+    "at": "2027-01-01T00:25:15+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "60f97c7488d3a73a4be4e3e70ceac145d42fa59c044e0a930751fcb54d115db2"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1038/4580",
   "state": "source-verified",
   "subjects": [
     "neuroscience"
   ],
-  "submission": "1999-rao-predictive-coding.json",
-  "submission_sha256": "7502976e4e83795fa9865527ad5442186bb5bf630cc75f29832f975c7dc53617",
+  "submission": "status-2026-12-31-paper-a3b96bedd7cf370b45dbc2a6.json",
+  "submission_sha256": "9b7b66e42b9fef2c8595671f24a0f85a0098dc070132625235a0a0d27b0a5bf8",
   "title": "Predictive coding in the visual cortex: a functional interpretation of some extra-classical receptive-field effects",
   "year": 1999
 }
@@ -976,6 +991,12 @@ Models visual processing as a hierarchy in which feedback carries predictions of
 48. [Generality of the functional structure of the neocortex](https://doi.org/10.1007/bf00483547) — Crossref, identifier stated in the source bibliography
 49. [An optimal estimation approach to visual perception and learning](https://doi.org/10.1016/s0042-6989%2898%2900279-x) — Crossref, identifier added by the registry's own matching
 50. [Stochastic complexity in statistical inquiry](https://openlibrary.org/isbn/9789812385499) — Open Library, found by registry search, then checked by title, lead author and year
+
+## Version 2
+
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-a3b96bedd7cf370b45dbc2a6/7502976e4e83795fa9865527ad5442186bb5bf630cc75f29832f975c7dc53617.md`, kept unchanged
 
 ## Submitted related research
 

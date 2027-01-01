@@ -36,6 +36,7 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": [
       {
@@ -2266,6 +2267,10 @@
       "detail": "Source page answered",
       "status": "reached"
     },
+    "status_check": {
+      "at": "2027-01-01T00:25:13+00:00",
+      "registered_title": "The free-energy principle: a unified brain theory?"
+    },
     "unlisted_contributor_references": []
   },
   "authors": [
@@ -2282,6 +2287,16 @@
   "reason_code": "",
   "references": [],
   "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "f3f3cf589cc877c8e6c6679babc0905a3a486e1899e94be7b241cf93c32cff67"
+  },
+  "revision": {
+    "at": "2027-01-01T00:25:13+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "77c8b9299760239427a5e3a5a2513a1ff6fb90f677663ae2934fd5ee16165540"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1038/nrn2787",
   "state": "source-verified",
@@ -2290,8 +2305,8 @@
     "cognitive-science",
     "information-theory"
   ],
-  "submission": "2010-friston-free-energy.json",
-  "submission_sha256": "f3f3cf589cc877c8e6c6679babc0905a3a486e1899e94be7b241cf93c32cff67",
+  "submission": "status-2026-12-31-paper-938e67fb3bbedd629cf635d2.json",
+  "submission_sha256": "77f372d51ae6155f466b3b0524af9bbb98d4c2fd80b479cca9f80284da8c984f",
   "title": "The free-energy principle: a unified brain theory?",
   "year": 2010
 }
@@ -2379,7 +2394,7 @@ Reviews several theories of brain function from the perspective of a proposed fr
 60. [Efficiency and Complexity in Neural Coding](https://doi.org/10.1002/0470846674.ch14) — Crossref, identifier added by the registry's own matching
 61. [Sparse Bayesian Learning and the Relevance Vector Machine](https://www.jmlr.org/papers/v1/tipping01a.html) — JMLR, found in the publisher's index by title, lead author and year
 62. [Why do many psychiatric disorders emerge during adolescence?](https://doi.org/10.1038/nrn2513) — Crossref, identifier stated in the source bibliography
-63. [Widespread Changes in Synaptic Markers as a Function of Sleep and Wakefulness in \<i\>Drosophila\</i\>](https://doi.org/10.1126/science.1166673) — Crossref, identifier stated in the source bibliography
+63. [Widespread Changes in Synaptic Markers as a Function of Sleep and Wakefulness in Drosophila](https://doi.org/10.1126/science.1166673) — Crossref, identifier stated in the source bibliography
 64. [A Unifying Review of Linear Gaussian Models](https://doi.org/10.1162/089976699300016674) — Crossref, identifier stated in the source bibliography
 65. Hebb, D. O. The Organization of Behaviour (Wiley, New York, 1949). — *unresolved: looked up; no agreeing record found*
 66. [Natural patterns of activity and long-term synaptic plasticity](https://doi.org/10.1016/s0959-4388%2800%2900076-3) — Crossref, identifier stated in the source bibliography
@@ -2420,7 +2435,7 @@ Reviews several theories of brain function from the perspective of a proposed fr
 101. Todorov, E. in Advances in Neural Information Processing Systems (eds Scholkopf, B., Platt, J. & Hofmann T.) 19, 1369–1376 (MIT Press, 2006). — *unresolved: looked up; no agreeing record found*
 102. [Behavioural studies of strategic thinking in games](https://doi.org/10.1016/s1364-6613%2803%2900094-9) — Crossref, identifier stated in the source bibliography
 103. [The Logic of Animal Conflict](https://doi.org/10.1038/246015a0) — Crossref, identifier stated in the source bibliography
-104. [Equilibrium points in \<i\>n\</i\> -person games](https://doi.org/10.1073/pnas.36.1.48) — Crossref, identifier stated in the source bibliography
+104. [Equilibrium points in n -person games](https://doi.org/10.1073/pnas.36.1.48) — Crossref, identifier stated in the source bibliography
 105. [Forward Models for Physiological Motor Control](https://doi.org/10.1016/s0893-6080%2896%2900035-4) — Crossref, identifier stated in the source bibliography
 106. [Smoothness Maximization Along a Predefined Path Accurately Predicts the Speed Profiles of Complex Arm Movements](https://doi.org/10.1152/jn.1998.80.2.696) — Crossref, identifier stated in the source bibliography
 107. [Sensory Prediction Errors Drive Cerebellum-Dependent Adaptation of Reaching](https://doi.org/10.1152/jn.00266.2007) — Crossref, identifier stated in the source bibliography
@@ -2447,3 +2462,9 @@ Reviews several theories of brain function from the perspective of a proposed fr
 128. [Perceiving is believing: a Bayesian approach to explaining the positive symptoms of schizophrenia](https://doi.org/10.1038/nrn2536) — Crossref, identifier stated in the source bibliography
 129. [Convergence of biological and psychological perspectives on cognitive coordination in schizophrenia](https://doi.org/10.1017/s0140525x03000025) — Crossref, identifier stated in the source bibliography
 130. [Cortical circuits for perceptual inference](https://doi.org/10.1016/j.neunet.2009.07.023) — Crossref, identifier stated in the source bibliography
+
+## Version 2
+
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-938e67fb3bbedd629cf635d2/f3f3cf589cc877c8e6c6679babc0905a3a486e1899e94be7b241cf93c32cff67.md`, kept unchanged

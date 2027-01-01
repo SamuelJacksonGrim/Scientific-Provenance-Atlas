@@ -38,6 +38,7 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": [
       {
@@ -1724,6 +1725,10 @@
       "detail": "Source page answered",
       "status": "reached"
     },
+    "status_check": {
+      "at": "2027-01-01T00:25:01+00:00",
+      "registered_title": "Deep learning"
+    },
     "unlisted_contributor_references": []
   },
   "authors": [
@@ -1750,14 +1755,14 @@
     }
   ],
   "revises": {
-    "kind": "correction",
-    "reason": "Adds backpropagation, now its own concept within gradient-based learning.",
-    "submission_sha256": "7dfdb50871782617dd145ba192f717f7fc6ec736ea6c6a449838af5983f2e8ab"
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "174a13b5465bf7a5bd9e6cb8a885ed729fb071d65cabc1ad3b9a3183a76b3502"
   },
   "revision": {
-    "at": "2026-12-31T22:07:29+00:00",
-    "number": 2,
-    "supersedes_record_sha256": "f597152d367ac31271c6761c075a557b450c789fd2b89e600d9874697c395b6c"
+    "at": "2027-01-01T00:25:01+00:00",
+    "number": 3,
+    "supersedes_record_sha256": "31fe78d7faa0292632aaeb79bd93fa7e59d7c14644799211ec9d9f6eed8727dc"
   },
   "schema_version": 2,
   "source": "https://doi.org/10.1038/nature14539",
@@ -1767,8 +1772,8 @@
     "machine-learning/representations-and-tokenization",
     "computer-science"
   ],
-  "submission": "2015-lecun-deep-learning-v2.json",
-  "submission_sha256": "174a13b5465bf7a5bd9e6cb8a885ed729fb071d65cabc1ad3b9a3183a76b3502",
+  "submission": "status-2026-12-31-paper-2fbc9ecc14f74b962cbe7563.json",
+  "submission_sha256": "c2d21628d6a91c49baa07211bee942b92a76e34ba5127a7eb27d88a08a36c8ec",
   "title": "Deep learning",
   "year": 2015
 }
@@ -1906,11 +1911,11 @@ Kept as stated in the source. The Atlas has not corrected the source.
 102. Vinyals, O., Toshev, A., Bengio, S. & Erhan, D. Show and tell: a neural image caption generator. In Proc. International Conference on Machine Learning http://arxiv.org/abs/1502.03044 (2014). — *conflicting: identifier belongs to a different work*
 103. [Visualizing Data using t-SNE](https://www.jmlr.org/papers/v9/vandermaaten08a.html) — JMLR, found in the publisher's index by title, lead author and year
 
-## Version 2
+## Version 3
 
-- Correction: a contributor's text, tags or links changed; the evidence is unchanged
-- Reason: Adds backpropagation, now its own concept within gradient-based learning.
-- Replaces `history/paper-2fbc9ecc14f74b962cbe7563/7dfdb50871782617dd145ba192f717f7fc6ec736ea6c6a449838af5983f2e8ab.md`, kept unchanged
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-2fbc9ecc14f74b962cbe7563/174a13b5465bf7a5bd9e6cb8a885ed729fb071d65cabc1ad3b9a3183a76b3502.md`, kept unchanged
 
 ## Submitted related research
 

@@ -35,6 +35,7 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": [
       {
@@ -84,6 +85,10 @@
       "detail": "Source page answered",
       "status": "reached"
     },
+    "status_check": {
+      "at": "2027-01-01T00:25:05+00:00",
+      "registered_title": "Learning representations by back-propagating errors"
+    },
     "unlisted_contributor_references": []
   },
   "authors": [
@@ -102,6 +107,16 @@
   "reason_code": "",
   "references": [],
   "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "b04a1303e99b781e13fc6ed7d8c5aeb6ba922f9d26139b55c2b3a961b72c54c7"
+  },
+  "revision": {
+    "at": "2027-01-01T00:25:05+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "270e572bad21b41785fc0288ef49385e571158c6f111c1a15ed1dcdf5077f298"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1038/323533a0",
   "state": "source-verified",
@@ -109,8 +124,8 @@
     "machine-learning/training-and-optimization",
     "machine-learning/representations-and-tokenization"
   ],
-  "submission": "1986-rumelhart-backpropagation.json",
-  "submission_sha256": "b04a1303e99b781e13fc6ed7d8c5aeb6ba922f9d26139b55c2b3a961b72c54c7",
+  "submission": "status-2026-12-31-paper-57831ae6cbf238b5e934c7bc.json",
+  "submission_sha256": "546d06a3c308e520d1ca9f2abf4712d29b1eb69e05db9bcd3335e50a1a6b7be0",
   "title": "Learning representations by back-propagating errors",
   "year": 1986
 }
@@ -140,3 +155,9 @@ Describes back-propagation, which repeatedly adjusts connection weights to reduc
 2. Minsky, M. L. & Papert, S. Perceptrons (MIT, Cambridge, 1969). — *unresolved: looked up; no agreeing record found*
 3. Le Cun, Y. Proc. Cognitiva 85, 599–604 (1985). — *unresolved: looked up; no agreeing record found*
 4. [Parallel Distributed Processing](https://doi.org/10.7551/mitpress/5236.001.0001) — Crossref, identifier stated in the source bibliography
+
+## Version 2
+
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-57831ae6cbf238b5e934c7bc/b04a1303e99b781e13fc6ed7d8c5aeb6ba922f9d26139b55c2b3a961b72c54c7.md`, kept unchanged

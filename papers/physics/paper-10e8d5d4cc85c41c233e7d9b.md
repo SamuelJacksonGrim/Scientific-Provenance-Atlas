@@ -38,6 +38,7 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": [
       {
@@ -279,6 +280,10 @@
       "registered_location": "https://link.aps.org/doi/10.1103/PhysRevLett.75.1226",
       "status": "access-refused"
     },
+    "status_check": {
+      "at": "2027-01-01T00:24:59+00:00",
+      "registered_title": "Novel Type of Phase Transition in a System of Self-Driven Particles"
+    },
     "unlisted_contributor_references": []
   },
   "authors": [
@@ -305,6 +310,16 @@
       "reason": "Both models produce abrupt changes in how a group moves from local alignment between neighbors."
     }
   ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "9fb91b3c4b5853c978b58c9f74cfc2e25897b75aa315e24c4c1c33f7920f6c36"
+  },
+  "revision": {
+    "at": "2027-01-01T00:24:59+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "2579718eaefa47fcc991ba4222bfa8a9d2f355aa5384fb3aa19c3a2da0214213"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1103/physrevlett.75.1226",
   "state": "source-verified",
@@ -312,8 +327,8 @@
     "physics",
     "biology/collective-behavior"
   ],
-  "submission": "1995-vicsek-self-driven-particles.json",
-  "submission_sha256": "9fb91b3c4b5853c978b58c9f74cfc2e25897b75aa315e24c4c1c33f7920f6c36",
+  "submission": "status-2026-12-31-paper-10e8d5d4cc85c41c233e7d9b.json",
+  "submission_sha256": "eb714c9b37af58e2d8cbd0774b07df9bcbe2409f0e4bad5b8f4edaafd7da091c",
   "title": "Novel Type of Phase Transition in a System of Self-Driven Particles",
   "year": 1995
 }
@@ -354,6 +369,12 @@ Introduces a simple model in which each particle moves at constant speed and tak
 13. [Adaptive self-organization during growth of bacterial colonies](https://doi.org/10.1016/0378-4371%2892%2990002-8) — Crossref, identifier added by the registry's own matching
 14. [Generic modelling of cooperative growth patterns in bacterial colonies](https://doi.org/10.1038/368046a0) — Crossref, identifier added by the registry's own matching
 15. [SELF-SIMILAR COLONY MORPHOGENESIS BY BACTERIA AS THE EXPERIMENTAL MODEL OF FRACTAL GROWTH BY A CELL POPULATION](https://doi.org/10.1142/s0218348x93000320) — Crossref, identifier added by the registry's own matching
+
+## Version 2
+
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-10e8d5d4cc85c41c233e7d9b/9fb91b3c4b5853c978b58c9f74cfc2e25897b75aa315e24c4c1c33f7920f6c36.md`, kept unchanged
 
 ## Submitted related research
 

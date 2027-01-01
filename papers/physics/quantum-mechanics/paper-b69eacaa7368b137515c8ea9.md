@@ -19,12 +19,17 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": null,
     "source": "https://doi.org/10.1007/bf02650179",
     "source_access": {
       "detail": "Source page answered",
       "status": "reached"
+    },
+    "status_check": {
+      "at": "2027-01-01T00:25:23+00:00",
+      "registered_title": "Simulating physics with computers"
     },
     "unlisted_contributor_references": []
   },
@@ -41,6 +46,16 @@
   "reason_code": "",
   "references": [],
   "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "a12565922a3d4be28e7e9e4ec2b66bdf39688fb4e12aa49e7f093b1d2e1113dd"
+  },
+  "revision": {
+    "at": "2027-01-01T00:25:23+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "19bc6f31e2ca8983e549124578ff65de9b4c825772852968356b3a54e18c3b7e"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1007/bf02650179",
   "state": "source-verified",
@@ -48,8 +63,8 @@
     "physics/quantum-mechanics",
     "computer-science"
   ],
-  "submission": "1982-feynman-simulating-physics.json",
-  "submission_sha256": "a12565922a3d4be28e7e9e4ec2b66bdf39688fb4e12aa49e7f093b1d2e1113dd",
+  "submission": "status-2026-12-31-paper-b69eacaa7368b137515c8ea9.json",
+  "submission_sha256": "371bd7066d1719a84aa8996c2e244de40a46c8bced5efd50e04c4d2d86596237",
   "title": "Simulating physics with computers",
   "year": 1982
 }
@@ -73,3 +88,9 @@ Asks whether computers can simulate physics exactly. Feynman argues that a class
 - Reference coverage: unknown (no source bibliography available)
 - Checked: 2026-12-31T21:57:13+00:00
 
+
+## Version 2
+
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-b69eacaa7368b137515c8ea9/a12565922a3d4be28e7e9e4ec2b66bdf39688fb4e12aa49e7f093b1d2e1113dd.md`, kept unchanged

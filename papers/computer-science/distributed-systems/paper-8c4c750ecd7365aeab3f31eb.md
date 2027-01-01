@@ -37,6 +37,7 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": [
       {
@@ -398,6 +399,10 @@
       "registered_location": "https://www.science.org/doi/10.1126/science.1254295",
       "status": "access-refused"
     },
+    "status_check": {
+      "at": "2027-01-01T00:25:12+00:00",
+      "registered_title": "Programmable self-assembly in a thousand-robot swarm"
+    },
     "unlisted_contributor_references": []
   },
   "authors": [
@@ -422,6 +427,16 @@
       "reason": "Ordered group behavior arises from local rules in both, in physical robots here and in simulated animals in Reynolds."
     }
   ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "ce7d4b87ee7f2be6e5f101da44f438564699658649d82227afae04e8af0a7d2f"
+  },
+  "revision": {
+    "at": "2027-01-01T00:25:12+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "9be6fe54b911d17cb0122314b5bb41d55bd05fe1dc48ace0306800a55c2c712e"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1126/science.1254295",
   "state": "source-verified",
@@ -429,8 +444,8 @@
     "computer-science/distributed-systems",
     "biology/collective-behavior"
   ],
-  "submission": "2014-rubenstein-thousand-robot-swarm.json",
-  "submission_sha256": "ce7d4b87ee7f2be6e5f101da44f438564699658649d82227afae04e8af0a7d2f",
+  "submission": "status-2026-12-31-paper-8c4c750ecd7365aeab3f31eb.json",
+  "submission_sha256": "a287cb4de53dfa37ac15a4fc2d52cab0cbcf5d70cf4725f042b28b0c56934fe0",
   "title": "Programmable self-assembly in a thousand-robot swarm",
   "year": 2014
 }
@@ -484,6 +499,12 @@ Programs a swarm of about a thousand small robots to assemble themselves into ch
 26. [Folding DNA to create nanoscale shapes and patterns](https://doi.org/10.1038/nature04586) — Crossref, identifier stated in the source bibliography
 27. [Range-free localization schemes for large scale sensor networks](https://doi.org/10.1145/938985.938995) — Crossref, identifier added by the registry's own matching
 28. [Distributed Control for 3D Metamorphosis](https://doi.org/10.1023/a%3A1026544419097) — Crossref, identifier stated in the source bibliography
+
+## Version 2
+
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-8c4c750ecd7365aeab3f31eb/ce7d4b87ee7f2be6e5f101da44f438564699658649d82227afae04e8af0a7d2f.md`, kept unchanged
 
 ## Submitted related research
 

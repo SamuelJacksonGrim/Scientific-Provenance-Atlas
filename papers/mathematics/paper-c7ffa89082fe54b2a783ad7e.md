@@ -35,6 +35,7 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": [
       {
@@ -505,6 +506,10 @@
       "detail": "Source page answered",
       "status": "reached"
     },
+    "status_check": {
+      "at": "2027-01-01T00:25:29+00:00",
+      "registered_title": "Collective dynamics of ‘small-world’ networks"
+    },
     "unlisted_contributor_references": []
   },
   "authors": [
@@ -521,6 +526,16 @@
   "reason_code": "",
   "references": [],
   "related": [],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "a019e877e4c9e3ef22a674050cdee0cc6c0ee5933fa0c3b201a96d59a24bbedf"
+  },
+  "revision": {
+    "at": "2027-01-01T00:25:29+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "720038fa5a5313ac6071a743209b0f4b9b24dfda75449d4f5fc415c6b84e8fa7"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1038/30918",
   "state": "source-verified",
@@ -528,8 +543,8 @@
     "mathematics",
     "physics"
   ],
-  "submission": "1998-watts-small-world.json",
-  "submission_sha256": "a019e877e4c9e3ef22a674050cdee0cc6c0ee5933fa0c3b201a96d59a24bbedf",
+  "submission": "status-2026-12-31-paper-c7ffa89082fe54b2a783ad7e.json",
+  "submission_sha256": "c7e2c26f9ed4893253f172667b0f68adc9574ac1235c6788d263a7872b7f80ff",
   "title": "Collective dynamics of ‘small-world’ networks",
   "year": 1998
 }
@@ -582,3 +597,9 @@ Studies networks between perfectly regular and completely random. Rewiring a few
 25. [A genetic algorithm discovers particle-based computation in cellular automata](https://doi.org/10.1007/3-540-58484-6_278) — Crossref, identifier stated in the source bibliography
 26. [The evolution of cooperation](https://openlibrary.org/isbn/9780140124958) — Open Library, found by registry search, then checked by title, lead author and year
 27. [Oscillatory responses in cat visual cortex exhibit inter-columnar synchronization which reflects global stimulus properties](https://doi.org/10.1038/338334a0) — Crossref, identifier stated in the source bibliography
+
+## Version 2
+
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-c7ffa89082fe54b2a783ad7e/a019e877e4c9e3ef22a674050cdee0cc6c0ee5933fa0c3b201a96d59a24bbedf.md`, kept unchanged

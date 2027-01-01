@@ -34,6 +34,7 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": [
       {
@@ -365,6 +366,10 @@
       "registered_location": "https://direct.mit.edu/neco/article/9/8/1735-1780/6109",
       "status": "access-refused"
     },
+    "status_check": {
+      "at": "2027-01-01T00:25:21+00:00",
+      "registered_title": "Long Short-Term Memory"
+    },
     "unlisted_contributor_references": []
   },
   "authors": [
@@ -384,14 +389,14 @@
   "references": [],
   "related": [],
   "revises": {
-    "kind": "correction",
-    "reason": "Adds long short-term memory as its own concept, which the vocabulary did not have when this paper was filed.",
-    "submission_sha256": "2c5ebadfa8a582d628eb090e250673489cb4c48d8470b8bd994da0c94c481a69"
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "d7aa5ab579f654132ac99996361219c0921aaa150eb780b934db6bc8d2fa43ba"
   },
   "revision": {
-    "at": "2026-12-31T22:00:22+00:00",
-    "number": 2,
-    "supersedes_record_sha256": "a0ffb7ecdcf192db27db6e8cf1568da234048bf0ab327cd558e1b219de9dcac4"
+    "at": "2027-01-01T00:25:21+00:00",
+    "number": 3,
+    "supersedes_record_sha256": "da5e5913110e944274fd11d8e1a66a3bac462db816f499c964205ac57d36d3b0"
   },
   "schema_version": 2,
   "source": "https://doi.org/10.1162/neco.1997.9.8.1735",
@@ -400,8 +405,8 @@
     "machine-learning/memory-and-recurrence",
     "machine-learning/architectures"
   ],
-  "submission": "1997-hochreiter-lstm-v2.json",
-  "submission_sha256": "d7aa5ab579f654132ac99996361219c0921aaa150eb780b934db6bc8d2fa43ba",
+  "submission": "status-2026-12-31-paper-b5b0572fa1ef86dd00821ddf.json",
+  "submission_sha256": "8724bc92d1d8abe025f9b0754dd7962190094acdb06c45768ea6327cc4fb13fe",
   "title": "Long Short-Term Memory",
   "year": 1997
 }
@@ -448,8 +453,8 @@ Introduces long short-term memory, a gradient-based recurrent method that holds 
 19. [Generalization of backpropagation with application to a recurrent gas market model](https://doi.org/10.1016/0893-6080%2888%2990007-x) — Crossref, identifier added by the registry's own matching
 20. Williams R. J.. Neural Computation. 4, 491. 1990 — *unresolved: looked up; no agreeing record found*
 
-## Version 2
+## Version 3
 
-- Correction: a contributor's text, tags or links changed; the evidence is unchanged
-- Reason: Adds long short-term memory as its own concept, which the vocabulary did not have when this paper was filed.
-- Replaces `history/paper-b5b0572fa1ef86dd00821ddf/2c5ebadfa8a582d628eb090e250673489cb4c48d8470b8bd994da0c94c481a69.md`, kept unchanged
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-b5b0572fa1ef86dd00821ddf/d7aa5ab579f654132ac99996361219c0921aaa150eb780b934db6bc8d2fa43ba.md`, kept unchanged

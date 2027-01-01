@@ -21,12 +21,17 @@
       ]
     },
     "provider": "Crossref",
+    "publication_events": [],
     "publication_type": "journal-article",
     "references": null,
     "source": "https://doi.org/10.1037/0033-295x.102.3.419",
     "source_access": {
       "detail": "Source page answered",
       "status": "reached"
+    },
+    "status_check": {
+      "at": "2027-01-01T00:25:03+00:00",
+      "registered_title": "Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory."
     },
     "unlisted_contributor_references": []
   },
@@ -53,6 +58,16 @@
       "reason": "Both address how learning something new can avoid destroying earlier knowledge: through two interacting brain systems here, and by protecting important weights in Kirkpatrick et al."
     }
   ],
+  "revises": {
+    "kind": "status-check",
+    "reason": "Look up retractions and other notices.",
+    "submission_sha256": "2750af0db283d6b068e1e3804abaf746b6114c40cc238782691276c534fd7818"
+  },
+  "revision": {
+    "at": "2027-01-01T00:25:03+00:00",
+    "number": 2,
+    "supersedes_record_sha256": "66f7db463f7376c6b6f9c9e8e2efaf031e44c033c812c789b750d20e56967698"
+  },
   "schema_version": 2,
   "source": "https://doi.org/10.1037/0033-295x.102.3.419",
   "state": "source-verified",
@@ -60,8 +75,8 @@
     "neuroscience",
     "cognitive-science"
   ],
-  "submission": "1995-mcclelland-complementary-learning.json",
-  "submission_sha256": "2750af0db283d6b068e1e3804abaf746b6114c40cc238782691276c534fd7818",
+  "submission": "status-2026-12-31-paper-454a47ae914c86c0b8f1efb1.json",
+  "submission_sha256": "aeea13083081b187d44644950626fb4a4d3eaa778e3a9f149aac59346f8edcee",
   "title": "Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of connectionist models of learning and memory.",
   "year": 1995
 }
@@ -85,6 +100,12 @@ Proposes that the hippocampus stores new memories quickly and replays them, whil
 - Reference coverage: unknown (no source bibliography available)
 - Checked: 2026-12-31T21:59:46+00:00
 
+
+## Version 2
+
+- Status check: the registry was asked again for retractions and other notices; nothing else was checked
+- Reason: Look up retractions and other notices.
+- Replaces `history/paper-454a47ae914c86c0b8f1efb1/2750af0db283d6b068e1e3804abaf746b6114c40cc238782691276c534fd7818.md`, kept unchanged
 
 ## Submitted related research
 

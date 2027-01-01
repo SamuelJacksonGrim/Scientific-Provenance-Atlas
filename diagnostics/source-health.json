@@ -21,14 +21,14 @@
     },
     "crossref": {
       "fields": {
-        "DOI": 4831,
-        "author": 4296,
-        "title": 4794,
-        "type": 4830,
-        "year": 4655
+        "DOI": 4865,
+        "author": 4330,
+        "title": 4828,
+        "type": 4864,
+        "year": 4689
       },
       "parser_version": 1,
-      "samples": 4831
+      "samples": 4865
     },
     "jmlr-index": {
       "fields": {
